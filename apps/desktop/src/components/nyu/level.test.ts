@@ -36,6 +36,7 @@ describe("Nyu's level", () => {
   });
 
   it("reads the settings and prefers-reduced-motion outside React", () => {
+    useSettings.setState({ nyuAnimations: "on" });
     prefersReducedMotion(false);
     expect(currentNyuLevel()).toBe("full");
     prefersReducedMotion(true);

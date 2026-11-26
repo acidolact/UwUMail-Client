@@ -29,3 +29,8 @@ body {
     }
   }
 }
+
+/* Without Nyu's illustrations the package's empty states keep an empty box for them, and its gap. */
+.drop-shadow-nyu:empty {
+  display: none;
+}

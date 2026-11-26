@@ -6,6 +6,7 @@ import { CAMEOS, playNyu, useNyuCameo } from "./cameo";
 import { useApplyNyuLevel } from "./level";
 import { NyuStage } from "./NyuStage";
 import { NyuThinking } from "./NyuThinking";
+import { NyuScene, SCENE_NAMES } from "./scenes";
 
 function prefersReducedMotion(reduce: boolean) {
   vi.stubGlobal(
@@ -23,6 +24,8 @@ function prefersReducedMotion(reduce: boolean) {
 beforeEach(() => {
   useNyuCameo.setState({ current: null, played: {} });
   prefersReducedMotion(false);
+  // Off is the default; these tests are about what Nyu does once switched on.
+  useSettings.setState({ nyuAnimations: "on" });
 });
 
 afterEach(() => {
@@ -90,6 +93,16 @@ describe("Nyu thinking", () => {
     rerender(<NyuThinking fallback={<span>dots</span>} />);
     expect(screen.queryByTestId("nyu-thinking")).toBeNull();
     expect(screen.getByText("dots")).toBeTruthy();
+  });
+});
+
+describe("the illustrations", () => {
+  it("are left out of empty states and dialogs", () => {
+    for (const name of SCENE_NAMES) {
+      const { container, unmount } = render(<NyuScene name={name} />);
+      expect(container.innerHTML).toBe("");
+      unmount();
+    }
   });
 });
 

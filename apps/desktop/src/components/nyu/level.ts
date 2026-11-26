@@ -9,7 +9,7 @@ import { useSettings, type MotionSetting, type NyuAnimations } from "@/state/set
  * - `reduced`: the scenes that carry meaning (sent, archived, deleted, occasions) appear as still
  *   pictures for a moment, with no movement at all; purely decorative ones (Nyu peeking at an
  *   opened mail, idle loops in the empty states) stay away.
- * - `off`: no scenes; the AI keeps its plain dots. Empty states still show their still picture.
+ * - `off`: no scenes; the AI keeps its plain dots. The default in this fork.
  */
 export type NyuLevel = "full" | "reduced" | "off";
 

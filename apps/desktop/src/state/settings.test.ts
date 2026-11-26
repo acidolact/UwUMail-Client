@@ -9,8 +9,9 @@ afterEach(() => {
 });
 
 describe("Nyu animations setting", () => {
-  it("is on by default", () => {
-    expect(DEFAULT_SETTINGS.nyuAnimations).toBe("on");
+  it("is off by default, with the neutral tone", () => {
+    expect(DEFAULT_SETTINGS.nyuAnimations).toBe("off");
+    expect(DEFAULT_SETTINGS.tone).toBe("neutral");
   });
 
   it("is kept on this device and comes back", async () => {
@@ -24,10 +25,10 @@ describe("Nyu animations setting", () => {
     expect(useSettings.getState().nyuAnimations).toBe("reduced");
   });
 
-  it("falls back to on for a value this version doesn't know", async () => {
+  it("falls back to off for a value this version doesn't know", async () => {
     localStorage.setItem(KEY, JSON.stringify({ state: { nyuAnimations: "wild" }, version: 1 }));
     await useSettings.persist.rehydrate();
-    expect(useSettings.getState().nyuAnimations).toBe("on");
+    expect(useSettings.getState().nyuAnimations).toBe("off");
   });
 });
 

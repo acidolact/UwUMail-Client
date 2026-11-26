@@ -22,7 +22,7 @@ webmail (UwUMail-Webmail, same file names and scenes); only the call sites liste
 
 ## Setting
 
-Settings → Appearance → **Nyu animations**: `on` (default) / `reduced` / `off`. It is
+Settings → Appearance → **Nyu animations**: `on` / `reduced` / `off` (default). It is
 `Settings.nyuAnimations`, one setting for the whole app and every mailbox in it, UwUMail or
 not, kept on the device with the other settings (`uwumail.settings`). Like the other settings
 that follow the account, it syncs with the UwUMail account chosen under Settings → Mailboxes

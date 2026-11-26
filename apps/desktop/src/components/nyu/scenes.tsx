@@ -360,8 +360,12 @@ export type SceneName = keyof typeof SCENES;
 
 export const SCENE_NAMES = Object.keys(SCENES) as SceneName[];
 
+/** This fork leaves the illustrations out; `true` brings them back everywhere. */
+const ILLUSTRATIONS: boolean = false;
+
 /** A small illustration of Nyu for empty and error states. Decorative only. */
 export function NyuScene({ name, className }: { name: SceneName; className?: string }) {
+  if (!ILLUSTRATIONS) return null;
   const Scene = SCENES[name];
   return (
     <svg

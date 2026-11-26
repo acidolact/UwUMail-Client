@@ -67,6 +67,7 @@ beforeEach(() => {
   // 30 September, in the afternoon: Lena's birthday, not late at night.
   vi.setSystemTime(new Date(2026, 8, 30, 15, 0));
   useNyuCameo.setState({ current: null, played: {} });
+  useSettings.setState({ nyuAnimations: "on" });
   vi.clearAllMocks();
 });
 
