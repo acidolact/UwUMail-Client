@@ -137,6 +137,33 @@ pub(crate) fn microsoft_settings(email: &str, source: DiscoverySource) -> Discov
     }
 }
 
+/// Apple's own mail domains. Nothing has to be looked up for them, and looking would go wrong:
+/// `icloud.com` is also a verified domain of an Entra tenant (see [`microsoft_tenant`]).
+const APPLE_DOMAINS: &[&str] = &["icloud.com", "me.com", "mac.com"];
+
+/// Settings for iCloud Mail, which takes an app-specific password. Apple names the part before the
+/// "@" as the IMAP user, with the whole address as the fallback; SMTP only takes the whole address,
+/// and one user name signs in to both.
+fn apple_settings(email: &str) -> DiscoveredSettings {
+    DiscoveredSettings {
+        email: email.to_string(),
+        provider_name: Some("Apple iCloud".into()),
+        oauth: None,
+        imap: ServerSettings { host: "imap.mail.me.com".into(), port: 993, security: Security::Tls },
+        smtp: ServerSettings { host: "smtp.mail.me.com".into(), port: 587, security: Security::Starttls },
+        username: email.to_string(),
+        source: DiscoverySource::Ispdb,
+        jmap: None,
+        via_mx: None,
+        uwumail_login: false,
+    }
+}
+
+/// Whether an MX record points at iCloud, which also hosts people's own domains.
+fn apple_mail_host(host: &str) -> bool {
+    host.trim_end_matches('.').to_ascii_lowercase().ends_with(".mail.icloud.com")
+}
+
 /// Whether a domain belongs to a Microsoft 365 tenant.
 ///
 /// Autodiscover v2 stopped answering for IMAP and SMTP, so we ask Entra ID
@@ -298,6 +325,9 @@ async fn mx_host(domain: &str) -> Option<String> {
 /// provider we know to be someone else, which is what a company looks like
 /// that uses Entra for sign-in but keeps its mail elsewhere.
 fn hosted_by_microsoft(tenant: bool, mx: Option<&str>) -> bool {
+    if mx.is_some_and(apple_mail_host) {
+        return false;
+    }
     match mx.and_then(oauth_provider_of_host) {
         Some(OAuthProvider::Microsoft) => true,
         Some(_) => false,
@@ -511,6 +541,9 @@ async fn discover_imap(http: &reqwest::Client, email: &str, domain: &str) -> (Di
     // Microsoft's own domains are known and need no lookup.
     if oauth_provider_for(domain) == Some(OAuthProvider::Microsoft) {
         return (microsoft_settings(email, DiscoverySource::Microsoft), None);
+    }
+    if APPLE_DOMAINS.contains(&domain) {
+        return (apple_settings(email), None);
     }
     let behind_mx = async {
         let Some(host) = mx_host(domain).await else { return (None, None, None) };
@@ -799,6 +832,32 @@ mod tests {
         assert!(!hosted_by_microsoft(true, Some("aspmx.l.google.com")), "Entra sign-in, mail at Google");
         assert!(hosted_by_microsoft(true, Some("mx.filter.example")), "a spam filter in front");
         assert!(!hosted_by_microsoft(false, None));
+    }
+
+    #[test]
+    fn mail_at_icloud_is_not_microsofts_although_apple_has_a_tenant() {
+        assert!(!hosted_by_microsoft(true, Some("mx01.mail.icloud.com")));
+        assert!(!hosted_by_microsoft(true, Some("MX02.mail.icloud.com.")));
+        // Only Apple's own hosts: a look-alike name stays what the tenant says.
+        assert!(hosted_by_microsoft(true, Some("mx.notmail.icloud.com.example")));
+    }
+
+    #[tokio::test]
+    async fn apple_addresses_get_icloud_mail_with_a_password() {
+        let http = reqwest::Client::new();
+        for email in ["someone@icloud.com", "someone@me.com", "someone@mac.com", "Someone@iCloud.com"] {
+            let (_, domain) = split_email(email).unwrap();
+            let (found, mx) = discover_imap(&http, email, &domain).await;
+            assert_eq!(found.provider_name.as_deref(), Some("Apple iCloud"), "{email}");
+            assert_eq!(found.oauth, None, "{email}");
+            assert_eq!((found.imap.host.as_str(), found.imap.port), ("imap.mail.me.com", 993));
+            assert_eq!(found.imap.security, Security::Tls);
+            assert_eq!((found.smtp.host.as_str(), found.smtp.port), ("smtp.mail.me.com", 587));
+            assert_eq!(found.smtp.security, Security::Starttls);
+            // One name signs in to both, and Apple's SMTP only takes the whole address.
+            assert_eq!(found.username, email);
+            assert_eq!(mx, None);
+        }
     }
 
     #[test]
