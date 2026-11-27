@@ -119,6 +119,10 @@ engine paints an opaque white canvas behind dark content.
 
 ## Nyu, the mascot
 
+In this fork the app icon, the Android notification, splash and themed icons and the logo in the app
+are a plain envelope (`brand/uwumail-envelope.svg`). The desktop and iOS icons, which the fork does
+not build, still show Nyu.
+
 Nyu is an envelope cat: the flap is the face (UwU eyes, `w` mouth, blush),
 two ears poke out on top. The app icon, the logo next to the wordmark and
 every empty or error state use it. Sources live in `brand/` (icon, symbol,

@@ -5,7 +5,7 @@
         <item name="android:windowBackground">@color/uwu_canvas</item>
     </style>
 
-    <!-- Nyu on pastel pink while the UI loads (see MainActivity.uiReady). -->
+    <!-- The envelope on pastel pink while the UI loads (see MainActivity.uiReady). -->
     <style name="Theme.UwUMail.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_nyu</item>

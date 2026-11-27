@@ -25,7 +25,7 @@ function toastIcon(item: Toast) {
         className={item.tone === "error" ? "text-toast-danger" : "text-toast-accent"}
       />
       {item.effect === "sent" && (
-        <LogoSymbol mood="happy" className="nyu-flyer pointer-events-none absolute -top-2 -left-2 h-8 w-auto" />
+        <LogoSymbol className="nyu-flyer pointer-events-none absolute -top-2 -left-2 h-8 w-auto" />
       )}
     </>
   );

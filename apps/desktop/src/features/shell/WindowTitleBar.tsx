@@ -1,6 +1,7 @@
-import { TitleBar, Wordmark } from "@uwusuite/design";
+import { TitleBar } from "@uwusuite/design";
 import { useTauriWindow } from "@uwusuite/design/tauri";
 import type { MouseEvent } from "react";
+import { AppWordmark } from "@/components/ui/Logo";
 import { desktopPlatform } from "@/lib/platform";
 import { useSettings } from "@/state/settings";
 import { useUi } from "@/state/ui";
@@ -25,12 +26,7 @@ function FramelessTitleBar({ platform }: { platform: "windows" | "linux" }) {
   const section = useUi((s) => s.section);
   return (
     <div className="shrink-0" onDoubleClickCapture={leaveDoubleClickToTauri}>
-      <TitleBar
-        platform={platform}
-        controls={controls}
-        className="relative"
-        brand={<Wordmark product="Mail" shell="mail" />}
-      >
+      <TitleBar platform={platform} controls={controls} className="relative" brand={<AppWordmark />}>
         {/* Centred over the whole bar; the empty space around the field stays a drag region. */}
         {onboarded && section === "mail" && (
           <div className="pointer-events-none absolute inset-y-0 left-1/2 flex w-[420px] max-w-[40%] -translate-x-1/2 items-center">

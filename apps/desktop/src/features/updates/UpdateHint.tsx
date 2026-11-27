@@ -23,7 +23,7 @@ export function UpdateHint() {
       className="fixed right-5 bottom-5 z-40 w-[min(340px,calc(100vw-32px))] animate-slide-up rounded-[20px] border border-hairline bg-elevated p-4 shadow-float phone:right-3 phone:bottom-24"
     >
       <div className="flex gap-3">
-        <LogoSymbol mood="sparkle" hop={1} className="h-11 w-auto shrink-0" />
+        <LogoSymbol hop={1} className="h-11 w-auto shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-extrabold">{t("update.readyTitle")}</p>
           <p className="text-[12.5px] text-muted">
