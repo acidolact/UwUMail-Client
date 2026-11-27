@@ -324,7 +324,7 @@
     "errorAuth": "Der Server hat Benutzername oder Passwort abgelehnt.",
     "errorConnection": "Keine Verbindung zum Server. Prüf die Adresse und deine Internetverbindung.",
     "errorInvalid": "Das sieht nicht nach einer E-Mail-Adresse aus.",
-    "useMicrosoft": "Dieses Postfach liegt bei Microsoft 365",
+    "useMicrosoft": "Postfach bei Microsoft 365? Mit Microsoft anmelden",
     "usePasswordInstead": "Stattdessen mit Passwort anmelden",
     "sharedMailbox": "Gemeinsames Postfach",
     "signInAs": "Anmelden als",

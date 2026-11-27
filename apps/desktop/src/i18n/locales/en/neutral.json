@@ -324,7 +324,7 @@
     "errorAuth": "The server rejected the username or password.",
     "errorConnection": "Couldn't connect to the server. Check the address and your internet connection.",
     "errorInvalid": "That doesn't look like an email address.",
-    "useMicrosoft": "This mailbox is on Microsoft 365",
+    "useMicrosoft": "On Microsoft 365? Sign in with Microsoft",
     "usePasswordInstead": "Sign in with a password instead",
     "sharedMailbox": "Shared mailbox",
     "signInAs": "Sign in as",

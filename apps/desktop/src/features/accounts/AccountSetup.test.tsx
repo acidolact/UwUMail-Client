@@ -74,7 +74,7 @@ describe("AccountSetup with Microsoft 365", () => {
     setup();
     await discover();
 
-    click("Dieses Postfach liegt bei Microsoft 365");
+    click("Postfach bei Microsoft 365? Mit Microsoft anmelden");
 
     // The password is gone, because Exchange Online does not take one.
     expect(screen.queryByLabelText("Passwort")).toBeNull();
@@ -93,7 +93,7 @@ describe("AccountSetup with Microsoft 365", () => {
   it("sends a shared mailbox the address that signs in for it", async () => {
     setup();
     await discover();
-    click("Dieses Postfach liegt bei Microsoft 365");
+    click("Postfach bei Microsoft 365? Mit Microsoft anmelden");
 
     click("Gemeinsames Postfach");
     fireEvent.change(await screen.findByLabelText("Anmelden als"), {
@@ -111,7 +111,7 @@ describe("AccountSetup with Microsoft 365", () => {
   it("goes back to a password and shows the servers, which are wrong by then", async () => {
     setup();
     await discover();
-    click("Dieses Postfach liegt bei Microsoft 365");
+    click("Postfach bei Microsoft 365? Mit Microsoft anmelden");
     click("Stattdessen mit Passwort anmelden");
 
     expect(await screen.findByLabelText("Passwort")).toBeTruthy();
@@ -123,7 +123,7 @@ describe("AccountSetup with Microsoft 365", () => {
     addAccount.mockRejectedValue(new BackendError("imap_disabled", "IMAP is switched off for this mailbox."));
     setup();
     await discover();
-    click("Dieses Postfach liegt bei Microsoft 365");
+    click("Postfach bei Microsoft 365? Mit Microsoft anmelden");
     click("Weiter mit Microsoft");
 
     const alert = await screen.findByRole("alert");
@@ -136,7 +136,7 @@ describe("AccountSetup with Microsoft 365", () => {
     addAccount.mockRejectedValue(new BackendError("admin_consent_required", "Needs an administrator."));
     setup();
     await discover();
-    click("Dieses Postfach liegt bei Microsoft 365");
+    click("Postfach bei Microsoft 365? Mit Microsoft anmelden");
     click("Weiter mit Microsoft");
 
     expect((await screen.findByRole("alert")).textContent).toContain("Administration zugestimmt");
@@ -149,7 +149,7 @@ describe("AccountSetup with Microsoft 365", () => {
     addAccount.mockRejectedValue(new BackendError("auth_failed", "Sign-in was cancelled (access_denied)."));
     setup();
     await discover();
-    click("Dieses Postfach liegt bei Microsoft 365");
+    click("Postfach bei Microsoft 365? Mit Microsoft anmelden");
     click("Weiter mit Microsoft");
 
     expect(await screen.findByText(/adminconsent/)).toBeTruthy();
@@ -160,11 +160,33 @@ describe("AccountSetup with Microsoft 365", () => {
     addAccount.mockRejectedValue(new BackendError("oauth_not_configured", "No client id in this build."));
     setup();
     await discover();
-    click("Dieses Postfach liegt bei Microsoft 365");
+    click("Postfach bei Microsoft 365? Mit Microsoft anmelden");
     click("Weiter mit Microsoft");
 
     expect((await screen.findByRole("alert")).textContent).toContain("Zugangsdaten");
     expect(screen.queryByText(/adminconsent/)).toBeNull();
+  });
+});
+
+describe("AccountSetup with iCloud", () => {
+  beforeAll(async () => {
+    await i18n.changeLanguage("de");
+  });
+
+  afterEach(cleanup);
+
+  it("doesn't bring up Microsoft", async () => {
+    discoverSettings.mockReset().mockResolvedValue({
+      ...guessed,
+      providerName: "Apple iCloud",
+      imap: { host: "imap.mail.me.com", port: 993, security: "tls" },
+      smtp: { host: "smtp.mail.me.com", port: 587, security: "starttls" },
+      source: "ispdb",
+    });
+    setup();
+    await discover();
+
+    expect(screen.queryByRole("button", { name: /Microsoft/ })).toBeNull();
   });
 });
 

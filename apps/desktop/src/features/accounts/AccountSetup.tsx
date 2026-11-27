@@ -174,6 +174,8 @@ export function AccountSetup({ onDone, footer, onDirtyChange }: AccountSetupProp
   const uwumailPossible = jmapPossible && Boolean(settings?.uwumailLogin);
   const uwumailLogin = uwumailPossible && useUwumailLogin;
   const isFastmail = /fastmail/i.test(`${settings?.providerName ?? ""} ${settings?.jmap ?? ""}`);
+  // Apple's server: offering Microsoft here reads as if the address belonged there.
+  const isIcloud = settings?.imap.host.toLowerCase() === "imap.mail.me.com";
 
   const connect = async () => {
     if (!settings) return;
@@ -505,7 +507,7 @@ export function AccountSetup({ onDone, footer, onDirtyChange }: AccountSetupProp
             >
               {t("account.useUwumailLogin")}
             </button>
-          ) : (
+          ) : isIcloud ? null : (
             <button
               type="button"
               onClick={switchToMicrosoft}
