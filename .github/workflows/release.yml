@@ -46,7 +46,7 @@ permissions:
 
 env:
   # The certificate every released UwUMail APK is signed with, as in android.yml (CI builds use another).
-  APK_CERTIFICATE_SHA256: de1cd496582140c9004e05ff087656cdb0b0f575a98dc664e809b5f9b510e301
+  APK_CERTIFICATE_SHA256: b12bcb8fddfd26a029158d4ad1a2c3e0494674da86bf88a40a25e82ff882c3b6
 
 jobs:
   check:

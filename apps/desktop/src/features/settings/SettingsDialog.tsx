@@ -740,7 +740,10 @@ function About() {
       )}
       {updates && <UpdateSettings />}
       <div className="flex flex-wrap justify-center gap-2">
-        <Button icon={ICONS.openExternal} onClick={() => void openLinkNow("https://github.com/MinifyX/UwUMail-Client")}>
+        <Button
+          icon={ICONS.openExternal}
+          onClick={() => void openLinkNow("https://github.com/acidolact/UwUMail-Client")}
+        >
           {t("settings.source")}
         </Button>
         <Button icon={ICONS.openExternal} onClick={() => void openLinkNow(PRIVACY_POLICY)}>

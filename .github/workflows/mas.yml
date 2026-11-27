@@ -50,6 +50,8 @@ jobs:
   # Named `build` like the disk image's job in desktop.yml: rust-cache keys carry the job's name.
   build:
     name: Build (universal)
+    # Needs the author's Apple or Google accounts, so never in a fork.
+    if: github.repository == 'MinifyX/UwUMail-Client'
     runs-on: macos-15
     steps:
       # Every `uses:` is pinned to a commit, with the version in the comment.

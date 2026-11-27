@@ -44,6 +44,8 @@ jobs:
   # name, so the arm64 half comes from main's cache. x86_64 builds from scratch.
   apk:
     name: App Bundle (arm64, x86_64)
+    # Needs the author's Apple or Google accounts, so never in a fork.
+    if: github.repository == 'MinifyX/UwUMail-Client'
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}

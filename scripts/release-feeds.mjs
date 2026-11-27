@@ -23,7 +23,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const REPOSITORY = "MinifyX/UwUMail-Client";
+export const REPOSITORY = "acidolact/UwUMail-Client";
 export const FEED_BRANCH = "updates";
 /**
  * The platform keys Tauri's updater looks up, as UwUMail builds them. It tries

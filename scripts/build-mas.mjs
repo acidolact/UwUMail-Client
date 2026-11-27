@@ -151,7 +151,7 @@ function check(app) {
   // The updater must be gone, not merely unused: its feed in the program would be a way to
   // update outside the store as far as App Review can tell (guideline 2.5.2).
   const binary = readFileSync(join(contents, "MacOS", exe));
-  for (const leftover of ["raw.githubusercontent.com/MinifyX/UwUMail-Client/updates", "pkexec"]) {
+  for (const leftover of ["raw.githubusercontent.com/acidolact/UwUMail-Client/updates", "pkexec"]) {
     if (binary.includes(leftover))
       fail(`"${leftover}" is still in the program: was it built with --no-default-features?`);
   }

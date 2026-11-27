@@ -51,7 +51,7 @@ UwUMail connects to:
 - **Settings sync** (optional): if you choose a UwUMail account as sync account, some settings and your
   signatures are stored on that UwUMail server so they follow you to other devices.
 - **Updates**: the desktop and Android versions downloaded from GitHub check
-  `raw.githubusercontent.com/MinifyX/UwUMail-Client` for new versions (shortly after start and every six hours)
+  `raw.githubusercontent.com/acidolact/UwUMail-Client` for new versions (shortly after start and every six hours)
   and download signed updates from GitHub. This can be switched off. Apps from the App Store are updated by the
   App Store and make no such checks.
 - **Push on Android** (optional): for JMAP servers that support it, your mail server sends encrypted change
@@ -186,7 +186,7 @@ UwUMail verbindet sich mit:
 - **Einstellungs-Sync** (optional): Wählst du ein UwUMail-Konto als Sync-Konto, werden einige Einstellungen und
   deine Signaturen auf diesem UwUMail-Server gespeichert, damit sie dir auf andere Geräte folgen.
 - **Updates**: Die Versionen für Computer und Android, die von GitHub geladen wurden, fragen
-  `raw.githubusercontent.com/MinifyX/UwUMail-Client` nach neuen Versionen (kurz nach dem Start und alle sechs
+  `raw.githubusercontent.com/acidolact/UwUMail-Client` nach neuen Versionen (kurz nach dem Start und alle sechs
   Stunden) und laden signierte Updates von GitHub. Das lässt sich abschalten. Apps aus dem App Store werden über
   den App Store aktualisiert und fragen nicht selbst nach.
 - **Push unter Android** (optional): Bei JMAP-Servern, die es unterstützen, schickt dein Mailserver

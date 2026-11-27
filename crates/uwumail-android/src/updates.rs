@@ -14,9 +14,9 @@ use uwumail_core::{Error, Result};
 
 use crate::bridge;
 
-const FEED: &str = "https://raw.githubusercontent.com/MinifyX/UwUMail-Client/updates";
+const FEED: &str = "https://raw.githubusercontent.com/acidolact/UwUMail-Client/updates";
 /// Where the feed's APK must come from: this repo's release of exactly that version.
-const RELEASES: &str = "https://github.com/MinifyX/UwUMail-Client/releases/download";
+const RELEASES: &str = "https://github.com/acidolact/UwUMail-Client/releases/download";
 /// The APK is about 22 MB; a download that grows past this is stopped instead of filling the memory.
 const MAX_APK: usize = 200 * 1024 * 1024;
 const FIRST_CHECK_AFTER: Duration = Duration::from_secs(20);
@@ -217,18 +217,18 @@ mod tests {
 
     #[test]
     fn only_this_repos_release_of_that_version() {
-        let ok = "https://github.com/MinifyX/UwUMail-Client/releases/download/v0.12.0/UwUMail-android.apk";
+        let ok = "https://github.com/acidolact/UwUMail-Client/releases/download/v0.12.0/UwUMail-android.apk";
         assert!(is_release_download(ok, "0.12.0"));
         assert!(!is_release_download(ok, "0.12.1"));
         for bad in [
-            "https://github.com/MinifyX/UwUMail-Client/releases/download/v0.12.0/",
-            "https://github.com/MinifyX/UwUMail-Client/releases/download/v0.12.0/../v0.1.0/a.apk",
-            "https://github.com/MinifyX/UwUMail-Client/releases/download/v0.12.0/a/b.apk",
-            "https://github.com/MinifyX/UwUMail-Client/releases/download/v0.12.0/a.apk?x=1",
-            "https://github.com/MinifyX/UwUMail-Client-fork/releases/download/v0.12.0/a.apk",
-            "https://github.com/MinifyX/UwUMail-Client/releases/download/v0.12.0.evil.example/a.apk",
+            "https://github.com/acidolact/UwUMail-Client/releases/download/v0.12.0/",
+            "https://github.com/acidolact/UwUMail-Client/releases/download/v0.12.0/../v0.1.0/a.apk",
+            "https://github.com/acidolact/UwUMail-Client/releases/download/v0.12.0/a/b.apk",
+            "https://github.com/acidolact/UwUMail-Client/releases/download/v0.12.0/a.apk?x=1",
+            "https://github.com/acidolact/UwUMail-Client-fork/releases/download/v0.12.0/a.apk",
+            "https://github.com/acidolact/UwUMail-Client/releases/download/v0.12.0.evil.example/a.apk",
             "https://download.example.com/v0.12.0/UwUMail-android.apk",
-            "http://github.com/MinifyX/UwUMail-Client/releases/download/v0.12.0/a.apk",
+            "http://github.com/acidolact/UwUMail-Client/releases/download/v0.12.0/a.apk",
         ] {
             assert!(!is_release_download(bad, "0.12.0"), "{bad}");
         }

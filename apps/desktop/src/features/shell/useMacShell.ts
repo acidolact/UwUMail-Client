@@ -27,7 +27,7 @@ import { toast } from "@/state/toasts";
 import { useUi, type AppSection } from "@/state/ui";
 import type { Command } from "./commands";
 
-const REPOSITORY = "https://github.com/MinifyX/UwUMail-Client";
+const REPOSITORY = "https://github.com/acidolact/UwUMail-Client";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
