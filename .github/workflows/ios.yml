@@ -51,6 +51,8 @@ env:
 jobs:
   app:
     name: App (${{ matrix.name }})
+    # This fork builds Android only, unless the repository variable UWUMAIL_ALL_PLATFORMS is "true".
+    if: vars.UWUMAIL_ALL_PLATFORMS == 'true'
     strategy:
       fail-fast: false
       matrix:

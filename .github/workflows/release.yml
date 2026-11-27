@@ -35,6 +35,10 @@ name: Release
 # So push the release commit to main and let those runs finish before tagging it
 # (the release waits for them, but a newer push to main cancels them). If GitHub can't run it,
 # `pnpm release` (scripts/release.mjs) publishes the Windows x64 setup from a PC.
+#
+# This fork releases Android only: unless the repository variable UWUMAIL_ALL_PLATFORMS is "true",
+# everything above about the desktop and the iPhone is skipped, and "Publish (Android only)" puts
+# out the APK and the Android feeds. The tag's Android run is then all a release waits for.
 
 on:
   push:
@@ -76,7 +80,7 @@ jobs:
   desktop:
     name: Release (Windows, macOS, Linux)
     needs: check
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' && vars.UWUMAIL_ALL_PLATFORMS == 'true'
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -129,7 +133,7 @@ jobs:
     name: Sign for the updater
     needs: [check, desktop]
     # Only releases are signed, so no signed test build of an unreleased commit lies around.
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' && vars.UWUMAIL_ALL_PLATFORMS == 'true'
     runs-on: ubuntu-latest
     permissions:
       # To download the setups from the desktop run.
@@ -242,7 +246,7 @@ jobs:
   ios:
     name: Release (iOS)
     needs: check
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' && vars.UWUMAIL_ALL_PLATFORMS == 'true'
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -363,7 +367,7 @@ jobs:
   publish:
     name: Publish
     needs: [check, desktop, sign, android, ios]
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' && vars.UWUMAIL_ALL_PLATFORMS == 'true'
     runs-on: ubuntu-latest
     concurrency:
       group: release-publish
@@ -554,10 +558,85 @@ jobs:
           git commit -m "UwUMail $VERSION"
           git push origin HEAD:updates
 
+  # The same as "Publish", with the APK as the only file.
+  publish-android:
+    name: Publish (Android only)
+    needs: [check, android]
+    if: github.ref_type == 'tag' && vars.UWUMAIL_ALL_PLATFORMS != 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release-publish
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-android
+          path: ${{ runner.temp }}/unpacked/release-android
+      - name: Check that no job replaced the artifact
+        env:
+          ANDROID: ${{ needs.android.outputs.digest }}
+        run: node scripts/artifact-digest.mjs --check "$ANDROID" "$RUNNER_TEMP/unpacked/release-android"
+      - name: Take the artifact's own file
+        run: |
+          mkdir files
+          node scripts/release-files.mjs "$RUNNER_TEMP/unpacked" files "$VERSION" release-android
+          ls -la files
+      - name: Check the APK
+        run: |
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          "$tools/apksigner" verify --print-certs files/UwUMail-android.apk > "$RUNNER_TEMP/certs.txt"
+          grep -qi "certificate SHA-256 digest: $APK_CERTIFICATE_SHA256" "$RUNNER_TEMP/certs.txt" \
+            || { echo "::error::The APK isn't signed with UwUMail's certificate"; exit 1; }
+      - name: Write the update feeds
+        run: node scripts/release-feeds.mjs "$VERSION" "$RUNNER_TEMP/new-feeds" --apk files/UwUMail-android.apk
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd files && sha256sum UwUMail-android.apk > SHA256SUMS.txt)
+          cat files/SHA256SUMS.txt
+          jq -r '"## Deutsch\n\n" + .de + "\n\n## English\n\n" + .en' "release-notes/$VERSION.json" > "$RUNNER_TEMP/notes.md"
+          cat >> "$RUNNER_TEMP/notes.md" <<'EOF'
+
+          ## Downloads
+
+          Android: `UwUMail-android.apk`. `SHA256SUMS.txt` lists its checksum.
+          EOF
+          flags=(--latest)
+          case "$VERSION" in *-*) flags=(--prerelease) ;; esac
+          gh release create "v$VERSION" files/UwUMail-android.apk files/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "UwUMail $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: updates
+          path: feeds
+      - name: Publish the update feeds
+        working-directory: feeds
+        run: |
+          cp "$RUNNER_TEMP"/new-feeds/*.json .
+          git config user.name "UwUMail Release"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -- *.json
+          git commit -m "UwUMail $VERSION"
+          git push origin HEAD:updates
+
   aur:
     name: AUR package
     needs: [check, publish]
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' && vars.UWUMAIL_ALL_PLATFORMS == 'true'
     runs-on: ubuntu-latest
     # Only reads the public release; the AUR key is the one secret it gets.
     permissions: {}

@@ -40,6 +40,9 @@ env:
 jobs:
   build:
     name: Build (${{ matrix.name }})
+    # This fork builds Android only, unless the repository variable UWUMAIL_ALL_PLATFORMS is "true".
+    # The jobs that need this one are then skipped with it.
+    if: vars.UWUMAIL_ALL_PLATFORMS == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -215,6 +218,7 @@ jobs:
   # Windows x64 and Windows on ARM, each built natively on its own runner and tried there.
   windows:
     name: Build and smoke test (Windows ${{ matrix.name }})
+    if: vars.UWUMAIL_ALL_PLATFORMS == 'true'
     strategy:
       fail-fast: false
       matrix:
