@@ -1,0 +1,4 @@
+{
+  "de": "- Behoben: iCloud-Adressen bekommen die Einstellungen von Apple statt die von Microsoft (Anmeldung mit app-spezifischem Passwort)\n- Weniger Katzen: neutraler Ton und keine Nyu-Animationen als Voreinstellung, keine Illustrationen in leeren Ansichten und Dialogen\n- Updates kommen jetzt aus acidolact/UwUMail-Client. Diese Version einmal von Hand installieren (auf Android vorher die alte App deinstallieren)",
+  "en": "- Fixed: iCloud addresses get Apple's settings instead of Microsoft's (sign in with an app-specific password)\n- Fewer cats: the neutral tone and no Nyu animations by default, no illustrations in empty views and dialogs\n- Updates now come from acidolact/UwUMail-Client. Install this version by hand once (on Android, uninstall the old app first)"
+}
