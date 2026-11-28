@@ -260,6 +260,12 @@ checked in because it carries UwUMail's own Kotlin code.
   never around while third-party build code runs.
 - **App lock:** covers the UI (dialogs close while locked); with it on,
   notifications leave out sender and subject and Recents shows no preview.
+- **Showing a settings transfer** (`transfer_show`, `transfer_screen.rs`,
+  `Engine::show_transfer`): the QR codes and their one-time code reach the page
+  only after the person confirmed outside of it (the phone's unlock screen, else
+  a native question) and the window was protected: `FLAG_SECURE` on Android,
+  where the screen also stays on, and content protection on Windows and macOS.
+  Linux and iOS can't do that, and the answer says so. `transfer_hide` lifts it.
 - **UnifiedPush:** with a distributor app installed (ntfy, NextPush, Sunup, …)
   and the switch under Reading on, `Push.kt` registers every JMAP account whose
   server announces a Web Push key as its own UnifiedPush instance. The engine

@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.WindowManager
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.activity.enableEdgeToEdge
@@ -120,6 +121,25 @@ class MainActivity : TauriActivity() {
     /** With the app lock on, Recents shows an empty card instead of the last screen (Android 13+). Main thread only. */
     fun applyPrivacy() {
         if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!Prefs.appLock(this))
+    }
+
+    /**
+     * While a settings transfer shows its QR codes: no screenshots, screen recordings or Recents
+     * preview, and the screen stays on. Blocks the calling (background) thread until it applies.
+     */
+    fun secureScreen(on: Boolean): Boolean {
+        val applied = AtomicBoolean(false)
+        val done = CountDownLatch(1)
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed) {
+                val flags = WindowManager.LayoutParams.FLAG_SECURE or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                if (on) window.addFlags(flags) else window.clearFlags(flags)
+                applied.set(true)
+            }
+            done.countDown()
+        }
+        done.await()
+        return applied.get()
     }
 
     /** The UI has drawn its first screen: let the splash go. */

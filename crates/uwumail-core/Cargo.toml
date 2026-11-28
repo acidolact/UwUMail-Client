@@ -29,6 +29,7 @@ percent-encoding.workspace = true
 quick-xml.workspace = true
 getrandom.workspace = true
 psl.workspace = true
+qrcodegen.workspace = true
 reqwest.workspace = true
 rusqlite.workspace = true
 rustls.workspace = true
