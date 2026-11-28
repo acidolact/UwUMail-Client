@@ -61,7 +61,10 @@ pub fn before_start() {
 }
 
 pub fn plugins(builder: tauri::Builder<Wry>) -> tauri::Builder<Wry> {
-    builder.plugin(tauri_plugin_biometric::init()).plugin(tauri_plugin_haptics::init())
+    builder
+        .plugin(tauri_plugin_barcode_scanner::init())
+        .plugin(tauri_plugin_biometric::init())
+        .plugin(tauri_plugin_haptics::init())
 }
 
 pub fn start_engine(app: &mut App) -> Result<Engine, Box<dyn std::error::Error>> {

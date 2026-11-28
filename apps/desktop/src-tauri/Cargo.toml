@@ -85,4 +85,7 @@ objc2-background-tasks = { version = "0.3", default-features = false, features =
 objc2-foundation = { workspace = true, features = ["block2", "NSDate", "NSNotification", "NSOperation"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
+# Reads the QR codes of a settings transfer with the camera (src/backend/scanner.ts). Android only
+# so far. Pinned: 2.5 needs a newer @tauri-apps/api and Rust; the npm package has the same version.
+tauri-plugin-barcode-scanner = "=2.4.6"
 uwumail-android.workspace = true
