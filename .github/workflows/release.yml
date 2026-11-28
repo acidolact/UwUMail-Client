@@ -496,7 +496,7 @@ jobs:
           # Checksums for everyone who downloads a file by hand.
           (cd files && sha256sum "${files[@]}" > SHA256SUMS.txt)
           cat files/SHA256SUMS.txt
-          jq -r '"## Deutsch\n\n" + .de + "\n\n## English\n\n" + .en' "release-notes/$VERSION.json" > "$RUNNER_TEMP/notes.md"
+          node scripts/release-notes.mjs "$VERSION" > "$RUNNER_TEMP/notes.md"
           cat >> "$RUNNER_TEMP/notes.md" <<'EOF'
 
           ## Downloads
@@ -607,7 +607,7 @@ jobs:
         run: |
           (cd files && sha256sum UwUMail-android.apk > SHA256SUMS.txt)
           cat files/SHA256SUMS.txt
-          jq -r '"## Deutsch\n\n" + .de + "\n\n## English\n\n" + .en' "release-notes/$VERSION.json" > "$RUNNER_TEMP/notes.md"
+          node scripts/release-notes.mjs "$VERSION" > "$RUNNER_TEMP/notes.md"
           cat >> "$RUNNER_TEMP/notes.md" <<'EOF'
 
           ## Downloads
