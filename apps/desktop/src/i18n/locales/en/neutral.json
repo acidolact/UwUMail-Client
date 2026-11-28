@@ -2666,9 +2666,11 @@
     },
     "signatureChoice": {
       "title": "Signatures",
-      "intro": "Only ticked signatures are saved, and only when you save them. Signatures of new addresses are ticked already. With settings sync on, saved signatures can also reach your other devices and webmail.",
+      "intro": "Only ticked signatures are saved, and only when you save them. Signatures of new addresses are ticked already. With settings sync on, saved signatures can also reach your other devices and webmail. On other devices they can then become the signature for new mail or replies from their address, even if another one is set for that there.",
+      "text": "All text in this signature, hidden parts too:",
+      "links": "Links in this signature:",
       "changes": {
-        "address": "If you save it, it replaces the server's and the domain's signature of this address on this device. It can also become the signature for new mail and replies from this address if none of its signatures is set for that yet.",
+        "address": "If you save it, it replaces the server's signature, the domain's signature and the one for all domains for this address on this device. It can also become the signature for new mail and replies from this address if none of its signatures is set for that yet.",
         "domain": "If you save it, it can become the signature of all mail from every address of this domain that has no signature of its own.",
         "allDomains": "If you save it, it can become the signature of all mail from every address, on any domain, that has no signature of its own."
       },

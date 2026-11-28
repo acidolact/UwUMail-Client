@@ -14,6 +14,7 @@ import { signaturesChangedHere } from "@/state/accountSync";
 import { AsciiDomain } from "./ReceivedMailboxes";
 import { ALERT, WARNING } from "./ReceivedPreview";
 import type { SignatureStep } from "./ReceivedResult";
+import { signatureContents } from "./signatureContents";
 import {
   offerSignatures,
   saveReceivedSignatures,
@@ -46,6 +47,24 @@ function previewHtml(html: string): string {
   return doc.body.innerHTML;
 }
 
+/** Lines of the other device's text under a title, each kept apart and none cut off. */
+function Lines({ title, lines }: { title: string; lines: string[] }) {
+  if (lines.length === 0) return null;
+  return (
+    <div className="text-muted">
+      <p>{title}</p>
+      {/* The bar sets the other device's lines apart from the app's own title. */}
+      <div className="border-l border-hairline pl-2">
+        {lines.map((line, index) => (
+          <bdi key={index} className="block wrap-anywhere">
+            {line}
+          </bdi>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 interface OfferProps {
   offer: SignatureOffer;
   checked: boolean;
@@ -56,6 +75,7 @@ interface OfferProps {
 function Offer({ offer, checked, disabled, onCheck }: OfferProps) {
   const { t } = useT();
   const { signature, changes } = offer;
+  const { text, links } = signatureContents(signature.html);
   return (
     <li className={ENTRY}>
       <label className="flex items-start gap-3">
@@ -77,6 +97,8 @@ function Offer({ offer, checked, disabled, onCheck }: OfferProps) {
         // Cleaned the way the composer cleans what it inserts, links without a target.
         dangerouslySetInnerHTML={{ __html: previewHtml(signature.html) }}
       />
+      <Lines title={t("transfer.signatureChoice.text")} lines={text} />
+      <Lines title={t("transfer.signatureChoice.links")} lines={links} />
     </li>
   );
 }

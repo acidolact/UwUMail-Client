@@ -2666,9 +2666,11 @@
     },
     "signatureChoice": {
       "title": "Signaturen",
-      "intro": "Gespeichert werden nur angehakte Signaturen, und erst, wenn du speicherst. Signaturen neuer Adressen sind schon angehakt. Mit synchronisierten Einstellungen können gespeicherte Signaturen auch auf deine anderen Geräte und ins Webmail kommen.",
+      "intro": "Gespeichert werden nur angehakte Signaturen, und erst, wenn du speicherst. Signaturen neuer Adressen sind schon angehakt. Mit synchronisierten Einstellungen können gespeicherte Signaturen auch auf deine anderen Geräte und ins Webmail kommen. Auf anderen Geräten können sie dann zur Signatur für neue Mails oder Antworten ihrer Adresse werden, auch wenn dort schon eine andere dafür eingestellt ist.",
+      "text": "Ganzer Text dieser Signatur, auch verborgener:",
+      "links": "Links in dieser Signatur:",
       "changes": {
-        "address": "Wenn du sie speicherst, ersetzt sie auf diesem Gerät für diese Adresse die Signatur des Servers und der Domain. Sie kann außerdem zur Signatur für neue Mails und Antworten dieser Adresse werden, wenn dafür noch keine ihrer Signaturen eingestellt ist.",
+        "address": "Wenn du sie speicherst, ersetzt sie auf diesem Gerät für diese Adresse die Signatur des Servers, die der Domain und die für alle Domains. Sie kann außerdem zur Signatur für neue Mails und Antworten dieser Adresse werden, wenn dafür noch keine ihrer Signaturen eingestellt ist.",
         "domain": "Wenn du sie speicherst, kann sie zur Signatur aller Mails von jeder Adresse dieser Domain werden, die keine eigene Signatur hat.",
         "allDomains": "Wenn du sie speicherst, kann sie zur Signatur aller Mails von jeder Adresse jeder Domain werden, die keine eigene Signatur hat."
       },
