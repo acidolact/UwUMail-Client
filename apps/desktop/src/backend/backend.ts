@@ -640,8 +640,6 @@ export interface Backend {
     copyCode?: string;
     /** The lock screen shows the code itself, not only where it is from. */
     codeOnLockScreen?: boolean;
-    /** The shell lets parcels ring unless this is false. */
-    shipments?: boolean;
   }): Promise<void>;
   /** The mailto: link UwUMail was opened with, handed out once. */
   takeMailto(): Promise<MailtoDraft | null>;

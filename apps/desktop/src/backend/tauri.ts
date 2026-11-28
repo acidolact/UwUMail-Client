@@ -1092,7 +1092,6 @@ export class TauriBackend implements Backend {
     copyCode?: string;
     /** The lock screen shows the code itself, not only where it is from. */
     codeOnLockScreen?: boolean;
-    shipments?: boolean;
   }) {
     return call<void>("set_notification_prefs", prefs);
   }
