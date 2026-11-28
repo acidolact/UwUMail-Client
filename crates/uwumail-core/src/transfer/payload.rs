@@ -14,9 +14,9 @@ use super::TransferError;
 use crate::autoconfig;
 use crate::model::{AccountColor, AuthKind, OAuthProvider, Protocol, Security, ServerSettings, Signature};
 
-const MAX_ACCOUNTS: usize = 50;
-const MAX_ALIASES: usize = 50;
-const MAX_SIGNATURES: usize = 200;
+pub(crate) const MAX_ACCOUNTS: usize = 50;
+pub(crate) const MAX_ALIASES: usize = 50;
+pub(crate) const MAX_SIGNATURES: usize = 200;
 /// Bytes of an address, a name or a user name.
 const MAX_TEXT: usize = 320;
 const MAX_PASSWORD: usize = 1024;
@@ -184,10 +184,7 @@ impl TransferPayload {
             return refuse("signatures", 0);
         }
         for (index, signature) in self.signatures.iter().enumerate() {
-            let id = &signature.id;
-            let valid_id =
-                (1..=64).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_');
-            if !valid_id || !is_identifier(&signature.email) || !is_text(&signature.name) {
+            if !check_signature(signature) {
                 return refuse("signature", index + 1);
             }
         }
@@ -226,6 +223,18 @@ fn is_invisible(c: char) -> bool {
     )
 }
 
+/// A name of this device as it may travel: without what reorders text, and cut to the longest
+/// length at a character boundary.
+pub(crate) fn tidy_name(name: &str) -> String {
+    let mut tidy: String = name.chars().filter(|&c| !reorders(c)).collect();
+    let mut end = tidy.len().min(MAX_TEXT);
+    while !tidy.is_char_boundary(end) {
+        end -= 1;
+    }
+    tidy.truncate(end);
+    tidy
+}
+
 /// One line of reasonable length that reads as it is stored. Invisible joiners and direction marks
 /// stay: names in some scripts and emoji need them.
 fn is_text(text: &str) -> bool {
@@ -245,8 +254,22 @@ fn is_email(email: &str) -> bool {
         && email.parse::<lettre::Address>().is_ok()
 }
 
+/// Whether one alias is acceptable.
+pub(crate) fn check_alias(alias: &TransferAlias) -> bool {
+    is_email(&alias.email) && is_text(&alias.name)
+}
+
+/// Whether one signature is acceptable. Its HTML isn't checked here: the receiving app cleans it.
+pub(crate) fn check_signature(signature: &Signature) -> bool {
+    let id = &signature.id;
+    (1..=64).contains(&id.len())
+        && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+        && is_identifier(&signature.email)
+        && is_text(&signature.name)
+}
+
 /// Checks and tidies one mailbox; the error names the field.
-fn check_account(account: &mut TransferAccount) -> Result<(), &'static str> {
+pub(crate) fn check_account(account: &mut TransferAccount) -> Result<(), &'static str> {
     if !is_email(&account.email) {
         return Err("email");
     }
@@ -257,7 +280,7 @@ fn check_account(account: &mut TransferAccount) -> Result<(), &'static str> {
     if !is_identifier(&account.username) {
         return Err("username");
     }
-    if account.aliases.len() > MAX_ALIASES || !account.aliases.iter().all(|a| is_email(&a.email) && is_text(&a.name)) {
+    if account.aliases.len() > MAX_ALIASES || !account.aliases.iter().all(check_alias) {
         return Err("alias");
     }
     if let Some(password) = &account.password {
@@ -313,7 +336,7 @@ fn plain_host(host: &str) -> Option<String> {
 }
 
 /// An `https` URL without a user name or password in it.
-fn https_url(text: &str) -> Option<String> {
+pub(crate) fn https_url(text: &str) -> Option<String> {
     if text.len() > MAX_URL {
         return None;
     }

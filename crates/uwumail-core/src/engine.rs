@@ -224,8 +224,10 @@ mod jmap_shared_ops;
 mod send_later_ops;
 mod shared_ops;
 mod snooze_ops;
+mod transfer_ops;
 mod verification_ops;
 pub use snooze_ops::{SNOOZED_FOLDER, SnoozedMessage, UnsnoozeOutcome};
+pub use transfer_ops::{TransferChoice, TransferExport, TransferFailure, TransferItem, TransferNote};
 
 impl Engine {
     /// Must be called inside a Tokio runtime.
