@@ -199,7 +199,8 @@ fn reorders(c: char) -> bool {
     matches!(c, '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
 }
 
-/// The code points Unicode shows as nothing (`Default_Ignorable_Code_Point`).
+/// The code points Unicode shows as nothing (`Default_Ignorable_Code_Point`), and the interlinear
+/// annotation marks U+FFF9 to U+FFFB, which aren't in that list but may show as nothing as well.
 fn is_invisible(c: char) -> bool {
     matches!(
         c,
@@ -216,7 +217,7 @@ fn is_invisible(c: char) -> bool {
             | '\u{fe00}'..='\u{fe0f}'
             | '\u{feff}'
             | '\u{ffa0}'
-            | '\u{fff0}'..='\u{fff8}'
+            | '\u{fff0}'..='\u{fffb}'
             | '\u{1bca0}'..='\u{1bca3}'
             | '\u{1d173}'..='\u{1d17a}'
             | '\u{e0000}'..='\u{e0fff}'
@@ -309,7 +310,7 @@ pub(crate) fn check_account(account: &mut TransferAccount) -> Result<(), &'stati
         return Err("jmapUrl");
     }
     let provider = match account.auth {
-        AuthKind::Password => return Ok(()),
+        AuthKind::Password => return check_provider_servers(account),
         AuthKind::Microsoft => OAuthProvider::Microsoft,
         AuthKind::Google => OAuthProvider::Google,
     };
@@ -318,6 +319,25 @@ pub(crate) fn check_account(account: &mut TransferAccount) -> Result<(), &'stati
         return Err("auth");
     }
     autoconfig::check_oauth_servers(provider, &[&account.imap, &account.smtp]).map_err(|_| "server")
+}
+
+/// A password mailbox at an address of a known provider only goes to that provider's servers, as a
+/// sign-in with Microsoft or Google does: somebody else's transfer could otherwise name a server of
+/// theirs for such an address and get the password, the one it brings or the one the person types
+/// when signing in. Every server the password may go to counts: IMAP, SMTP and JMAP.
+fn check_provider_servers(account: &TransferAccount) -> Result<(), &'static str> {
+    let (_, domain) = autoconfig::split_email(&account.email).map_err(|_| "email")?;
+    // The ASCII form: a full-width "gmail.com" is gmail.com.
+    let domain = plain_host(&domain).ok_or("email")?;
+    let jmap_host = account
+        .jmap_url
+        .as_deref()
+        .and_then(|url| url::Url::parse(url).ok())
+        .and_then(|url| url.host_str().map(String::from));
+    let hosts = [Some(account.imap.host.clone()), Some(account.smtp.host.clone()), jmap_host];
+    let foreign =
+        hosts.iter().flatten().filter(|host| !host.is_empty()).any(|host| !autoconfig::provider_allows(&domain, host));
+    if foreign { Err("server") } else { Ok(()) }
 }
 
 /// A host name or IP address and nothing else, international names as `xn--…`.
@@ -499,6 +519,60 @@ pub(super) mod tests {
     }
 
     #[test]
+    fn a_password_for_a_known_provider_only_goes_to_the_provider() {
+        let at = |email: &'static str, imap: &'static str, smtp: &'static str| {
+            move |a: &mut TransferAccount| {
+                a.email = email.into();
+                a.imap.host = imap.into();
+                a.smtp.host = smtp.into();
+            }
+        };
+        let gmail = at("miku@gmail.com", "imap.gmail.com", "smtp.gmail.com");
+        for fine in [
+            gmail,
+            at("MIKU@GMAIL.COM", "IMAP.GMAIL.COM", "smtp.gmail.com."),
+            at("miku@outlook.de", "outlook.office365.com", "smtp-mail.outlook.com"),
+            at("miku@hotmail.co.uk", "outlook.office365.com", "smtp.office365.com"),
+            at("miku@icloud.com", "imap.mail.me.com", "smtp.mail.me.com"),
+            at("miku@fastmail.com", "imap.fastmail.com", "smtp.fastmail.com"),
+            // Own domains, also ones hosted at a provider or named like one: the app only warns.
+            at("miku@example.org", "imap.gmail.com", "smtp.gmail.com"),
+            at("miku@outlook.example.org", "imap.example.org", "smtp.example.org"),
+        ] {
+            accepted(fine);
+        }
+        let foreign: [fn(&mut TransferAccount); 7] = [
+            |a| a.imap.host = "imap.evil.example".into(),
+            |a| a.smtp.host = "smtp.gmail.com.evil.example".into(),
+            |a| a.imap.host = "192.168.1.5".into(),
+            |a| a.jmap_url = Some("https://jmap.evil.example/session".into()),
+            |a| a.email = "miku@outlook.de".into(),
+            |a| a.email = "miku@me.com".into(),
+            |a| a.email = "miku@fastmail.fm".into(),
+        ];
+        for change in foreign {
+            assert_eq!(
+                refused(|a| {
+                    gmail(a);
+                    change(a);
+                }),
+                "server"
+            );
+            // Also when the person would type the password at signing in.
+            assert_eq!(
+                refused(|a| {
+                    gmail(a);
+                    change(a);
+                    a.password = None;
+                }),
+                "server"
+            );
+        }
+        // A full-width "gmail.com" is gmail.com.
+        assert_eq!(refused(|a| a.email = "miku@\u{ff47}\u{ff4d}\u{ff41}\u{ff49}\u{ff4c}.com".into()), "server");
+    }
+
+    #[test]
     fn lists_are_bounded_and_mailboxes_appear_once() {
         let content = |field, number| TransferError::Content { field, number };
         let mut twice = payload();
@@ -533,6 +607,12 @@ pub(super) mod tests {
             assert_eq!(refused(|a| a.email = email.into()), "email", "{email:?}");
         }
         assert_eq!(refused(|a| a.username = "mi\u{200b}ku".into()), "username");
+        // Interlinear annotation marks aren't default-ignorable, but may show as nothing as well.
+        for mark in ['\u{fff9}', '\u{fffa}', '\u{fffb}'] {
+            assert_eq!(refused(|a| a.email = format!("mi{mark}ku@example.org")), "email", "{mark:?}");
+            assert_eq!(refused(|a| a.username = format!("mi{mark}ku")), "username", "{mark:?}");
+            assert_eq!(refused(|a| a.aliases[0].email = format!("ali{mark}as@example.org")), "alias", "{mark:?}");
+        }
         assert_eq!(refused(|a| a.aliases[0].email = "alias@exam\u{200b}ple.org".into()), "alias");
         for name in ["a\u{202e}b", "a\u{2066}b", "a\u{2028}b"] {
             assert_eq!(refused(|a| a.name = name.into()), "name", "{name:?}");

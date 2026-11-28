@@ -115,6 +115,47 @@ pub(crate) fn check_oauth_servers(provider: OAuthProvider, servers: &[&ServerSet
     Ok(())
 }
 
+/// Fastmail's own mail domains, and the sites its servers live under.
+const FASTMAIL_DOMAINS: &[&str] = &["fastmail.com", "fastmail.fm"];
+const FASTMAIL_SITES: &[&str] = &["fastmail.com", "fastmail.fm", "messagingengine.com"];
+
+/// A national domain of Microsoft's (`outlook.de`, `hotmail.co.uk`): one of its names right in front
+/// of a public suffix. `outlook.example.org` is somebody's own domain.
+fn microsoft_national(domain: &str) -> bool {
+    let Some((first, rest)) = domain.split_once('.') else { return false };
+    matches!(first, "hotmail" | "live" | "outlook") && psl::suffix_str(domain) == Some(rest)
+}
+
+/// The sites a known provider's mail servers live under, by the domain of an address at that
+/// provider: Google, Microsoft (its national domains too), Apple and Fastmail. `None` for every
+/// other domain, own domains hosted at one of them included.
+fn provider_sites(domain: &str) -> Option<&'static [&'static str]> {
+    let domain = domain.trim_end_matches('.').to_ascii_lowercase();
+    match oauth_provider_of_host(&domain) {
+        Some(OAuthProvider::Google) => return Some(GOOGLE_DOMAINS),
+        Some(OAuthProvider::Microsoft) => return Some(MICROSOFT_DOMAINS),
+        None => {}
+    }
+    if microsoft_national(&domain) {
+        Some(MICROSOFT_DOMAINS)
+    } else if APPLE_DOMAINS.contains(&domain.as_str()) {
+        Some(APPLE_DOMAINS)
+    } else if FASTMAIL_DOMAINS.contains(&domain.as_str()) {
+        Some(FASTMAIL_SITES)
+    } else {
+        None
+    }
+}
+
+/// Whether `host` may get the password of a mailbox at `domain` (both in ASCII): for an address of
+/// a known provider only the provider's own servers, for any other address every server. Somebody
+/// else's settings could otherwise name a server of theirs for a known address.
+pub(crate) fn provider_allows(domain: &str, host: &str) -> bool {
+    let Some(sites) = provider_sites(domain) else { return true };
+    let host = host.trim_end_matches('.').to_ascii_lowercase();
+    sites.iter().any(|site| host == *site || host.ends_with(&format!(".{site}")))
+}
+
 /// Exchange Online's IMAP and SMTP hosts. Every mailbox in Microsoft 365 uses
 /// these two, no matter what the company's domain is called.
 const MICROSOFT_IMAP: &str = "outlook.office365.com";
