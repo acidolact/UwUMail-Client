@@ -9,6 +9,7 @@
     "accounts": "Mailboxes",
     "addAccount": "Add mailbox",
     "settings": "Settings",
+    "settingsTab": "Settings",
     "compose": "Write",
     "menu": "Folders",
     "toggleFolder": "Show or hide folders in {{name}}",

@@ -20,7 +20,7 @@ import { useT } from "@/i18n";
 import { accountLabel } from "@/lib/accountLabel";
 import { useBackLayer } from "@/lib/backStack";
 import { isAndroid } from "@/lib/device";
-import { useFolders, useVisibleAccounts } from "@/lib/queries";
+import { useAccounts, useFolders, useVisibleAccounts } from "@/lib/queries";
 import { useUi, type AppSection } from "@/state/ui";
 import { loadLocalDraft } from "../compose/localDraft";
 import { reopenSavedDraft } from "../compose/openDraft";
@@ -32,7 +32,7 @@ import { MobileMailboxes } from "./MobileMailboxes";
 import { MobileReader } from "./MobileReader";
 import { MobileSettings } from "./MobileSettings";
 
-type Tab = AppSection | "settings";
+type Tab = AppSection | "compose" | "settings";
 
 const platform: MobilePlatform = isAndroid ? "android" : "ios";
 // In a desktop browser (development, the demo) the package would see no phone: pin it then.
@@ -123,8 +123,9 @@ function AccountSheet({
 }
 
 /**
- * UwUMail on a phone: tabs for mail, calendar, contacts and the settings. The mail tab starts with
- * the mailbox overview and pushes the list and the conversation on top of it; there is no drawer.
+ * UwUMail on a phone: tabs for mail, calendar, contacts and the settings, on Android also one that
+ * writes a new mail. The mail tab starts with the mailbox overview and pushes the list and the
+ * conversation on top of it; there is no drawer.
  */
 export function MobileShell() {
   const { t } = useT();
@@ -139,6 +140,7 @@ export function MobileShell() {
   const closeSettings = useUi((s) => s.closeSettings);
   const addAccountOpen = useUi((s) => s.addAccountOpen);
   const available = useAvailableSections();
+  const { data: accounts = [] } = useAccounts();
   const [onSettingsTab, setOnSettingsTab] = useState(false);
   // Opens on the inbox, with the overview one step back.
   const [listOpen, setListOpen] = useState(true);
@@ -158,7 +160,7 @@ export function MobileShell() {
     return () => clearTimeout(timer);
   }, [draft, setSearch]);
 
-  // A draft Android didn't let us finish comes back as the bar above the write button.
+  // A draft Android didn't let us finish comes back as a bar above the tab bar.
   useEffect(() => {
     const saved = loadLocalDraft();
     const ui = useUi.getState();
@@ -172,15 +174,31 @@ export function MobileShell() {
     ui.setComposeMinimized(true);
   }, []);
 
+  // Android: writing sits in the tab bar, just before the settings. The iPhone has it top right.
+  const compose: TabItem<Tab>[] =
+    platform === "android" && accounts.length > 0
+      ? [{ id: "compose", icon: ICONS.compose, label: t("nav.compose") }]
+      : [];
   const tabs: TabItem<Tab>[] = [
     ...SECTIONS.filter(({ id }) => available.includes(id)).map(({ id, icon }) => ({
       id: id as Tab,
       icon,
       label: t(`nav.section.${id}`),
     })),
-    { id: "settings", icon: ICONS.settings, label: t("nav.settings") },
+    ...compose,
+    {
+      id: "settings",
+      icon: ICONS.settings,
+      // Android can have five tabs: on a narrow phone each is too narrow for "Einstellungen".
+      label: t(platform === "android" ? "nav.settingsTab" : "nav.settings"),
+    },
   ];
   const changeTab = (next: Tab) => {
+    // Not a place to go to: the composer opens over the tab that is showing, which stays selected.
+    if (next === "compose") {
+      useUi.getState().openCompose({ mode: "new" });
+      return;
+    }
     if (next === "settings") {
       setOnSettingsTab(true);
       return;

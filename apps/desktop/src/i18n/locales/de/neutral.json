@@ -9,6 +9,7 @@
     "accounts": "Postfächer",
     "addAccount": "Postfach hinzufügen",
     "settings": "Einstellungen",
+    "settingsTab": "Optionen",
     "compose": "Schreiben",
     "menu": "Ordner",
     "toggleFolder": "Ordner in {{name}} ein- oder ausblenden",
