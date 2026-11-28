@@ -2607,7 +2607,7 @@
         "closed": "Diese Übertragung ist nicht mehr offen. Scanne sie noch einmal.",
         "failed": "Der Import ist abgebrochen. Vielleicht wurden schon Postfächer hinzugefügt: Sieh unter Einstellungen → Postfächer nach und scanne dann noch einmal."
       },
-      "otherAddresses": "Für Kalender und Kontakte kann UwUMail das Passwort eines Postfachs per HTTPS auch an andere Adressen unter denselben Domains wie diese Server senden."
+      "otherAddresses": "Für Kalender und Kontakte kann UwUMail das Passwort eines Postfachs per HTTPS auch an andere Adressen unter denselben Domains wie diese Server senden. Liegt das Postfach auf einem UwUMail-Server, geschieht das auch für Absenderbilder und Bilder in Mails."
     },
     "receive": {
       "intro": "Zeig auf dem anderen Gerät die QR-Codes der Übertragung und scanne sie hier.",

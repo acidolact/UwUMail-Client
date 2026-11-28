@@ -1,6 +1,7 @@
-// Receiving a settings transfer on this phone: scanning its QR codes, then typing the one-time code.
-// What happens when is decided in useTransferReceive; this file only shows it. The texts are picked
-// by the kind of a failure, never taken from its message.
+// Receiving a settings transfer on this phone: scanning its QR codes, typing the one-time code, then
+// confirming the import of what the preview shows. What happens when is decided in
+// useTransferReceive; this file only shows it. The texts are picked by the kind of a failure, never
+// taken from its message.
 
 import { Button, Field, ICONS, TextInput } from "@uwusuite/design";
 import { useLayoutEffect, type ReactNode } from "react";
@@ -8,7 +9,8 @@ import { openCameraSettings } from "@/backend/scanner";
 import type { TransferPreview } from "@/backend/types";
 import { useT } from "@/i18n";
 import { useLocked } from "@/state/lock";
-import { TYPE_AGAIN, useTransferReceive } from "./useTransferReceive";
+import { ALERT, ReceivedPreview, SCREEN, WARNING } from "./ReceivedPreview";
+import { TYPE_AGAIN, useTransferReceive, type Imported } from "./useTransferReceive";
 
 /** On `<html>` while the camera shows behind the page; app.css then paints only the scan view. */
 export const SEE_THROUGH = "uwu-see-through";
@@ -16,9 +18,8 @@ export const SEE_THROUGH = "uwu-see-through";
 /** The reasons a QR code isn't taken that have a text of their own. */
 const REJECTED: readonly string[] = ["notTransfer", "unknownVersion", "damaged", "otherTransfer"];
 
-const WARNING = "rounded-2xl bg-warning-tint px-4 py-3 text-[13px] text-warning-ink";
-const ALERT = "rounded-2xl bg-danger-tint px-4 py-3 text-[13px] text-danger-ink";
-const SCREEN = "flex flex-col gap-3 px-6 pt-2 pb-5 phone:px-4";
+/** What an import left behind, with the preview it came from. */
+export type ImportDone = Imported & { preview: TransferPreview };
 
 type Reception = ReturnType<typeof useTransferReceive>;
 
@@ -141,21 +142,28 @@ function CodeEntry({ code, openFailure, busy, setCode, open, reset }: Reception)
 /**
  * The content of the reception window. Mount it only while that window is open: unmounting it
  * forgets the transfer. Never take it down for the app lock; what was scanned stays under it.
- * `renderPreview` shows the opened transfer.
+ * `renderResult` shows what the import left behind.
  */
-export function TransferReceive({ renderPreview }: { renderPreview: (preview: TransferPreview) => ReactNode }) {
+export function TransferReceive({ renderResult }: { renderResult: (done: ImportDone) => ReactNode }) {
   const reception = useTransferReceive();
   const locked = useLocked();
-  const { scanning, complete, preview, reset } = reception;
+  const { scanning, complete, preview, imported, reset } = reception;
   // The lock's cover has to stay solid, also while a stopped scan hasn't answered yet.
   useSeeThrough(scanning && !locked);
 
   if (preview) {
+    // No "start over" under the result: one press would throw it away.
+    if (imported) return <div className={SCREEN}>{renderResult({ preview, ...imported })}</div>;
     return (
-      <div className={SCREEN}>
-        {renderPreview(preview)}
-        <StartOver onClick={reset} />
-      </div>
+      <ReceivedPreview
+        key={preview.number}
+        preview={preview}
+        busy={reception.busy}
+        importFailure={reception.importFailure}
+        // Always the function of this render: a kept one would belong to an earlier transfer.
+        onImport={(chosen) => void reception.importChosen(chosen)}
+        onStartOver={reset}
+      />
     );
   }
   if (scanning) return <Scanning {...reception} />;

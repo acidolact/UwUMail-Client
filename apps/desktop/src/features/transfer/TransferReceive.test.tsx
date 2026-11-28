@@ -4,25 +4,27 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { TransferError, type Backend } from "@/backend/backend";
-import { demoPreview } from "@/backend/demo-transfer";
+import { demoImport, demoPreview } from "@/backend/demo-transfer";
 import type { ScanOutcome, TransferScan } from "@/backend/scanner";
-import type { TransferPreview } from "@/backend/types";
+import type { TransferImport, TransferPreview } from "@/backend/types";
 import { Dialog } from "@/components/ui/Dialog";
 import { AppLock } from "@/features/mobile/AppLock";
 import { i18n } from "@/i18n";
 import en from "@/i18n/locales/en/neutral.json";
 import { useAppLock } from "@/state/lock";
 import { useSettings } from "@/state/settings";
-import { SEE_THROUGH, TransferReceive } from "./TransferReceive";
+import { SEE_THROUGH, TransferReceive, type ImportDone } from "./TransferReceive";
 import { useReceiveStatus } from "./useTransferReceive";
 
 const transferAddFrame = vi.fn<Backend["transferAddFrame"]>();
 const transferOpen = vi.fn<Backend["transferOpen"]>();
 const transferCancel = vi.fn<Backend["transferCancel"]>();
+const transferImport = vi.fn<Backend["transferImport"]>();
+const listIdentities = vi.fn<Backend["listIdentities"]>();
 
 vi.mock("@/backend/backend", async (original) => ({
   ...(await original<typeof import("@/backend/backend")>()),
-  backend: () => ({ transferAddFrame, transferOpen, transferCancel }),
+  backend: () => ({ transferAddFrame, transferOpen, transferCancel, transferImport, listIdentities }),
 }));
 
 const scanTransfer = vi.fn<(scan: TransferScan) => Promise<ScanOutcome>>();
@@ -80,11 +82,15 @@ const lock = (locked: boolean) => run(() => useAppLock.getState().setLocked(lock
 const progressText = (received: number, total: number) =>
   texts.progress.replace("{{received}}", String(received)).replace("{{total}}", String(total));
 
-const renderPreview = (preview: TransferPreview) => <p>preview {preview.number}</p>;
+const renderResult = ({ preview, result, sendersBefore }: ImportDone) => (
+  <p>
+    result {preview.number} {result.accounts.map((account) => account.index).join()} {sendersBefore.join()}
+  </p>
+);
 
 /** An opened screen, its first "forget" through. */
 async function entered() {
-  const opened = render(<TransferReceive renderPreview={renderPreview} />);
+  const opened = render(<TransferReceive renderResult={renderResult} />);
   await settle();
   return opened;
 }
@@ -125,6 +131,8 @@ describe("the reception screens", () => {
     transferCancel.mockResolvedValue();
     transferOpen.mockResolvedValue(demoPreview());
     openCameraSettings.mockResolvedValue();
+    transferImport.mockImplementation(async (_number, chosen) => demoImport(chosen));
+    listIdentities.mockResolvedValue([]);
     useReceiveStatus.setState({ pending: 0 });
     useSettings.setState({ appLock: true });
     useAppLock.setState({ locked: false, prompting: false, leftAt: null });
@@ -273,7 +281,7 @@ describe("the reception screens", () => {
   it("leaves the lock screen solid while the camera was on", async () => {
     render(
       <>
-        <TransferReceive renderPreview={renderPreview} />
+        <TransferReceive renderResult={renderResult} />
         <AppLock />
       </>,
     );
@@ -288,7 +296,7 @@ describe("the reception screens", () => {
   it("keeps what was scanned and typed in a window under the app lock", async () => {
     render(
       <Dialog open onClose={() => {}} title="receive">
-        <TransferReceive renderPreview={renderPreview} />
+        <TransferReceive renderResult={renderResult} />
       </Dialog>,
     );
     await settle();
@@ -316,7 +324,7 @@ describe("the reception screens", () => {
     expect(button(texts.startOver)).toBeTruthy();
   });
 
-  it("opens the transfer once and hands the preview to the caller", async () => {
+  it("opens the transfer once and shows its preview", async () => {
     await atCode();
     await type(CODE);
     const answer = later<TransferPreview>();
@@ -327,12 +335,84 @@ describe("the reception screens", () => {
     await run(() => fireEvent.submit(input().closest("form")!));
     expect(transferOpen).toHaveBeenCalledTimes(1);
     await run(() => answer.resolve(demoPreview()));
-    expect(screen.getByText(`preview ${demoPreview().number}`)).toBeTruthy();
+    expect(button(en.transfer.preview.import)).toBeTruthy();
     expect(screen.queryByLabelText(texts.codeLabel)).toBeNull();
     await press(texts.startOver);
-    expect(screen.queryByText(`preview ${demoPreview().number}`)).toBeNull();
+    expect(noButton(en.transfer.preview.import)).toBeNull();
     expect(button(texts.scan)).toBeTruthy();
     expect(transferCancel).toHaveBeenCalledTimes(2);
+  });
+
+  /** A screen showing the preview. */
+  async function atPreview() {
+    await atCode();
+    await type(CODE);
+    await press(texts.open);
+  }
+
+  it("imports the chosen mailboxes and hands the result to the caller, without a way to start over", async () => {
+    listIdentities.mockResolvedValue([
+      { id: "a", accountId: "a", email: "here@example.net", name: "Here", primary: true, fromServer: false },
+    ]);
+    await atPreview();
+    const answer = later<TransferImport>();
+    transferImport.mockReturnValueOnce(answer.promise);
+    await press(en.transfer.preview.import);
+    expect(transferImport).toHaveBeenCalledWith(demoPreview().number, [0]);
+    expect(button(en.transfer.preview.import)).toHaveProperty("disabled", true);
+    expect(button(texts.startOver)).toHaveProperty("disabled", true);
+    expect(screen.getByRole("checkbox")).toHaveProperty("disabled", true);
+    await run(() => answer.resolve(demoImport([0])));
+    expect(screen.getByText(`result ${demoPreview().number} 0 here@example.net`)).toBeTruthy();
+    // The result stands in place of the preview: nothing is left to press.
+    expect(noButton(en.transfer.preview.import)).toBeNull();
+    expect(screen.queryAllByRole("button")).toEqual([]);
+  });
+
+  it("keeps the preview and its choice in a window under the app lock", async () => {
+    render(
+      <Dialog open onClose={() => {}} title="receive">
+        <TransferReceive renderResult={renderResult} />
+      </Dialog>,
+    );
+    await settle();
+    scanTransfer.mockResolvedValueOnce("complete");
+    await press(texts.scan);
+    await type(CODE);
+    await press(texts.open);
+    await run(() => fireEvent.click(screen.getByRole("checkbox")));
+    await lock(true);
+    await lock(false);
+    expect(screen.getByRole("checkbox")).toHaveProperty("checked", false);
+    expect(transferCancel).toHaveBeenCalledTimes(1);
+    expect(transferImport).not.toHaveBeenCalled();
+  });
+
+  it("keeps the choice and the import button when the senders can't be read", async () => {
+    await atPreview();
+    await run(() => fireEvent.click(screen.getByRole("checkbox")));
+    listIdentities.mockRejectedValueOnce(new Error("secret@example.org"));
+    await press(en.transfer.preview.import);
+    expect(screen.getByRole("alert").textContent).toBe(en.transfer.preview.failure.senders);
+    expect(screen.getByRole("checkbox")).toHaveProperty("checked", false);
+    expect(document.body.textContent).not.toContain("secret@example.org");
+    await press(en.transfer.preview.import);
+    expect(transferImport).toHaveBeenCalledWith(demoPreview().number, []);
+  });
+
+  it("starts the next transfer with a fresh choice after a failed import", async () => {
+    await atPreview();
+    await run(() => fireEvent.click(screen.getByRole("checkbox")));
+    transferImport.mockRejectedValueOnce(new Error("secret@example.org"));
+    await press(en.transfer.preview.import);
+    expect(screen.getByRole("alert").textContent).toBe(en.transfer.preview.failure.failed);
+    await press(en.transfer.preview.scanAgain);
+    scanTransfer.mockResolvedValueOnce("complete");
+    await press(texts.scan);
+    await type(CODE);
+    await press(texts.open);
+    expect(screen.getByRole("checkbox")).toHaveProperty("checked", true);
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it.each(["mistypedCode", "wrongCode"] as const)("lets the code be typed again after '%s'", async (kind) => {

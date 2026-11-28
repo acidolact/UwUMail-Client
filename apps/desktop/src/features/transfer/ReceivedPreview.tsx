@@ -66,8 +66,9 @@ export function ReceivedPreview({ preview, busy, importFailure, onImport, onStar
   const chosen = preview.accounts.flatMap(({ state }, index) =>
     state === "new" && !unchecked.includes(index) ? [index] : [],
   );
-  // The calendar and address book search may send a password further than the servers listed, on
-  // their domains (`password_hosts` in uwumail-core).
+  // A password may go further than the servers listed, on their domains: in the calendar and address
+  // book search, and for pictures when the mailbox is on a UwUMail server (`password_hosts` and
+  // `picture_server_for` in uwumail-core).
   const passwordUsed = preview.accounts.some(
     ({ auth, state }) => auth === "password" && (state === "new" || state === "needsSignIn"),
   );

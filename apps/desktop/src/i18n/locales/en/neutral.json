@@ -2607,7 +2607,7 @@
         "closed": "This transfer isn't open anymore. Scan it again.",
         "failed": "The import broke off. Some mailboxes may have been added already: check Settings → Mailboxes, then scan again."
       },
-      "otherAddresses": "For calendars and contacts, UwUMail may also send a mailbox password over HTTPS to other addresses under the same domains as these servers."
+      "otherAddresses": "For calendars and contacts, UwUMail may also send a mailbox password over HTTPS to other addresses under the same domains as these servers. If the mailbox is on a UwUMail server, this also happens for sender pictures and images in mail."
     },
     "receive": {
       "intro": "Show the transfer's QR codes on the other device and scan them here.",
