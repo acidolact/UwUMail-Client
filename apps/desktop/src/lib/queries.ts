@@ -533,8 +533,6 @@ export function useBackendEvents() {
         linkTitle: t("codes.notification.linkTitle"),
         copyCode: t("codes.notification.copy"),
         codeOnLockScreen,
-        // The shell lets parcels ring unless it is told not to.
-        shipments: false,
       })
       .catch(() => {});
   }, [notifyShowContent, t, mutedKey, quietHours, codeOnLockScreen]);

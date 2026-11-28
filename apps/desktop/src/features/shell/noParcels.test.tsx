@@ -35,10 +35,10 @@ describe("without parcels", () => {
     expect(SECTIONS.map((section) => section.id)).toEqual(["mail", "calendar", "contacts"]);
   });
 
-  it("tells the shell to keep parcels silent", async () => {
+  it("tells the shell nothing about parcels", async () => {
     renderHook(() => useBackendEvents(), { wrapper });
     await waitFor(() => expect(fake.setNotificationPrefs).toHaveBeenCalled());
-    for (const [prefs] of fake.setNotificationPrefs.mock.calls) expect(prefs.shipments).toBe(false);
+    for (const [prefs] of fake.setNotificationPrefs.mock.calls) expect(prefs).not.toHaveProperty("shipments");
   });
 });
 

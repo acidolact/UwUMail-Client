@@ -8,7 +8,6 @@ use uwumail_core::jmap_backups::{BackupFilter, BackupPreview, BackupSearch, Rest
 use uwumail_core::jmap_masked::{MaskedAddress, MaskedInput, MaskedPatch};
 use uwumail_core::jmap_profile::{ProfilePatch, ProfilePicture};
 use uwumail_core::model::Person;
-use uwumail_core::shipments::{Shipment, ShipmentAccount};
 use uwumail_core::{Engine, Error};
 
 type CommandResult<T> = Result<T, Error>;
@@ -219,67 +218,4 @@ mod tests {
         assert_eq!(readable_host_name("nyop-desktop"), "nyop desktop");
         assert_eq!(readable_host_name("box.example.com"), "box");
     }
-}
-
-/// Per mailbox whether it has parcels and may switch them on its server.
-#[tauri::command]
-pub async fn shipment_accounts(engine: State<'_, Engine>) -> CommandResult<Vec<ShipmentAccount>> {
-    engine.shipment_accounts().await
-}
-
-/// The hidden shipments of every mailbox, or the others, last changed first.
-#[tauri::command]
-pub async fn shipments(engine: State<'_, Engine>, hidden: bool) -> CommandResult<Vec<Shipment>> {
-    engine.shipments(hidden).await
-}
-
-#[tauri::command]
-pub async fn create_shipment(
-    engine: State<'_, Engine>,
-    account_id: String,
-    carrier: String,
-    number: String,
-    title: Option<String>,
-) -> CommandResult<String> {
-    engine.create_shipment(&account_id, &carrier, &number, title.as_deref()).await
-}
-
-/// An empty `title` goes back to the shop's name.
-#[tauri::command]
-pub async fn update_shipment(
-    engine: State<'_, Engine>,
-    account_id: String,
-    id: String,
-    title: Option<String>,
-    hidden: Option<bool>,
-) -> CommandResult<()> {
-    engine.update_shipment(&account_id, &id, title.as_deref().map(Some), hidden).await
-}
-
-/// Marks a status by hand, or takes that mark back (`undo`).
-#[tauri::command]
-pub async fn mark_shipment(
-    engine: State<'_, Engine>,
-    account_id: String,
-    id: String,
-    at: String,
-    status: String,
-    undo: bool,
-) -> CommandResult<()> {
-    engine.mark_shipment(&account_id, &id, &at, &status, undo).await
-}
-
-/// Asks the server to ask the carrier now; `None` when it did, else why not.
-#[tauri::command]
-pub async fn refresh_shipment(
-    engine: State<'_, Engine>,
-    account_id: String,
-    id: String,
-) -> CommandResult<Option<String>> {
-    engine.refresh_shipment(&account_id, &id).await
-}
-
-#[tauri::command]
-pub async fn delete_shipment(engine: State<'_, Engine>, account_id: String, id: String) -> CommandResult<()> {
-    engine.delete_shipment(&account_id, &id).await
 }

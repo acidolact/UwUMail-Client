@@ -132,19 +132,6 @@ pub fn on_engine_event(app: &AppHandle, engine: &Engine, event: &EngineEvent) {
     if focused {
         return;
     }
-    // A parcel's notification has a place of its own per shipment and status.
-    if let EngineEvent::ShipmentsChanged { notices } = event {
-        let prefs = crate::notify_prefs::get();
-        for notice in notices {
-            if let Some((title, body)) = notify::shipment_notification(&prefs, notice) {
-                #[cfg(target_os = "linux")]
-                let body = notify::markup_escape(&body);
-                let place = format!("shipment:{}:{}:{}", notice.account_id, notice.shipment_id, notice.status);
-                crate::mail_notifications::show(app, &place, title, body);
-            }
-        }
-        return;
-    }
     let EngineEvent::MailReceived { account_id, message_ids } = event else { return };
     // Muted accounts and quiet hours (Settings → Notifications) keep the mail silent.
     let prefs = crate::notify_prefs::get();
