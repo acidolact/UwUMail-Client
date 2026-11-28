@@ -1,11 +1,13 @@
 /*
  * Tokens, UwU Sans, the base layer, the keyframes, Nyu and the Tailwind names all come from
  * @uwusuite/design (docs/migration.md there). font-picker.css brings the picker's other fonts
- * (Settings → Darstellung → Schrift). What is here is only UwUMail's own.
+ * (Settings → Darstellung → Schrift). cyrillic.css fills in the letters two of those fonts lack. What
+ * is here is only UwUMail's own.
  */
 @import "tailwindcss";
 @import "@uwusuite/design/tailwind.css";
 @import "@uwusuite/design/font-picker.css";
+@import "./cyrillic.css";
 @import "../components/nyu/nyu.css";
 
 /*
