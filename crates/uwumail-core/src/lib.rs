@@ -46,6 +46,7 @@ pub mod smtp;
 pub mod store;
 pub mod tls;
 pub mod tnef;
+pub mod transfer;
 pub mod uwumail_login;
 
 pub use engine::{Engine, EngineOptions, SNOOZED_FOLDER, SnoozedMessage, UnsnoozeOutcome};

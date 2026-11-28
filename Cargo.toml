@@ -21,13 +21,20 @@ uwumail-labels = { path = "crates/uwumail-labels" }
 
 ammonia = "4"
 async-imap = { version = "0.11", default-features = false, features = ["runtime-tokio"] }
+# Encryption and key derivation of the QR transfer (crates/uwumail-core/src/transfer); the library
+# rustls already uses.
+aws-lc-rs = { version = "1", default-features = false, features = ["aws-lc-sys"] }
 base64 = "0.23"
 # iCalendar and JSCalendar (the `jmap` feature converts between them), like the UwUMail server.
 calcard = "0.3"
 chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
 chrono-tz = "0.10"
+# Base32 of the QR transfer's frames.
+data-encoding = "2"
 # Text in Windows code pages (uwumail-tnef).
 encoding_rs = "0.8"
+# Compression of the QR transfer.
+flate2 = "1"
 futures = "0.3"
 hickory-resolver = "0.26"
 keyring = { version = "3", features = ["apple-native", "windows-native", "linux-native-async-persistent", "tokio", "crypto-rust"] }
@@ -63,6 +70,8 @@ url = "2"
 uuid = { version = "1", features = ["v4"] }
 webpki-roots = "1"
 windows = { version = "0.61", features = ["Foundation", "Graphics_Imaging", "Media_Ocr", "Storage_Streams"] }
+# Wipes the QR transfer's secrets from memory.
+zeroize = "1"
 
 [profile.release]
 codegen-units = 1
