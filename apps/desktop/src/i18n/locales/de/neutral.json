@@ -2568,6 +2568,35 @@
     "lockScreenDesc": "Aus: Mitteilungen mit Anmeldecode zeigen auf dem Sperrbildschirm nur, wofür er ist."
   },
   "transfer": {
+    "receive": {
+      "intro": "Zeig auf dem anderen Gerät die QR-Codes der Übertragung und scanne sie hier.",
+      "firstScan": "Beim ersten Scannen lädt Google Play vielleicht erst ein Modul nach. Solange werden keine Codes gelesen.",
+      "scan": "QR-Codes scannen",
+      "aim": "Richte die Kamera auf die QR-Codes.",
+      "progress": "QR-Codes gelesen: {{received}} von {{total}}",
+      "cancel": "Abbrechen",
+      "startOver": "Neu beginnen",
+      "rejected": {
+        "notTransfer": "Dieser QR-Code gehört zu keiner UwUMail-Übertragung.",
+        "unknownVersion": "Diese Übertragung kommt aus einer anderen UwUMail-Version. Aktualisiere UwUMail auf beiden Geräten.",
+        "damaged": "Dieser QR-Code ließ sich nicht vollständig lesen. Halte die Kamera weiter darauf.",
+        "otherTransfer": "Dieser QR-Code gehört zu einer anderen Übertragung. Beginne neu, um diese zu empfangen.",
+        "other": "Dieser QR-Code ließ sich nicht übernehmen."
+      },
+      "ended": {
+        "denied": "UwUMail darf die Kamera nicht benutzen. Erlaube sie in den App-Einstellungen von Android. Ohne diese Erlaubnis tut sich auch beim Fotografieren eines Bildes für Kontakt oder Profil nichts.",
+        "unavailable": "Scannen geht nur in der UwUMail-App für Android.",
+        "camera": "Die Kamera ist nicht gestartet. Versuch es noch einmal.",
+        "locked": "Die App-Sperre hat das Scannen unterbrochen. Tippe noch einmal auf „QR-Codes scannen“."
+      },
+      "cameraSettings": "App-Einstellungen öffnen",
+      "complete": "Alle QR-Codes sind gelesen. Tippe jetzt den Einmalcode ein, den das andere Gerät zeigt.",
+      "codeLabel": "Einmalcode",
+      "open": "Übertragung entschlüsseln",
+      "mistypedCode": "Der Code hat einen Tippfehler. Prüf ihn und versuch es noch einmal.",
+      "wrongCode": "Dieser Code passt nicht zu dieser Übertragung. Tippe ihn noch einmal ein.",
+      "openFailed": "Die Übertragung ließ sich nicht öffnen. Beginne neu und scanne noch einmal. Hilft das nicht, aktualisiere UwUMail auf beiden Geräten."
+    },
     "title": "Auf ein anderes Gerät übertragen",
     "desc": "Zeigt Postfächer und Einstellungen als QR-Codes, damit UwUMail auf einem anderen Gerät sie übernehmen kann.",
     "open": "Übertragung öffnen",

@@ -2568,6 +2568,35 @@
     "lockScreenDesc": "Off: notifications with a sign-in code only say on the lock screen what it is for."
   },
   "transfer": {
+    "receive": {
+      "intro": "Show the transfer's QR codes on the other device and scan them here.",
+      "firstScan": "On the first scan, Google Play may still be downloading a module. No codes are read until then.",
+      "scan": "Scan QR codes",
+      "aim": "Point the camera at the QR codes.",
+      "progress": "QR codes read: {{received}} of {{total}}",
+      "cancel": "Cancel",
+      "startOver": "Start over",
+      "rejected": {
+        "notTransfer": "This QR code isn't part of a UwUMail transfer.",
+        "unknownVersion": "This transfer comes from another version of UwUMail. Update UwUMail on both devices.",
+        "damaged": "This QR code couldn't be read completely. Keep the camera on it.",
+        "otherTransfer": "This QR code belongs to another transfer. Start over to receive that one.",
+        "other": "This QR code couldn't be taken."
+      },
+      "ended": {
+        "denied": "UwUMail isn't allowed to use the camera. Allow it in Android's app settings. Without this permission, taking a photo for a contact or your profile does nothing either.",
+        "unavailable": "Scanning only works in the UwUMail app for Android.",
+        "camera": "The camera didn't start. Try again.",
+        "locked": "The app lock interrupted scanning. Tap \"Scan QR codes\" again."
+      },
+      "cameraSettings": "Open app settings",
+      "complete": "All QR codes are read. Now type the one-time code the other device shows.",
+      "codeLabel": "One-time code",
+      "open": "Open the transfer",
+      "mistypedCode": "The code has a typo. Check it and try again.",
+      "wrongCode": "This code doesn't fit this transfer. Type it again.",
+      "openFailed": "The transfer couldn't be opened. Start over and scan again. If that doesn't help, update UwUMail on both devices."
+    },
     "title": "Move to another device",
     "desc": "Shows your mailboxes and settings as QR codes, for UwUMail on another device to take over.",
     "open": "Open transfer",

@@ -20,6 +20,31 @@ body {
   touch-action: pan-x pan-y;
 }
 
+/*
+ * While the camera scans a transfer (features/transfer/TransferReceive.tsx) it plays behind the web
+ * view: nothing paints but the scan view, neither a layer under it nor a dialog's backdrop. The app
+ * lock takes the class off, so its cover stays solid.
+ */
+html.uwu-see-through,
+html.uwu-see-through body {
+  background: transparent !important;
+}
+
+html.uwu-see-through body * {
+  visibility: hidden !important;
+}
+
+html.uwu-see-through .uwu-scan-view,
+html.uwu-see-through .uwu-scan-view * {
+  visibility: visible !important;
+}
+
+html.uwu-see-through dialog::backdrop {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 /* iOS zooms into a field with text under 16 px when it gets the focus. */
 @supports (-webkit-touch-callout: none) {
   @media (pointer: coarse) {
