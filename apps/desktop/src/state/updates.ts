@@ -17,12 +17,13 @@ export const useUpdates = create<UpdateState>()((set) => ({
   dismiss: () => set({ dismissed: true }),
 }));
 
-/** Release notes are JSON with `de` and `en` when written for UwUMail, otherwise plain text. */
+/** Release notes are JSON with `de`, `en` and optionally `ru` when written for UwUMail, otherwise plain text. */
 export function notesFor(notes: string | null | undefined, language: string): string {
   if (!notes) return "";
   try {
     const parsed = JSON.parse(notes) as Record<string, unknown>;
-    const text = parsed[language.startsWith("de") ? "de" : "en"] ?? parsed.en ?? parsed.de;
+    const own = ["de", "ru"].find((code) => language.startsWith(code)) ?? "en";
+    const text = parsed[own] ?? parsed.en ?? parsed.de;
     if (typeof text === "string") return text;
   } catch {
     // Plain text notes.
