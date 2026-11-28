@@ -5,6 +5,9 @@
  * DM Sans, system); its font-picker.css declares the web fonts for the interface. Mails are shown in
  * a sandboxed frame that can't see the app's fonts and only loads fonts from `data:` URLs, so the
  * chosen one is handed in as a `data:` @font-face (loaded on demand, once; see `mailFontFaces`).
+ *
+ * UwU Sans and DM Sans have no Cyrillic letters: Manrope's stand in for them, in the interface
+ * (styles/cyrillic.css) and in mail frames (`manropeCyrillic`).
  */
 
 import { type FontChoice, SYSTEM_STACK } from "@uwusuite/design";
@@ -30,17 +33,38 @@ interface Face {
   unicodeRange?: string;
 }
 
-// Unicode ranges as @fontsource declares them for its two Latin files.
+// Unicode ranges as @fontsource declares them for its Latin and Cyrillic files. U+0301, the combining
+// accent, is only claimed for Rubik: UwU Sans and DM Sans have their own, Manrope's file has none.
 const LATIN =
   "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD";
 const LATIN_EXT =
   "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF";
 
+const CYRILLIC = "U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116";
+const CYRILLIC_EXT = "U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F";
+
 const inline = (module: { default: string }) => module.default;
+
+/** Manrope's Cyrillic letters: its own, and the ones UwU Sans and DM Sans borrow. */
+async function manropeCyrillic(): Promise<Face[]> {
+  const [ext, cyrillic] = await Promise.all([
+    import("@fontsource-variable/manrope/files/manrope-cyrillic-ext-wght-normal.woff2?inline"),
+    import("@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2?inline"),
+  ]);
+  // The two ranges share U+0490-0491; the later face is asked first, as in @fontsource's own CSS.
+  return [
+    { src: inline(ext), unicodeRange: CYRILLIC_EXT },
+    { src: inline(cyrillic), unicodeRange: CYRILLIC },
+  ];
+}
 
 /** `?inline` turns each file into its own lazily loaded `data:` URL module. */
 const LOADERS: Record<Exclude<FontChoice, "system">, () => Promise<Face[]>> = {
-  uwu: async () => [{ src: inline(await import("@uwusuite/design/fonts/UwUSans[wght].woff2?inline")) }],
+  // The face without a range comes first: where ranges overlap, the browser asks the later face first.
+  uwu: async () => [
+    { src: inline(await import("@uwusuite/design/fonts/UwUSans[wght].woff2?inline")) },
+    ...(await manropeCyrillic()),
+  ],
   manrope: async () => {
     const [latin, ext] = await Promise.all([
       import("@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?inline"),
@@ -49,16 +73,21 @@ const LOADERS: Record<Exclude<FontChoice, "system">, () => Promise<Face[]>> = {
     return [
       { src: inline(latin), unicodeRange: LATIN },
       { src: inline(ext), unicodeRange: LATIN_EXT },
+      ...(await manropeCyrillic()),
     ];
   },
   rubik: async () => {
-    const [latin, ext] = await Promise.all([
+    const [latin, ext, cyrillicExt, cyrillic] = await Promise.all([
       import("@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2?inline"),
       import("@fontsource-variable/rubik/files/rubik-latin-ext-wght-normal.woff2?inline"),
+      import("@fontsource-variable/rubik/files/rubik-cyrillic-ext-wght-normal.woff2?inline"),
+      import("@fontsource-variable/rubik/files/rubik-cyrillic-wght-normal.woff2?inline"),
     ]);
     return [
       { src: inline(latin), unicodeRange: LATIN },
       { src: inline(ext), unicodeRange: LATIN_EXT },
+      { src: inline(cyrillicExt), unicodeRange: CYRILLIC_EXT },
+      { src: inline(cyrillic), unicodeRange: `U+0301,${CYRILLIC}` },
     ];
   },
   dmsans: async () => {
@@ -69,6 +98,7 @@ const LOADERS: Record<Exclude<FontChoice, "system">, () => Promise<Face[]>> = {
     return [
       { src: inline(latin), unicodeRange: LATIN },
       { src: inline(ext), unicodeRange: LATIN_EXT },
+      ...(await manropeCyrillic()),
     ];
   },
 };

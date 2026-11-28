@@ -1,0 +1,42 @@
+/*
+ * Manrope's Cyrillic for UwU Sans and DM Sans, which have none, under their own family names (mail
+ * frames: lib/fonts). Keep this after the package's font imports, with each family's own weight and
+ * style. U+0301 is left out; the main Cyrillic face comes last, it also wins U+0490-0491.
+ */
+@font-face {
+  font-family: "UwU Sans";
+  src: url("../../node_modules/@fontsource-variable/manrope/files/manrope-cyrillic-ext-wght-normal.woff2")
+    format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+
+@font-face {
+  font-family: "UwU Sans";
+  src: url("../../node_modules/@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "DM Sans Variable";
+  src: url("../../node_modules/@fontsource-variable/manrope/files/manrope-cyrillic-ext-wght-normal.woff2")
+    format("woff2");
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+
+@font-face {
+  font-family: "DM Sans Variable";
+  src: url("../../node_modules/@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
