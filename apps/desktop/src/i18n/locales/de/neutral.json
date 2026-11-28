@@ -2657,6 +2657,19 @@
       "back": "Zurück",
       "toSignatures": "Weiter zu den Signaturen"
     },
+    "signatureChoice": {
+      "title": "Signaturen",
+      "intro": "Gespeichert werden nur angehakte Signaturen, und erst, wenn du speicherst. Signaturen neuer Adressen sind schon angehakt. Mit synchronisierten Einstellungen können gespeicherte Signaturen auch auf deine anderen Geräte und ins Webmail kommen.",
+      "changes": {
+        "address": "Wenn du sie speicherst, ersetzt sie auf diesem Gerät für diese Adresse die Signatur des Servers und der Domain. Sie kann außerdem zur Signatur für neue Mails und Antworten dieser Adresse werden, wenn dafür noch keine ihrer Signaturen eingestellt ist.",
+        "domain": "Wenn du sie speicherst, kann sie zur Signatur aller Mails von jeder Adresse dieser Domain werden, die keine eigene Signatur hat.",
+        "allDomains": "Wenn du sie speicherst, kann sie zur Signatur aller Mails von jeder Adresse jeder Domain werden, die keine eigene Signatur hat."
+      },
+      "save": "Angehakte speichern",
+      "skip": "Ohne Speichern beenden",
+      "saved": "Gespeicherte Signaturen: {{saved}}",
+      "failed": "Diese Signaturen wurden nicht gespeichert, zum Beispiel weil ihre Adresse nicht auf diesem Gerät ist:"
+    },
     "title": "Auf ein anderes Gerät übertragen",
     "desc": "Zeigt Postfächer und Einstellungen als QR-Codes, damit UwUMail auf einem anderen Gerät sie übernehmen kann.",
     "open": "Übertragung öffnen",
