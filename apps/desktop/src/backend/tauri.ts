@@ -4,6 +4,7 @@ import { i18n } from "@/i18n";
 import {
   AssistError,
   BackendError,
+  TransferError,
   type Backend,
   type BackendErrorCode,
   type Distribution,
@@ -125,6 +126,8 @@ import type {
   ThreadDetail,
   ThreadPage,
   ThreadQuery,
+  TransferChoice,
+  TransferView,
   UnsubscribeOutcome,
   UpdateInfo,
 } from "./types";
@@ -181,6 +184,14 @@ export function engineError(error: unknown): BackendError {
     return new AssistError(assist.type, error.message || null, { retryAfter, properties, consent });
   }
   return new BackendError(error.code, error.message);
+}
+
+/** A failed transfer arrives with a `kind`; any other failure as the engine's error. */
+export function transferError(error: unknown): BackendError {
+  if (typeof error === "object" && error !== null && "kind" in error && typeof error.kind === "string") {
+    return new TransferError(error.kind);
+  }
+  return engineError(error);
 }
 
 /** An account's signatures per domain as the engine hands them on, checked field by field. */
@@ -1162,6 +1173,19 @@ export class TauriBackend implements Backend {
 
   macSetLoginItem(enabled: boolean) {
     return call<MacIntegration | null>("mac_set_login_item", { enabled });
+  }
+
+  async transferShow(choice: TransferChoice, settings: Record<string, unknown>) {
+    try {
+      // Not through `call`: it would lose the `kind` of a transfer error.
+      return await invoke<TransferView | null>("transfer_show", { choice, settings });
+    } catch (error) {
+      throw transferError(error);
+    }
+  }
+
+  transferHide() {
+    return call<void>("transfer_hide");
   }
 
   subscribe(listener: (event: BackendEvent) => void) {

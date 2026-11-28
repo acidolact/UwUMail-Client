@@ -96,6 +96,8 @@ import type {
   ThreadDetail,
   ThreadPage,
   ThreadQuery,
+  TransferChoice,
+  TransferView,
   UnsubscribeOutcome,
   UpdateInfo,
 } from "./types";
@@ -173,6 +175,20 @@ export class AssistError extends BackendError {
     this.retryAfter = extra.retryAfter ?? null;
     this.properties = extra.properties ?? [];
     this.consent = extra.consent ?? null;
+  }
+}
+
+/**
+ * Why a settings transfer failed in the engine (`transfer::TransferError` in uwumail-core), to be
+ * translated by its `kind`: `tooBig`, `unavailable`, `content` and the like.
+ */
+export class TransferError extends BackendError {
+  readonly kind: string;
+
+  constructor(kind: string) {
+    super("internal", kind);
+    this.name = "TransferError";
+    this.kind = kind;
   }
 }
 
@@ -659,6 +675,15 @@ export interface Backend {
   macIntegration(): Promise<MacIntegration | null>;
   macMakeDefaultMail(): Promise<MacIntegration | null>;
   macSetLoginItem(enabled: boolean): Promise<MacIntegration | null>;
+
+  /**
+   * Has the person confirm outside the page, then makes new QR codes under a new one-time code.
+   * Null when they didn't confirm; a `TransferError` where the transfer itself failed. Call
+   * `transferHide` once nothing of it shows anymore.
+   */
+  transferShow(choice: TransferChoice, settings: Record<string, unknown>): Promise<TransferView | null>;
+  /** Nothing of a transfer shows anymore: screenshots work again. */
+  transferHide(): Promise<void>;
 
   subscribe(listener: (event: BackendEvent) => void): () => void;
 }

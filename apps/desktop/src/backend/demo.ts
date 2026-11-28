@@ -13,6 +13,7 @@ import { DemoMasked } from "./demo-masked";
 import { blobToDataUrl, companyLogoFrom } from "./pictureBlobs";
 import { DemoInvites } from "./demo-invites";
 import { DemoSignatures } from "./demo-signatures";
+import { demoTransfer } from "./demo-transfer";
 import type { DomainSignatureChange } from "@/lib/domainSignatures";
 import { buildFolders, buildMessages, DEMO_ACCOUNTS, DEMO_IMAGE_TEXT, welcomeMessage } from "./demo-data";
 import { DEMO_PROFILE_PICTURES, DEMO_REMOTE_PICTURES, demoSenderPicture } from "./demo-pictures";
@@ -92,6 +93,8 @@ import type {
   ThreadDetail,
   ThreadPage,
   ThreadQuery,
+  TransferChoice,
+  TransferView,
   ThreadSummary,
   UnsubscribeOutcome,
   UpdateInfo,
@@ -2148,6 +2151,12 @@ export class DemoBackend implements Backend {
   async macSetLoginItem(): Promise<MacIntegration | null> {
     return null;
   }
+
+  async transferShow(choice: TransferChoice): Promise<TransferView | null> {
+    return demoTransfer(choice);
+  }
+
+  async transferHide() {}
 
   /** Pretends a new version was found, so the update hint can be seen in the browser. */
   async checkForUpdates(): Promise<UpdateInfo | null> {

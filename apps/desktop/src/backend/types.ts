@@ -1727,3 +1727,47 @@ export interface VerificationCode {
   /** When it stops working (ISO 8601). */
   expiresAt: string;
 }
+
+/** What the person takes along in a settings transfer; mailboxes and settings always go. */
+export interface TransferChoice {
+  passwords: boolean;
+  signatures: boolean;
+}
+
+/** One QR code of a transfer: `size` rows of `size` characters, `1` dark, without a quiet zone. */
+export interface QrImage {
+  size: number;
+  rows: string[];
+}
+
+/** Something that stays on this device (`TransferNote` in uwumail-core). */
+export interface TransferNote {
+  item: "account" | "password" | "alias" | "signature";
+  /** The mailbox's or alias's address, or the signature's name; shown inside `<bdi>`. */
+  name: string;
+  reason:
+    | "shared"
+    | "duplicate"
+    | "limit"
+    | "unencrypted"
+    | "unavailable"
+    | "email"
+    | "name"
+    | "username"
+    | "alias"
+    | "password"
+    | "server"
+    | "jmapUrl"
+    | "auth"
+    | "signature";
+}
+
+/** A transfer to show (`TransferView` in uwumail-core). It gives the mailbox passwords. */
+export interface TransferView {
+  /** Typed on the other device. Never on screen together with the codes. */
+  code: string;
+  codes: QrImage[];
+  notes: TransferNote[];
+  /** Whether the system keeps the window out of screenshots meanwhile. */
+  screenProtected: boolean;
+}
