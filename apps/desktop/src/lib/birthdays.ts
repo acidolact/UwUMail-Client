@@ -150,16 +150,28 @@ export function foldName(name: string, spellOut = true): string {
     .trim();
 }
 
+/** "год", "года" or "лет": what Russian says after a whole number of years. */
+function russianYears(count: number): string {
+  const form = new Intl.PluralRules("ru").select(count);
+  if (form === "one") return "год";
+  return form === "few" ? "года" : "лет";
+}
+
 /**
  * The title of a birthdays calendar occurrence in the UI's language, as the server writes it:
  * "Max Muster (30)", "Hochzeitstag von Max Muster (5 Jahre)"; the plain name in the first year
  * and without a year. The engine's own birthdays calendar (for mailboxes whose server has none)
- * and the server's both get it, so titles follow the app's language.
+ * and the server's both get it, so titles follow the app's language. In Russian the name comes
+ * after a colon, where it needs no declension.
  */
 export function birthdayTitle(birthday: OccurrenceBirthday, language: string): string {
   const de = language.toLowerCase().startsWith("de");
   const { name, label, age } = birthday;
   if (birthday.kind === "birth") return age === null ? name : `${name} (${age})`;
+  if (language.toLowerCase().startsWith("ru")) {
+    const title = `${birthday.kind === "wedding" ? "Годовщина свадьбы" : label || "Годовщина"}: ${name}`;
+    return age === null ? title : `${title} (${age} ${russianYears(age)})`;
+  }
   const what =
     birthday.kind === "wedding"
       ? de

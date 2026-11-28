@@ -41,7 +41,7 @@ export function formatLongDate(iso: string, locale: string): string {
 }
 
 export function formatSize(bytes: number, locale: string): string {
-  const units = ["B", "KB", "MB", "GB"];
+  const units = locale.toLowerCase().startsWith("ru") ? ["Б", "КБ", "МБ", "ГБ"] : ["B", "KB", "MB", "GB"];
   let value = bytes;
   let unit = 0;
   while (value >= 1024 && unit < units.length - 1) {

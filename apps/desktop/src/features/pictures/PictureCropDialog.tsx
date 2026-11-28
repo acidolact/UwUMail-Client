@@ -1,7 +1,8 @@
 import { Button, IconButton, ICONS } from "@uwusuite/design";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Dialog } from "@/components/ui/Dialog";
-import { translate, useT } from "@/i18n";
+import { i18n, translate, useT } from "@/i18n";
+import { formatSize } from "@/lib/format";
 import {
   MAX_ZOOM,
   PICTURE_MAX_BYTES,
@@ -27,7 +28,7 @@ const ZOOM_STEP = 1.1;
 export function pictureErrorText(error: unknown): string {
   const problem = error instanceof PictureError ? error.problem : "unreadable";
   if (problem === "tooLarge") {
-    return translate("picture.error.tooLarge", { size: `${Math.round(PICTURE_MAX_BYTES / 1024 / 1024)} MB` });
+    return translate("picture.error.tooLarge", { size: formatSize(PICTURE_MAX_BYTES, i18n.language) });
   }
   return translate(problem === "notImage" ? "picture.error.notImage" : "picture.error.unreadable");
 }

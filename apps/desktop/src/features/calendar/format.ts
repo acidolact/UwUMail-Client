@@ -10,9 +10,10 @@ export const DEFAULT_COLOR = "#ff4d8d";
 /** Colours offered for calendars: the app's account colours and two calmer ones. */
 export const CALENDAR_COLORS = ["#ff4d8d", "#8b5cf6", "#0ea5e9", "#10b981", "#f59e0b", "#f97360", "#64748b", "#a16207"];
 
-/** The language tag dates are written in: German, or the browser's English (US, UK …). */
+/** The language tag dates are written in: German, Russian, or the browser's English (US, UK …). */
 export function calendarLocale(): string {
   if (i18n.language === "de") return "de-DE";
+  if (i18n.language === "ru") return "ru-RU";
   return navigator.languages?.find((tag) => tag.toLowerCase().startsWith("en")) ?? "en-US";
 }
 
