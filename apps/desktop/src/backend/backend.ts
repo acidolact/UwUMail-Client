@@ -87,12 +87,6 @@ import type {
   SenderPicture,
   SenderPictureLookup,
   ServerAccountFeatures,
-  Shipment,
-  ShipmentAccount,
-  ShipmentInput,
-  ShipmentPatch,
-  ShipmentRefusal,
-  ShipmentStatus,
   BackupFilter,
   BackupPreview,
   BackupRestoreOutcome,
@@ -369,21 +363,6 @@ export interface Backend {
    * picture; other mailboxes and servers that can't be reached right now are left out.
    */
   serverAccountFeatures(): Promise<ServerAccountFeatures[]>;
-  /**
-   * The parcels of every mailbox, hidden ones or the others, last changed first. UwUMail servers
-   * keep their own; for other mailboxes UwUMail finds them in new mail and keeps them here.
-   */
-  /** Per mailbox whether it has parcels; unreachable servers and shares are left out. */
-  shipmentAccounts(): Promise<ShipmentAccount[]>;
-  shipments(hidden?: boolean): Promise<Shipment[]>;
-  /** Adds one by hand; returns its id. */
-  createShipment(input: ShipmentInput): Promise<string>;
-  updateShipment(accountId: string, id: string, patch: ShipmentPatch): Promise<void>;
-  /** Marks `status` at `at` by hand, or takes that mark back (`undo`). */
-  markShipment(accountId: string, id: string, at: string, status: ShipmentStatus, undo: boolean): Promise<void>;
-  /** Asks the server to ask the carrier now; null when it did, else why not. */
-  refreshShipment(accountId: string, id: string): Promise<ShipmentRefusal | null>;
-  deleteShipment(accountId: string, id: string): Promise<void>;
   /** Every masked address of the mailbox, deleted ones included, newest first. */
   maskedAddresses(accountId: string): Promise<MaskedAddress[]>;
   /** Makes one by hand; it is `enabled` at once. */
@@ -661,11 +640,8 @@ export interface Backend {
     copyCode?: string;
     /** The lock screen shows the code itself, not only where it is from. */
     codeOnLockScreen?: boolean;
-    /** Parcels today, delivered and ready for pickup ring (default on), with these titles. */
+    /** The shell lets parcels ring unless this is false. */
     shipments?: boolean;
-    outForDelivery?: string;
-    delivered?: string;
-    readyForPickup?: string;
   }): Promise<void>;
   /** The mailto: link UwUMail was opened with, handed out once. */
   takeMailto(): Promise<MailtoDraft | null>;
