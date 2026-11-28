@@ -24,8 +24,11 @@ const ORDER_MAX = 200;
 const WORKSPACE_NAME_MAX = 24;
 /** Control characters and what makes text read differently from what is stored. */
 const UNREADABLE = /[\p{Cc}\u2028-\u202e\u2066-\u2069]/u;
-/** What shows as nothing, direction marks among it. Names may need it, addresses never. */
-const INVISIBLE = /\p{Default_Ignorable_Code_Point}/u;
+/**
+ * What shows as nothing, direction marks among it, and the interlinear annotation marks U+FFF9 to
+ * U+FFFB, which may show as nothing too (as in uwumail-core). Names may need it, addresses never.
+ */
+const INVISIBLE = /[\p{Default_Ignorable_Code_Point}\ufff9-\ufffb]/u;
 const SWIPES: readonly SwipeAction[] = ["read", "archive", "spam", "trash", "flag", "snooze", "none"];
 
 /** The value as this device may take it, or `undefined`. */

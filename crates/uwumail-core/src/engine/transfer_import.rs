@@ -73,6 +73,8 @@ pub struct TransferAccountPreview {
     pub smtp: ServerSettings,
     pub jmap_url: Option<String>,
     pub has_password: bool,
+    /// A server that would get the password isn't on the site of the address: the app warns.
+    pub other_site: bool,
     /// Added only together with the mailbox.
     pub aliases: Vec<TransferAliasPreview>,
     pub business: bool,
@@ -176,6 +178,28 @@ fn transfer_record(account: &TransferAccount, id: String) -> AccountRecord {
     // Only an address the password may go to is kept.
     record.jmap_url = trusted_jmap_url(&record).map(String::from);
     record
+}
+
+/// Whether a server that gets the password of a password mailbox (IMAP, SMTP or the kept JMAP
+/// address) isn't on the site of its address. That is so for an own domain at a hoster, and for a
+/// server somebody else put in. Never for a sign-in with Microsoft or Google: `check_account` holds
+/// its servers to the provider.
+fn on_other_site(record: &AccountRecord) -> bool {
+    if record.auth != AuthKind::Password {
+        return false;
+    }
+    let Some((_, domain)) = record.email.rsplit_once('@') else { return true };
+    let own = crate::calendar::dav::site(&domain_key(domain));
+    let jmap_host = record
+        .jmap_url
+        .as_deref()
+        .and_then(|url| url::Url::parse(url).ok())
+        .and_then(|url| url.host_str().map(String::from));
+    [Some(record.imap.host.clone()), Some(record.smtp.host.clone()), jmap_host]
+        .into_iter()
+        .flatten()
+        .filter(|host| !host.is_empty())
+        .any(|host| crate::calendar::dav::site(&host) != own)
 }
 
 /// A signature with its name as `put_synced_signature` keeps one.
@@ -292,6 +316,7 @@ impl Engine {
             .zip(free)
             .map(|((account, first), free)| {
                 let record = transfer_record(account, String::new());
+                let other_site = on_other_site(&record);
                 let aliases = account
                     .aliases
                     .iter()
@@ -315,6 +340,7 @@ impl Engine {
                     smtp: record.smtp,
                     jmap_url: record.jmap_url,
                     has_password: account.password.is_some(),
+                    other_site,
                     aliases,
                     business: account.business,
                 }
@@ -614,6 +640,51 @@ mod tests {
         assert!(!json.contains("secret-"), "{json}");
         assert_eq!(states(&done), [TransferState::Added]);
         assert!(done.accounts[0].business);
+    }
+
+    #[tokio::test]
+    async fn the_preview_tells_when_a_server_is_not_on_the_site_of_the_address() {
+        let (_dir, engine, _secrets) = engine();
+        let mut own_idn = mailbox("idn@müller.de");
+        own_idn.imap.host = "imap.xn--mller-kva.de".into();
+        own_idn.smtp.host = "SMTP.Müller.de".into();
+        let mut smtp_elsewhere = mailbox("smtp@example.org");
+        smtp_elsewhere.smtp.host = "mail.hoster.example".into();
+        let jmap = |email: &str, url: &str| {
+            let mut only_jmap = mailbox(email);
+            only_jmap.protocol = Protocol::Jmap;
+            only_jmap.imap.host = String::new();
+            only_jmap.smtp.host = String::new();
+            only_jmap.jmap_url = Some(url.into());
+            only_jmap
+        };
+        let mut by_address = mailbox("ip@example.org");
+        by_address.imap.host = "192.0.2.7".into();
+        let mut microsoft = mailbox("person@contoso.example");
+        microsoft.auth = AuthKind::Microsoft;
+        microsoft.password = None;
+        microsoft.imap.host = "outlook.office365.com".into();
+        microsoft.smtp.host = "smtp.office365.com".into();
+        let mut asked = mailbox("asked@hosted.example");
+        asked.password = None;
+        let sent = payload(vec![
+            mailbox("miku@example.org"),
+            own_idn,
+            mailbox("hosted@müller.de"),
+            smtp_elsewhere,
+            jmap("jmap@example.org", "https://mail.example.org/jmap"),
+            jmap("far@example.org", "https://jmap.hoster.example/session"),
+            by_address,
+            microsoft,
+            asked,
+        ]);
+
+        let shown = preview(&engine, &sent).await;
+        let other: Vec<bool> = shown.accounts.iter().map(|account| account.other_site).collect();
+        assert_eq!(other, [false, false, true, true, false, true, true, false, true]);
+        let json = serde_json::to_value(&shown).unwrap();
+        assert_eq!(json["accounts"][2]["otherSite"], json!(true));
+        assert_eq!(json["accounts"][0]["otherSite"], json!(false));
     }
 
     #[tokio::test]

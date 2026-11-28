@@ -132,7 +132,9 @@ describe("checking a transfer's settings", () => {
   });
 
   it("drops addresses that don't read as they are stored", () => {
-    for (const hidden of ["\u202a", "\u202e", "\u2066", "\u2069", "\u200b", "\u200f", "\u061c", "\u00ad"]) {
+    const ignorable = ["\u202a", "\u202e", "\u2066", "\u2069", "\u200b", "\u200f", "\u061c", "\u00ad"];
+    // Interlinear annotation marks aren't default-ignorable, but may show as nothing as well.
+    for (const hidden of [...ignorable, "\ufff9", "\ufffa", "\ufffb"]) {
       const address = `a${hidden}b@shop.example`;
       const checked = checkReceivedSettings({
         trustedSenders: [address, "leni@example.com"],
