@@ -15,6 +15,16 @@ vi.mock("@/backend/backend", async (original) => ({
   backend: () => ({ transferShow, transferHide }),
 }));
 
+/** Whether this runs as a phone app; the app lock only counts there. */
+const phone = vi.hoisted(() => ({ native: false }));
+
+vi.mock("@/backend/mobile", async (original) => ({
+  ...(await original<typeof import("@/backend/mobile")>()),
+  get nativeMobile() {
+    return phone.native;
+  },
+}));
+
 const OPTIONS: TransferOptions = { passwords: true, signatures: true, templates: true };
 const VIEW: TransferView = {
   code: "TEST-CODE-ABCD-1234",
@@ -76,6 +86,8 @@ describe("showing a transfer", () => {
 
   afterEach(() => {
     cleanup();
+    phone.native = false;
+    useSettings.setState({ appLock: false });
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
@@ -268,6 +280,45 @@ describe("showing a transfer", () => {
     transferHide.mockRejectedValue(new Error("no"));
     await act(async () => opened.result.current.stop());
     expect(opened.result.current.busy).toBe(false);
+  });
+
+  it("doesn't ask again while a transfer shows", async () => {
+    const opened = await showing();
+    await act(() => opened.result.current.show(OPTIONS));
+    expect(transferShow).toHaveBeenCalledTimes(1);
+    expect(opened.result.current.view).toEqual(VIEW);
+  });
+
+  it.each([
+    { given: "no", answer: null, locked: true },
+    { given: "a transfer", answer: VIEW, locked: false },
+  ])("after a question left open for long, answered with $given: locked is $locked", async ({ answer, locked }) => {
+    phone.native = true;
+    useSettings.setState({ appLock: true, appLockAfter: 0 });
+    const asked = later<TransferView | null>();
+    transferShow.mockReturnValue(asked.promise);
+    const done = ask(screen());
+    useAppLock.setState({ leftAt: Date.now() - 2 * 60_000 });
+    await act(async () => {
+      asked.resolve(answer);
+      await done;
+    });
+    expect(useAppLock.getState().locked).toBe(locked);
+  });
+
+  it("writes nothing of a dropped answer to storage or the log", async () => {
+    const logs = (["log", "info", "warn", "error", "debug"] as const).map((name) =>
+      vi.spyOn(console, name).mockImplementation(() => undefined),
+    );
+    const stored = vi.spyOn(Storage.prototype, "setItem");
+    transferShow.mockResolvedValue(VIEW);
+    visibility = "hidden";
+    const opened = screen();
+    await act(() => opened.result.current.show(OPTIONS));
+    expect(opened.result.current).toMatchObject({ view: null, notice: "interrupted" });
+    expect(JSON.stringify(stored.mock.calls)).not.toContain(VIEW.code);
+    expect(JSON.stringify(useTransferStatus.getState())).not.toContain(VIEW.code);
+    for (const log of logs) expect(log).not.toHaveBeenCalled();
   });
 
   it("doesn't count the phone's unlock screen as leaving the app", async () => {

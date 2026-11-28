@@ -2567,6 +2567,52 @@
     "lockScreen": "Show code on the lock screen",
     "lockScreenDesc": "Off: notifications with a sign-in code only say on the lock screen what it is for."
   },
+  "transfer": {
+    "title": "Move to another device",
+    "desc": "Shows your mailboxes and settings as QR codes, for UwUMail on another device to take over.",
+    "open": "Open transfer",
+    "intro": "UwUMail will show QR codes and a one-time code. Scan the QR codes with the other device and type the one-time code there. Mailboxes and settings always go along; for Microsoft and Google you sign in again there.",
+    "passwords": "Take passwords along",
+    "passwordsDesc": "Anyone who sees the QR codes and the one-time code can get into your mail.",
+    "signatures": "Take signatures along",
+    "templates": "Take templates along",
+    "show": "Show QR codes",
+    "interrupted": "Showing was interrupted. Try again.",
+    "expired": "Time is up and the codes are gone. Show them again if you still need them.",
+    "tooBig": "That's too much for QR codes. Leave out signatures or templates and try again.",
+    "failed": "The transfer couldn't be shown. Try again.",
+    "changePasswords": "If someone could have captured the codes, change your mail passwords.",
+    "unprotected": "Screenshots and recordings can't be blocked here.",
+    "qr": "QR code {{current}} of {{total}}",
+    "scanHint": "The QR codes change on their own. Keep the other device on them until it has read all of them.",
+    "showCode": "Show one-time code",
+    "codeHint": "Type this code on the other device.",
+    "showCodes": "Back to the QR codes",
+    "done": "Done",
+    "stays": "Stays on this device",
+    "item": {
+      "account": "Mailbox",
+      "password": "Password",
+      "alias": "Alias",
+      "signature": "Signature"
+    },
+    "reason": {
+      "shared": "Shared mailbox: it comes with its account or from the mail server.",
+      "duplicate": "This address is already included.",
+      "limit": "One transfer can't hold more.",
+      "unencrypted": "A server of this mailbox is unencrypted.",
+      "unavailable": "The password couldn't be read.",
+      "email": "The email address can't be transferred.",
+      "name": "The name can't be transferred.",
+      "username": "The user name can't be transferred.",
+      "alias": "An alias can't be transferred.",
+      "password": "The password can't be transferred.",
+      "server": "The server settings can't be transferred.",
+      "jmapUrl": "The JMAP address can't be transferred.",
+      "auth": "The sign-in method can't be transferred.",
+      "signature": "This signature can't be transferred."
+    }
+  },
   "titlebar": {
     "search": "Search"
   }
