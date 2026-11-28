@@ -198,6 +198,27 @@ describe("the signatures of a received transfer", () => {
     expect(saved).toContain('href="mailto:a@example.org"');
   });
 
+  it("spells out below a signature all that gets saved, and saves it with its looks", async () => {
+    const html =
+      '<details><summary>Miku</summary><p>folded</p></details><p hidden="">unseen</p>' +
+      '<p><font color="#ffffff" size="1">pale</font> <a href="https://example.com/x">web</a></p>' +
+      '<img src="data:image/png;base64,AAAA" alt="described" width="0">';
+    const { container } = await show(done([signature("new@example.org", { html })]));
+    const below = (title: string) =>
+      [...screen.getByText(title).parentElement!.querySelectorAll("bdi")].map((each) => each.textContent);
+    expect(below(texts.text)).toEqual(["Miku", "folded", "unseen", "pale web", "alt: described"]);
+    expect(below(texts.links)).toEqual(["https://example.com/x"]);
+    expect(container.querySelector("[href]")).toBeNull();
+    await press(texts.save);
+    expect(saveSignature.mock.calls[0]![0].html).toBe(html);
+  });
+
+  it("names no links where there are none", async () => {
+    await show(done([signature("new@example.org")]));
+    expect(screen.getByText(texts.text)).toBeTruthy();
+    expect(screen.queryByText(texts.links)).toBeNull();
+  });
+
   it("saves only the ticked ones, by the button, and tells sync and the settings", async () => {
     const { invalidate, onClose } = await show(done(MIXED));
     await toggle(0);
