@@ -2657,6 +2657,19 @@
       "back": "Back",
       "toSignatures": "Continue to signatures"
     },
+    "signatureChoice": {
+      "title": "Signatures",
+      "intro": "Only ticked signatures are saved, and only when you save them. Signatures of new addresses are ticked already. With settings sync on, saved signatures can also reach your other devices and webmail.",
+      "changes": {
+        "address": "If you save it, it replaces the server's and the domain's signature of this address on this device. It can also become the signature for new mail and replies from this address if none of its signatures is set for that yet.",
+        "domain": "If you save it, it can become the signature of all mail from every address of this domain that has no signature of its own.",
+        "allDomains": "If you save it, it can become the signature of all mail from every address, on any domain, that has no signature of its own."
+      },
+      "save": "Save ticked signatures",
+      "skip": "Finish without saving",
+      "saved": "Signatures saved: {{saved}}",
+      "failed": "These signatures weren't saved, for example because their address isn't on this device:"
+    },
     "title": "Move to another device",
     "desc": "Shows your mailboxes and settings as QR codes, for UwUMail on another device to take over.",
     "open": "Open transfer",
