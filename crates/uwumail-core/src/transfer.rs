@@ -46,6 +46,7 @@
 mod code;
 mod envelope;
 mod payload;
+mod screen;
 
 use serde::Serialize;
 
@@ -55,6 +56,7 @@ pub(crate) use payload::{
     MAX_ACCOUNTS, MAX_ALIASES, MAX_SIGNATURES, check_account, check_alias, check_signature, https_url, tidy_name,
 };
 pub use payload::{Password, TRANSFERABLE_SETTINGS, TransferAccount, TransferAlias, TransferPayload};
+pub use screen::{QrImage, TransferScreen, TransferView};
 
 /// Why a transfer didn't work. The messages never contain anything that was transferred or typed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, thiserror::Error)]

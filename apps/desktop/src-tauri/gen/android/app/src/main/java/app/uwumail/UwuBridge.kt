@@ -1,6 +1,7 @@
 package app.uwumail
 
 import android.app.Application
+import android.app.KeyguardManager
 import org.json.JSONObject
 import java.lang.ref.WeakReference
 
@@ -93,6 +94,10 @@ object UwuBridge {
                 Notifications.openWatchSettings(app)
                 null
             }
+            // Whether the phone has a screen lock (PIN, pattern, password or biometrics behind one).
+            "deviceSecure" -> (app.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true).toString()
+            // Without a window there is nothing to protect: "false", and nothing secret is shown.
+            "secureScreen" -> (activity.get()?.secureScreen(args.getBoolean("on")) == true).toString()
             "pictureTextAvailable" -> PictureText.available(app).toString()
             "pictureText" -> PictureText.read(args.getString("path"))
             "confirm" -> {
