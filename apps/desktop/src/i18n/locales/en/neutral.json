@@ -606,7 +606,8 @@
   "language": {
     "system": "System",
     "de": "Deutsch",
-    "en": "English"
+    "en": "English",
+    "ru": "Русский"
   },
   "shortcuts": {
     "compose": "Write a message",
@@ -1256,7 +1257,8 @@
         "is": "label {{name}} is set",
         "isNot": "label {{name}} isn't set"
       },
-      "setLabel": "label {{name}}"
+      "setLabel": "label {{name}}",
+      "value": "„{{value}}“"
     },
     "problem": {
       "noName": "Give the rule a name.",

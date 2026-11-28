@@ -606,7 +606,8 @@
   "language": {
     "system": "System",
     "de": "Deutsch",
-    "en": "English"
+    "en": "English",
+    "ru": "Русский"
   },
   "shortcuts": {
     "compose": "Mail schreiben",
@@ -1256,7 +1257,8 @@
         "is": "Label {{name}} gesetzt",
         "isNot": "Label {{name}} nicht gesetzt"
       },
-      "setLabel": "Label {{name}}"
+      "setLabel": "Label {{name}}",
+      "value": "„{{value}}“"
     },
     "problem": {
       "noName": "Gib der Regel einen Namen.",
