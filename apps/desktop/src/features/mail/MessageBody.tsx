@@ -7,6 +7,7 @@ import { markMail, type Mark } from "@/lib/dates";
 import type { FontChoice, SenderFonts } from "@/lib/fonts";
 import { escapeHtml, textToHtml } from "@/lib/format";
 import { replaceContentIds } from "@/lib/inlineImages";
+import { isAndroid } from "@/lib/device";
 import { fontVariables, rewriteElementFonts } from "@/lib/mailFonts";
 import { blockPinchZoom, blocksZoom } from "@/lib/noZoom";
 import { proxyRemoteImages, type ImageProxy } from "@/lib/remoteImages";
@@ -128,19 +129,20 @@ export const ROOT_ID = "uwu-mail-root";
 /**
  * The sandbox of every frame that shows a mail. `allow-same-origin` lets the app measure the
  * height, recolor for dark mode and read the document. Together with `allow-scripts` the sandbox
- * would isolate nothing on the app's origin, so that is added only for WebKit (macOS, iOS, Linux;
- * WebView2 on Windows doesn't need it): in a frame without it, WebKit never calls the listeners
- * the app puts on the mail's document, so a click on a link went past the link question and
- * opened the page inside the frame, and dates and shortcuts did nothing either. The mail itself
- * still runs nothing: the sanitizer drops scripts and event attributes, the document's own policy
- * (`default-src 'none'`, the first thing in its head) blocks whatever would be left, and the app's
- * policy applies on top.
+ * would isolate nothing on the app's origin, so that is added only for WebKit (macOS, iOS, Linux):
+ * in a frame without it, WebKit never calls the listeners the app puts on the mail's document, so a
+ * click on a link went past the link question and opened the page inside the frame, and dates and
+ * shortcuts did nothing either. The Chromium web views (WebView2 on Windows, Android's WebView)
+ * don't need it. The mail itself still runs nothing: the sanitizer drops scripts and event
+ * attributes, the document's own policy (`default-src 'none'`, the first thing in its head) blocks
+ * whatever would be left, and the app's policy applies on top.
  */
 export function mailFrameSandbox(webKit: boolean) {
   return webKit ? "allow-same-origin allow-scripts" : "allow-same-origin";
 }
 
-export const MAIL_FRAME_SANDBOX = mailFrameSandbox(detectPlatform() !== "windows");
+// detectPlatform reads Android's user agent as Linux, so Android is ruled out on its own.
+export const MAIL_FRAME_SANDBOX = mailFrameSandbox(!isAndroid && detectPlatform() !== "windows");
 
 /** Whether a mail frame shows something else than its mail, e.g. a page a link opened in it. */
 export function frameStrayed(frame: HTMLIFrameElement): boolean {

@@ -45,11 +45,7 @@ async function afterChange(client: QueryClient) {
 export function buildCommands(
   client: QueryClient,
   t: (key: string, options?: Record<string, unknown>) => string,
-  {
-    calendar = false,
-    contacts = false,
-    shipments = false,
-  }: { calendar?: boolean; contacts?: boolean; shipments?: boolean } = {},
+  { calendar = false, contacts = false }: { calendar?: boolean; contacts?: boolean } = {},
 ): Command[] {
   const ui = useUi.getState();
   const settings = useSettings.getState();
@@ -306,16 +302,6 @@ export function buildCommands(
               ui.setSection("contacts");
               startNewContact();
             },
-          },
-        ]
-      : []),
-    ...(shipments
-      ? [
-          {
-            id: "goShipments",
-            title: t("shortcuts.goShipments"),
-            icon: ICONS.parcel,
-            run: () => ui.setSection("shipments"),
           },
         ]
       : []),
