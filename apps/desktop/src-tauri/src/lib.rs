@@ -925,8 +925,22 @@ async fn get_attachment(engine: State<'_, Engine>, attachment_id: String) -> Com
     engine.attachment(&attachment_id).await
 }
 
-fn german() -> bool {
-    sys_locale::get_locale().is_some_and(|locale| locale.to_ascii_lowercase().starts_with("de"))
+/// The languages the native question about dangerous files is written in.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum DialogLanguage {
+    German,
+    Russian,
+    English,
+}
+
+/// Picks the dialog's language from the system's locale tag, such as `ru-RU`. English for any other.
+fn dialog_language(locale: &str) -> DialogLanguage {
+    let locale = locale.to_ascii_lowercase();
+    match locale.split(['-', '_']).next() {
+        Some("de") => DialogLanguage::German,
+        Some("ru") => DialogLanguage::Russian,
+        _ => DialogLanguage::English,
+    }
 }
 
 /// Opens an attachment in its default app. Returns false when the user cancelled.
@@ -954,8 +968,9 @@ enum DangerousAction {
 async fn confirm_dangerous(app: &AppHandle, file: &AttachmentFile, action: DangerousAction) -> CommandResult<bool> {
     // Names saved by older versions may still carry line breaks that could reword the dialog.
     let name = uwumail_core::attachments::clean_display_name(&file.filename);
-    let (title, text, ok, cancel) = match (german(), action) {
-        (true, DangerousAction::Open) => (
+    let language = dialog_language(&sys_locale::get_locale().unwrap_or_default());
+    let (title, text, ok, cancel) = match (language, action) {
+        (DialogLanguage::German, DangerousAction::Open) => (
             "Diese Datei kann Programme ausführen",
             format!(
                 "„{name}“ kann Programme auf deinem Gerät starten. Öffne die Datei nur, wenn du sie erwartet hast und dem Absender vertraust."
@@ -963,7 +978,7 @@ async fn confirm_dangerous(app: &AppHandle, file: &AttachmentFile, action: Dange
             "Trotzdem öffnen",
             "Nicht öffnen",
         ),
-        (true, DangerousAction::Save) => (
+        (DialogLanguage::German, DangerousAction::Save) => (
             "Diese Datei speichern?",
             format!(
                 "„{name}“ kann Programme auf deinem Gerät starten. Speichere die Datei nur, wenn du sie erwartet hast und dem Absender vertraust."
@@ -971,7 +986,23 @@ async fn confirm_dangerous(app: &AppHandle, file: &AttachmentFile, action: Dange
             "Trotzdem speichern",
             "Nicht speichern",
         ),
-        (false, DangerousAction::Open) => (
+        (DialogLanguage::Russian, DangerousAction::Open) => (
+            "Этот файл может запускать программы",
+            format!(
+                "Файл «{name}» может запускать программы на вашем устройстве. Открывайте этот файл, только если вы ждали его и доверяете отправителю."
+            ),
+            "Все равно открыть",
+            "Не открывать",
+        ),
+        (DialogLanguage::Russian, DangerousAction::Save) => (
+            "Сохранить этот файл?",
+            format!(
+                "Файл «{name}» может запускать программы на вашем устройстве. Сохраняйте этот файл, только если вы ждали его и доверяете отправителю."
+            ),
+            "Все равно сохранить",
+            "Не сохранять",
+        ),
+        (DialogLanguage::English, DangerousAction::Open) => (
             "This file can run programs",
             format!(
                 "“{name}” can start programs on your device. Only open it if you expected it and trust the sender."
@@ -979,7 +1010,7 @@ async fn confirm_dangerous(app: &AppHandle, file: &AttachmentFile, action: Dange
             "Open anyway",
             "Don't open",
         ),
-        (false, DangerousAction::Save) => (
+        (DialogLanguage::English, DangerousAction::Save) => (
             "Save this file?",
             format!(
                 "“{name}” can start programs on your device. Only save it if you expected it and trust the sender."
@@ -1590,7 +1621,23 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::{language_tag, picture_type};
+    use super::{DialogLanguage, dialog_language, language_tag, picture_type};
+
+    #[test]
+    fn the_dangerous_file_dialog_speaks_the_systems_language() {
+        for (locale, language) in [
+            ("de", DialogLanguage::German),
+            ("de-AT", DialogLanguage::German),
+            ("ru", DialogLanguage::Russian),
+            ("ru-RU", DialogLanguage::Russian),
+            ("RU_ru", DialogLanguage::Russian),
+            ("en-US", DialogLanguage::English),
+            ("rue-UA", DialogLanguage::English),
+            ("", DialogLanguage::English),
+        ] {
+            assert_eq!(dialog_language(locale), language, "{locale:?}");
+        }
+    }
 
     #[test]
     fn only_language_tags_reach_the_prompt() {

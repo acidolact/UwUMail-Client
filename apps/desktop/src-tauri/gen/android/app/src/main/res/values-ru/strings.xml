@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_mail">Новые письма</string>
+    <string name="channel_watch">Ожидание новых писем</string>
+    <string name="channel_watch_description">UwUMail остается на связи, чтобы новые письма приходили сразу. Это уведомление можно скрыть.</string>
+    <string name="watch_title_playful">UwUMail ждет новые письма</string>
+    <string name="watch_title_neutral">UwUMail ждет новые письма</string>
+    <string name="watch_text">Нажмите, чтобы открыть</string>
+    <string name="action_read">Прочитано</string>
+    <string name="action_archive">В архив</string>
+    <string name="action_hide">Скрыть</string>
+    <string name="no_subject">(без темы)</string>
+    <string name="hidden_mail_title">Новое письмо</string>
+    <string name="hidden_mail_text">Откройте UwUMail, чтобы прочитать письмо</string>
+    <plurals name="new_mail">
+        <item quantity="one">%d новое письмо</item>
+        <item quantity="few">%d новых письма</item>
+        <item quantity="many">%d новых писем</item>
+        <item quantity="other">%d нового письма</item>
+    </plurals>
+</resources>

@@ -130,7 +130,7 @@ object Prefs {
     /** A context whose resources follow UwUMail's language setting instead of the phone's. */
     fun localized(context: Context): Context {
         val language = prefs(context).getString("language", "system")
-        if (language != "de" && language != "en") return context
+        if (language != "de" && language != "en" && language != "ru") return context
         val config = Configuration(context.resources.configuration)
         config.setLocale(Locale.forLanguageTag(language))
         return context.createConfigurationContext(config)
