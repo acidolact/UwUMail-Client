@@ -66,7 +66,8 @@ don't run it.
   installs the new APK or the Play app (accounts are set up again; with a UwUMail account the
   settings come back). The note for this is in `release-notes/README.md` for the next release.
 - **What's new**: from `release-notes/<version>.json`, German for every `de-*` language of the
-  store listing and English for every `en-*`, cut to Play's 500 characters at a line break.
+  store listing, English for every `en-*` and, if the file has `ru`, Russian for every `ru-*`, cut to
+  Play's 500 characters at a line break.
 - **Release status**: `completed` (testers get it right away). While the app is still a draft in
   the Play Console, Google only takes draft releases; the script then makes a draft release and
   leaves a notice. Roll it out by hand in that case.
@@ -169,7 +170,8 @@ Der Play-Build hat keinen eigenen Updater, weil Play das nicht erlaubt: `--no-de
   `110000120`), höher als alle neuen. Wer so eine APK hat, deinstalliert UwUMail einmal und
   installiert die neue APK oder die Play-App. Hinweis für die nächsten Release-Notes steht in
   `release-notes/README.md`.
-- **Neuigkeiten** aus `release-notes/<version>.json` (de/en, auf 500 Zeichen gekürzt).
+- **Neuigkeiten** aus `release-notes/<version>.json` (de/en, `ru` optional für `ru-*`, auf 500 Zeichen
+  gekürzt).
 - **Status** `completed`; solange die App in der Console noch ein Entwurf ist, legt das Skript den
   Release als Entwurf an.
 - **Secret** `UWUMAIL_PLAY_SERVICE_ACCOUNT_JSON` (JSON-Schlüssel des Dienstkontos). Ohne ihn wird

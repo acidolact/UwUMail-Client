@@ -24,6 +24,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { FEED_BRANCH, REPOSITORY, checkSignature, releaseFeeds, signedName, updateAsset } from "./release-feeds.mjs";
+import { checkNotes, releasePage } from "./release-notes.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const git = (args, cwd = root) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
@@ -59,7 +60,11 @@ if (await github(`releases/tags/${tag}`)) fail(`${tag} is already released.`);
 const notesFile = join(root, "release-notes", `${version}.json`);
 if (!existsSync(notesFile)) fail(`release-notes/${version}.json is missing.`);
 const notes = JSON.parse(readFileSync(notesFile, "utf8"));
-if (typeof notes.de !== "string" || typeof notes.en !== "string") fail("The release notes need de and en.");
+try {
+  checkNotes(notes);
+} catch (error) {
+  fail(error.message);
+}
 
 if (build) {
   const env = { ...process.env, ...signingKey() };
@@ -85,7 +90,7 @@ const work = mkdtempSync(join(tmpdir(), "uwumail-release-"));
 try {
   console.log(`\n▸ Creating the release on ${REPOSITORY}`);
   const notesPath = join(work, "notes.md");
-  writeFileSync(notesPath, `## Deutsch\n\n${notes.de}\n\n## English\n\n${notes.en}\n`);
+  writeFileSync(notesPath, releasePage(notes));
   const sums = join(work, "SHA256SUMS.txt");
   writeFileSync(sums, `${createHash("sha256").update(readFileSync(setup)).digest("hex")}  ${setupName}\n`);
   const channel = version.includes("-") ? "--prerelease" : "--latest";

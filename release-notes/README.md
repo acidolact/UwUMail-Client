@@ -6,9 +6,17 @@ without it. The text appears under "What's new" in UwUMail's update hint and on 
 ```json
 {
   "de": "- Kurze, verständliche Punkte\n- Was Leute merken, nicht wie es gebaut ist",
-  "en": "- Short, plain points\n- What people notice, not how it's built"
+  "en": "- Short, plain points\n- What people notice, not how it's built",
+  "ru": "- Короткие понятные пункты\n- То, что заметно людям, а не как это устроено"
 }
 ```
+
+`de` and `en` are required, `ru` is optional. With `ru`, UwUMail in Russian shows it in the update hint, the
+GitHub release page gets a section "Русский" after the German and English ones, and Google Play uses it for a
+Russian store listing. Without it, UwUMail in Russian shows the English text, the release page has German and
+English only, and a Russian store listing gets no "What's new".
+
+`node scripts/release-notes.mjs <version>` prints the text for the release page.
 
 ## Releasing a version
 
