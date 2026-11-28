@@ -2638,6 +2638,25 @@
       "wrongCode": "This code doesn't fit this transfer. Type it again.",
       "openFailed": "The transfer couldn't be opened. Start over and scan again. If that doesn't help, update UwUMail on both devices."
     },
+    "result": {
+      "finished": "The import is finished.",
+      "none": "No mailbox was added.",
+      "state": {
+        "added": "Added",
+        "failed": "Couldn't be added. Add it under Settings → Mailboxes.",
+        "exists": "Already on this device: stays as it is",
+        "repeated": "Twice in this transfer: this entry is left out"
+      },
+      "aliasesNotAdded": "These aliases weren't added:",
+      "needsSignIn": "Sign-in needed",
+      "onlyHere": "Signing in with the servers from the transfer is only possible here. Later you can add a mailbox under Settings → Mailboxes.",
+      "signIn": "Sign in",
+      "settingUp": "Signed in. Setting it up…",
+      "signedIn": "Signed in and added",
+      "checkServers": "Check the servers before you sign in. They come from the transfer unless you change them here.",
+      "back": "Back",
+      "toSignatures": "Continue to signatures"
+    },
     "title": "Move to another device",
     "desc": "Shows your mailboxes and settings as QR codes, for UwUMail on another device to take over.",
     "open": "Open transfer",

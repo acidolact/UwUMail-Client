@@ -7,6 +7,7 @@ import {
   ACCOUNT_COLORS,
   type Account,
   type AccountColor,
+  type AuthKind,
   type DiscoveredSettings,
   type Protocol,
   type Security,
@@ -21,7 +22,33 @@ import { WorkspacePicker } from "../workspaces/WorkspaceSettings";
 import { switchWorkspace } from "../workspaces/workspaces";
 import { AppPasswordNameField, useAppPasswordName } from "./UwumailLogin";
 
+/** The servers a sign-in leads to, as the form would use them right now. */
+export interface SignInServers {
+  auth: AuthKind;
+  imap: ServerSettings;
+  smtp: ServerSettings;
+  jmapUrl: string | null;
+}
+
+/**
+ * A mailbox someone else described, such as one of a received transfer: the form starts at its
+ * sign-in, with its address fixed and nothing looked up.
+ */
+export interface AccountPreset {
+  email: string;
+  displayName: string;
+  accountName: string;
+  color: AccountColor;
+  protocol: Protocol;
+  workspace: Workspace;
+  settings: DiscoveredSettings;
+  /** Stands where the form names the address; it has to show the servers. */
+  header: (servers: SignInServers) => ReactNode;
+}
+
 interface AccountSetupProps {
+  /** Read when the form is mounted: give another mailbox's form another key. */
+  preset?: AccountPreset;
   onDone: (account: Account) => void;
   footer?: ReactNode;
   /** Tells a dialog around this form whether closing would throw entries away. */
@@ -94,20 +121,20 @@ function ServerFields({
   );
 }
 
-export function AccountSetup({ onDone, footer, onDirtyChange }: AccountSetupProps) {
+export function AccountSetup({ preset, onDone, footer, onDirtyChange }: AccountSetupProps) {
   const { t } = useT();
   const client = useQueryClient();
-  const [displayName, setDisplayName] = useState("");
-  const [email, setEmail] = useState("");
+  const [displayName, setDisplayName] = useState(preset?.displayName ?? "");
+  const [email, setEmail] = useState(preset?.email ?? "");
   // What the mailbox is called in UwUMail; starts as the address.
-  const [accountName, setAccountName] = useState("");
+  const [accountName, setAccountName] = useState(preset?.accountName ?? "");
   // Sign in with UwUMail (an app password the server makes) instead of typing a password.
   const [useUwumailLogin, setUseUwumailLogin] = useState(true);
   const appPassword = useAppPasswordName();
   const [password, setPassword] = useState("");
-  const [color, setColor] = useState<AccountColor>("pink");
-  const [settings, setSettings] = useState<DiscoveredSettings | null>(null);
-  const [protocol, setProtocol] = useState<Protocol>("imap");
+  const [color, setColor] = useState<AccountColor>(preset?.color ?? "pink");
+  const [settings, setSettings] = useState<DiscoveredSettings | null>(preset?.settings ?? null);
+  const [protocol, setProtocol] = useState<Protocol>(preset?.protocol ?? "imap");
   const [showServers, setShowServers] = useState(false);
   // A shared mailbox is opened with someone else's sign-in.
   const [signInAs, setSignInAs] = useState("");
@@ -118,8 +145,10 @@ export function AccountSetup({ onDone, footer, onDirtyChange }: AccountSetupProp
   const [busy, setBusy] = useState<"discover" | "connect" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const workspaces = useSettings((s) => s.workspaces);
-  // A new mailbox joins the workspace that's open, unless picked otherwise.
-  const [workspace, setWorkspace] = useState<Workspace>(() => useSettings.getState().activeWorkspace);
+  // A new mailbox joins the workspace that's open, a preset one its own, unless picked otherwise.
+  const [workspace, setWorkspace] = useState<Workspace>(
+    () => preset?.workspace ?? useSettings.getState().activeWorkspace,
+  );
 
   const dirty =
     displayName.trim() !== "" || email.trim() !== "" || password !== "" || signInAs.trim() !== "" || settings !== null;
@@ -340,35 +369,44 @@ export function AccountSetup({ onDone, footer, onDirtyChange }: AccountSetupProp
         void connect();
       }}
     >
-      <div className="flex flex-col gap-2 rounded-2xl bg-canvas px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-        <div className="min-w-0">
-          <p className="truncate text-[14px] font-bold">{email}</p>
-          <p className="flex items-center gap-1.5 text-[12.5px] text-muted">
-            {settings.source === "guess" ? (
-              <Icon icon={ICONS.info} size="xs" className="shrink-0" />
-            ) : (
-              <Icon icon={ICONS.success} size="xs" className="shrink-0 text-success-ink" />
-            )}
-            {settings.source === "guess" && !settings.jmap
-              ? t("account.guessed")
-              : t("account.found", { provider: settings.providerName ?? settings.imap.host })}
-          </p>
-          {showServer && (
-            <p className="flex items-center gap-1.5 text-[12.5px] break-all text-muted">
-              <Icon icon={ICONS.server} size="xs" className="shrink-0" />
-              {t("account.server", { host: serverHost })}
+      {preset ? (
+        preset.header({
+          auth: settings.oauth ?? "password",
+          imap: settings.imap,
+          smtp: settings.smtp,
+          jmapUrl: settings.oauth ? null : settings.jmap?.trim() || null,
+        })
+      ) : (
+        <div className="flex flex-col gap-2 rounded-2xl bg-canvas px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-[14px] font-bold">{email}</p>
+            <p className="flex items-center gap-1.5 text-[12.5px] text-muted">
+              {settings.source === "guess" ? (
+                <Icon icon={ICONS.info} size="xs" className="shrink-0" />
+              ) : (
+                <Icon icon={ICONS.success} size="xs" className="shrink-0 text-success-ink" />
+              )}
+              {settings.source === "guess" && !settings.jmap
+                ? t("account.guessed")
+                : t("account.found", { provider: settings.providerName ?? settings.imap.host })}
             </p>
-          )}
+            {showServer && (
+              <p className="flex items-center gap-1.5 text-[12.5px] break-all text-muted">
+                <Icon icon={ICONS.server} size="xs" className="shrink-0" />
+                {t("account.server", { host: serverHost })}
+              </p>
+            )}
+          </div>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setSettings(null)}
+            className="-ml-3 self-start sm:ml-0 sm:self-auto"
+          >
+            {t("account.changeAddress")}
+          </Button>
         </div>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => setSettings(null)}
-          className="-ml-3 self-start sm:ml-0 sm:self-auto"
-        >
-          {t("account.changeAddress")}
-        </Button>
-      </div>
+      )}
 
       {settings.viaMx && !provider && (
         <p role="note" className="flex gap-2 rounded-2xl bg-warning-tint px-4 py-3 text-[13px] text-warning-ink">
@@ -486,7 +524,8 @@ export function AccountSetup({ onDone, footer, onDirtyChange }: AccountSetupProp
               <TextInput
                 id={id}
                 type="password"
-                autoFocus
+                // Not with a preset: the servers above the field have to stay in view.
+                autoFocus={!preset}
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => {

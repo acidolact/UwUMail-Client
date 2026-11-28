@@ -48,8 +48,10 @@ function Server({ kind, server }: { kind: "IMAP" | "SMTP"; server: ServerSetting
   );
 }
 
+type SignInTarget = Pick<TransferAccountPreview, "auth" | "hasPassword" | "imap" | "smtp" | "jmapUrl">;
+
 /** Where signing in to a mailbox of the transfer leads, its password with it. */
-function Servers({ account }: { account: TransferAccountPreview }) {
+export function Servers({ account }: { account: SignInTarget }) {
   const { t } = useT();
   const { auth, hasPassword, imap, smtp, jmapUrl } = account;
   return (
