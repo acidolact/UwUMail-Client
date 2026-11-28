@@ -49,6 +49,8 @@ interface Receive {
   /** Why the code didn't open the transfer: a `TransferError.kind`, or "failed". */
   openFailure: string | null;
   preview: TransferPreview | null;
+  /** The round the preview was opened in: an import asked for from an earlier one does nothing. */
+  openedIn: number;
   importFailure: ImportFailure | null;
   /** Set once the import answered; the preview stays beside it. */
   imported: Imported | null;
@@ -63,6 +65,7 @@ const NOTHING: Receive = {
   code: "",
   openFailure: null,
   preview: null,
+  openedIn: 0,
   importFailure: null,
   imported: null,
 };
@@ -190,7 +193,7 @@ export function useTransferReceive() {
     change({ openFailure: null });
     try {
       const opened = await backend().transferOpen(code);
-      if (round.current === mine) change({ preview: opened, code: "" });
+      if (round.current === mine) change({ preview: opened, openedIn: mine, code: "" });
     } catch (error) {
       if (round.current !== mine) return;
       const kind = kindOf(error);
@@ -209,10 +212,10 @@ export function useTransferReceive() {
    */
   const importChosen = useCallback(
     async (chosen: number[]) => {
-      const { preview } = state;
-      // The ref also stops a call through a reference taken before the answer.
-      if (!preview || spent.current || waiting()) return;
+      const { preview, openedIn } = state;
       const mine = round.current;
+      // The refs also stop a call through a reference taken before the answer or before starting over.
+      if (!preview || openedIn !== mine || spent.current || waiting()) return;
       begin();
       change({ importFailure: null });
       try {

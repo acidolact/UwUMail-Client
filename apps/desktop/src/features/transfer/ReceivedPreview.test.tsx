@@ -206,6 +206,13 @@ describe("the preview of a received transfer", () => {
     }
   });
 
+  it.each(["closed", "failed"] as const)("can't scan again while busy after '%s'", async (importFailure) => {
+    const { onStartOver } = show(demoPreview(), { busy: true, importFailure });
+    expect(button(texts.scanAgain)).toHaveProperty("disabled", true);
+    await click(button(texts.scanAgain));
+    expect(onStartOver).not.toHaveBeenCalled();
+  });
+
   it("says that the senders couldn't be read and keeps the import button", () => {
     show(demoPreview(), { importFailure: "senders" });
     expect(screen.getByRole("alert").textContent).toBe(texts.failure.senders);

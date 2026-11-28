@@ -452,6 +452,25 @@ describe("receiving a transfer", () => {
     expect(screen.result.current.imported).not.toBeNull();
   });
 
+  it("does nothing through a reference to import taken before starting over", async () => {
+    const screen = await previewed();
+    const stale = screen.result.current.importChosen;
+    await run(() => screen.result.current.reset());
+    await run(() => stale([0]));
+    expect(listIdentities).not.toHaveBeenCalled();
+    expect(screen.result.current.importFailure).toBeNull();
+    // Nor does it touch the next transfer, which imports as usual.
+    scanTransfer.mockResolvedValueOnce("complete");
+    await run(() => screen.result.current.scan());
+    await run(() => screen.result.current.setCode(CODE));
+    await run(() => screen.result.current.open());
+    await run(() => stale([0]));
+    expect(transferImport).not.toHaveBeenCalled();
+    await run(() => screen.result.current.importChosen([0]));
+    expect(transferImport).toHaveBeenCalledTimes(1);
+    expect(screen.result.current.imported).not.toBeNull();
+  });
+
   it("keeps the result when the storage refuses to write the settings", async () => {
     const logs = (["log", "info", "warn", "error", "debug", "trace"] as const).map((name) =>
       vi.spyOn(console, name).mockImplementation(() => undefined),
