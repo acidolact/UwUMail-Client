@@ -11,6 +11,7 @@ mod mail_notifications;
 mod notify_prefs;
 #[cfg(not(target_os = "android"))]
 mod ocr;
+mod transfer_receive;
 mod transfer_screen;
 /// The desktop's own updater; the Mac App Store build has none (build.rs, docs/app-store.md).
 #[cfg(self_update)]
@@ -1597,6 +1598,10 @@ pub fn run() {
             finish_quit,
             transfer_screen::transfer_show,
             transfer_screen::transfer_hide,
+            transfer_receive::transfer_add_frame,
+            transfer_receive::transfer_open,
+            transfer_receive::transfer_import,
+            transfer_receive::transfer_cancel,
         ])
         .build(tauri::generate_context!())
         .expect("error while building UwUMail");

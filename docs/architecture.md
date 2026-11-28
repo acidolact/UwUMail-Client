@@ -266,6 +266,11 @@ checked in because it carries UwUMail's own Kotlin code.
   a native question) and the window was protected: `FLAG_SECURE` on Android,
   where the screen also stays on, and content protection on Windows and macOS.
   Linux and iOS can't do that, and the answer says so. `transfer_hide` lifts it.
+- **Receiving a settings transfer** (`transfer_add_frame`, `transfer_open`,
+  `transfer_import`, `transfer_cancel` in `transfer_receive.rs`): the opened
+  transfer, passwords among it, stays in the engine. The page hands over the
+  scanned texts, the typed code and the chosen positions, and gets the progress,
+  a preview and the result, all without passwords.
 - **UnifiedPush:** with a distributor app installed (ntfy, NextPush, Sunup, …)
   and the switch under Reading on, `Push.kt` registers every JMAP account whose
   server announces a Web Push key as its own UnifiedPush instance. The engine

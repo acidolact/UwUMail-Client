@@ -13,7 +13,7 @@ import { DemoMasked } from "./demo-masked";
 import { blobToDataUrl, companyLogoFrom } from "./pictureBlobs";
 import { DemoInvites } from "./demo-invites";
 import { DemoSignatures } from "./demo-signatures";
-import { demoTransfer } from "./demo-transfer";
+import { demoImport, demoPreview, demoTransfer } from "./demo-transfer";
 import type { DomainSignatureChange } from "@/lib/domainSignatures";
 import { buildFolders, buildMessages, DEMO_ACCOUNTS, DEMO_IMAGE_TEXT, welcomeMessage } from "./demo-data";
 import { DEMO_PROFILE_PICTURES, DEMO_REMOTE_PICTURES, demoSenderPicture } from "./demo-pictures";
@@ -2157,6 +2157,20 @@ export class DemoBackend implements Backend {
   }
 
   async transferHide() {}
+
+  async transferAddFrame() {
+    return { received: 1, total: 1 };
+  }
+
+  async transferOpen() {
+    return demoPreview();
+  }
+
+  async transferImport(_number: string, chosen: number[]) {
+    return demoImport(chosen);
+  }
+
+  async transferCancel() {}
 
   /** Pretends a new version was found, so the update hint can be seen in the browser. */
   async checkForUpdates(): Promise<UpdateInfo | null> {
