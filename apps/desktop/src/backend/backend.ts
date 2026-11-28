@@ -97,10 +97,13 @@ import type {
   ThreadPage,
   ThreadQuery,
   TransferChoice,
+  TransferImport,
+  TransferPreview,
   TransferView,
   UnsubscribeOutcome,
   UpdateInfo,
 } from "./types";
+import type { ScanProgress } from "./scanner";
 import type { DomainSignatureChange } from "@/lib/domainSignatures";
 import type { ImageProxy } from "@/lib/remoteImages";
 import type { SaveOutcome } from "@/lib/settingsSyncQueue";
@@ -684,6 +687,24 @@ export interface Backend {
   transferShow(choice: TransferChoice, settings: Record<string, unknown>): Promise<TransferView | null>;
   /** Nothing of a transfer shows anymore: screenshots work again. */
   transferHide(): Promise<void>;
+  /**
+   * Takes the text of one scanned QR code of a transfer to receive. A `TransferError` says why a
+   * code isn't taken; what was scanned before stays.
+   */
+  transferAddFrame(frame: string): Promise<ScanProgress>;
+  /**
+   * Opens the scanned codes with the code the person typed, into a preview without passwords. It
+   * ends the preview opened before. After a failure the scanned codes stay, so the code can be typed
+   * again.
+   */
+  transferOpen(code: string): Promise<TransferPreview>;
+  /**
+   * Adds the mailboxes at these positions of the preview `number`; the list may be empty. It takes
+   * the opened transfer, so it works once. The signatures in the answer aren't saved yet.
+   */
+  transferImport(number: string, chosen: number[]): Promise<TransferImport>;
+  /** Forgets the scanned codes and the opened transfer. Called on leaving the screens. */
+  transferCancel(): Promise<void>;
 
   subscribe(listener: (event: BackendEvent) => void): () => void;
 }

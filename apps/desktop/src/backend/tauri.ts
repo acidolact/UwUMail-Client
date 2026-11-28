@@ -127,11 +127,14 @@ import type {
   ThreadPage,
   ThreadQuery,
   TransferChoice,
+  TransferImport,
+  TransferPreview,
   TransferView,
   UnsubscribeOutcome,
   UpdateInfo,
 } from "./types";
 import type { ImageProxy } from "@/lib/remoteImages";
+import type { ScanProgress } from "./scanner";
 import { cardFromInput, patchFromInput, toContactRecord, type JmapCard } from "./contacts";
 import type { SaveOutcome } from "@/lib/settingsSyncQueue";
 import type { DomainSignatureChange, SignatureText } from "@/lib/domainSignatures";
@@ -215,6 +218,15 @@ async function call<T>(command: string, args?: Record<string, unknown>): Promise
     return await invoke<T>(command, args);
   } catch (error) {
     throw engineError(error);
+  }
+}
+
+/** `call` for a command of the transfer: its error keeps the `kind`. */
+async function transferCall<T>(command: string, args: Record<string, unknown>): Promise<T> {
+  try {
+    return await invoke<T>(command, args);
+  } catch (error) {
+    throw transferError(error);
   }
 }
 
@@ -1186,6 +1198,22 @@ export class TauriBackend implements Backend {
 
   transferHide() {
     return call<void>("transfer_hide");
+  }
+
+  transferAddFrame(frame: string) {
+    return transferCall<ScanProgress>("transfer_add_frame", { text: frame });
+  }
+
+  transferOpen(code: string) {
+    return transferCall<TransferPreview>("transfer_open", { code });
+  }
+
+  transferImport(number: string, chosen: number[]) {
+    return transferCall<TransferImport>("transfer_import", { number, chosen });
+  }
+
+  transferCancel() {
+    return call<void>("transfer_cancel");
   }
 
   subscribe(listener: (event: BackendEvent) => void) {

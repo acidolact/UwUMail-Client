@@ -1771,3 +1771,74 @@ export interface TransferView {
   /** Whether the system keeps the window out of screenshots meanwhile. */
   screenProtected: boolean;
 }
+
+/**
+ * What an import will do with a mailbox of a received transfer: a `new` one is added with its
+ * password; `needsSignIn` came without one and is added by signing in; `exists` has the address of a
+ * mailbox here; `repeated` has the address of an earlier mailbox of the same transfer.
+ */
+export type TransferPreviewState = "new" | "needsSignIn" | "exists" | "repeated";
+
+/** What became of a chosen mailbox; after `failed` nothing of it stayed. */
+export type TransferImportState = Exclude<TransferPreviewState, "new"> | "added" | "failed";
+
+/** An alias of a mailbox in a received transfer. */
+export interface TransferAliasPreview {
+  email: string;
+  name: string;
+  /** Won't be added: a mailbox or alias here has the address, or the transfer has it twice. */
+  skipped: boolean;
+}
+
+/** A mailbox of a received transfer (`TransferAccountPreview` in uwumail-core), without a password. */
+export interface TransferAccountPreview {
+  state: TransferPreviewState;
+  name: string;
+  email: string;
+  displayName: string;
+  color: AccountColor;
+  auth: AuthKind;
+  protocol: Protocol;
+  username: string;
+  imap: ServerSettings;
+  smtp: ServerSettings;
+  jmapUrl: string | null;
+  hasPassword: boolean;
+  /** Added only together with the mailbox. */
+  aliases: TransferAliasPreview[];
+  business: boolean;
+}
+
+/**
+ * An opened transfer (`TransferPreview` in uwumail-core). Everything in it but `number`, `state` and
+ * `skipped` comes from the other device and is untrusted.
+ */
+export interface TransferPreview {
+  /** Names this preview in `transferImport`. */
+  number: string;
+  accounts: TransferAccountPreview[];
+  /** Their HTML isn't cleaned. */
+  signatures: Signature[];
+  /** Each value is checked before it is used. */
+  settings: Record<string, unknown>;
+}
+
+/** What became of one chosen mailbox (`TransferImported` in uwumail-core). */
+export interface TransferImported {
+  /** Its position in the preview's accounts. */
+  index: number;
+  email: string;
+  state: TransferImportState;
+  /** The new local id, only when added. */
+  accountId: string | null;
+  business: boolean;
+  /** Addresses of the aliases that weren't added with an added mailbox. */
+  skippedAliases: string[];
+}
+
+/** The result of an import (`TransferImport` in uwumail-core). */
+export interface TransferImport {
+  accounts: TransferImported[];
+  /** None is saved yet, and their HTML isn't cleaned. */
+  signatures: Signature[];
+}
