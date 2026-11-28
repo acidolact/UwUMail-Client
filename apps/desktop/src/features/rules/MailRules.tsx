@@ -252,7 +252,7 @@ function RuleSummary({ accountId, rule }: { accountId: string; rule: MailRule })
           .map((c) =>
             c.field === "label"
               ? t(`rules.summary.label.${c.op === "isNot" ? "isNot" : "is"}`, { name: labelName(c.value) })
-              : `${t(`rules.field.${c.field}`)} ${t(`rules.op.${c.op}`)} „${c.value}“`,
+              : `${t(`rules.field.${c.field}`)} ${t(`rules.op.${c.op}`)} ${t("rules.summary.value", { value: c.value })}`,
           )
           .join(rule.match === "any" ? ` ${t("rules.or")} ` : ` ${t("rules.and")} `);
   const actions = rule.actions
