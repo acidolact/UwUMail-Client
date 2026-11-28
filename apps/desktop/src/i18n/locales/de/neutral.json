@@ -2638,6 +2638,25 @@
       "wrongCode": "Dieser Code passt nicht zu dieser Übertragung. Tippe ihn noch einmal ein.",
       "openFailed": "Die Übertragung ließ sich nicht öffnen. Beginne neu und scanne noch einmal. Hilft das nicht, aktualisiere UwUMail auf beiden Geräten."
     },
+    "result": {
+      "finished": "Der Import ist fertig.",
+      "none": "Kein Postfach wurde hinzugefügt.",
+      "state": {
+        "added": "Hinzugefügt",
+        "failed": "Ließ sich nicht hinzufügen. Füg es unter Einstellungen → Postfächer hinzu.",
+        "exists": "Schon auf diesem Gerät: bleibt, wie es ist",
+        "repeated": "Doppelt in der Übertragung: Dieser Eintrag bleibt weg"
+      },
+      "aliasesNotAdded": "Diese Aliasse wurden nicht hinzugefügt:",
+      "needsSignIn": "Anmeldung nötig",
+      "onlyHere": "Die Anmeldung mit den Servern aus der Übertragung gibt es nur hier. Später kannst du ein Postfach unter Einstellungen → Postfächer hinzufügen.",
+      "signIn": "Anmelden",
+      "settingUp": "Angemeldet. Wird eingerichtet…",
+      "signedIn": "Angemeldet und hinzugefügt",
+      "checkServers": "Prüf die Server, bevor du dich anmeldest. Sie stammen aus der Übertragung, solange du sie hier nicht änderst.",
+      "back": "Zurück",
+      "toSignatures": "Weiter zu den Signaturen"
+    },
     "title": "Auf ein anderes Gerät übertragen",
     "desc": "Zeigt Postfächer und Einstellungen als QR-Codes, damit UwUMail auf einem anderen Gerät sie übernehmen kann.",
     "open": "Übertragung öffnen",
