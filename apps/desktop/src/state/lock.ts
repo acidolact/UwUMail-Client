@@ -55,16 +55,29 @@ export function noteVisibility(visible: boolean, afterMinutes: number, now = Dat
 const LEFT_OPEN_MS = 60_000;
 
 /** Asks for fingerprint, face or the phone's PIN. Resolves to false when cancelled. */
-export async function confirmIdentity(
-  reason: string,
-  title: string,
+export async function confirmIdentity(reason: string, title: string, isVisible?: () => boolean): Promise<boolean> {
+  return whilePrompting(
+    () => mobile.unlock(reason, title),
+    (ok) => ok,
+    isVisible,
+  );
+}
+
+/**
+ * Runs something that brings up the phone's unlock screen, here or in Rust. `confirmed` says
+ * whether its answer shows that the person got past that screen; a failure never does.
+ */
+export async function whilePrompting<T>(
+  ask: () => Promise<T>,
+  confirmed: (answer: T) => boolean,
   isVisible: () => boolean = () => document.visibilityState === "visible",
-): Promise<boolean> {
+): Promise<T> {
   useAppLock.setState({ prompting: true });
   let ok = false;
   try {
-    ok = await mobile.unlock(reason, title);
-    return ok;
+    const answer = await ask();
+    ok = confirmed(answer);
+    return answer;
   } finally {
     const { leftAt } = useAppLock.getState();
     if (!isVisible()) {
