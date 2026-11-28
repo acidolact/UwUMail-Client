@@ -2610,6 +2610,10 @@
       "otherAddresses": "For calendars and contacts, UwUMail may also send a mailbox password over HTTPS to other addresses under the same domains as these servers. If the mailbox is on a UwUMail server, this also happens for sender pictures and images in mail."
     },
     "receive": {
+      "title": "Move from another device",
+      "desc": "Takes over mailboxes and settings from the QR codes UwUMail shows on another device.",
+      "begin": "Receive transfer",
+      "noMailbox": "There's no mailbox yet. Add one here or skip this step.",
       "intro": "Show the transfer's QR codes on the other device and scan them here.",
       "firstScan": "On the first scan, Google Play may still be downloading a module. No codes are read until then.",
       "scan": "Scan QR codes",

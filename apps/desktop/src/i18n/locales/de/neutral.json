@@ -2610,6 +2610,10 @@
       "otherAddresses": "Für Kalender und Kontakte kann UwUMail das Passwort eines Postfachs per HTTPS auch an andere Adressen unter denselben Domains wie diese Server senden. Liegt das Postfach auf einem UwUMail-Server, geschieht das auch für Absenderbilder und Bilder in Mails."
     },
     "receive": {
+      "title": "Von einem anderen Gerät übertragen",
+      "desc": "Übernimmt Postfächer und Einstellungen aus den QR-Codes, die UwUMail auf einem anderen Gerät zeigt.",
+      "begin": "Empfang öffnen",
+      "noMailbox": "Es ist noch kein Postfach da. Füge hier eines hinzu oder überspring den Schritt.",
       "intro": "Zeig auf dem anderen Gerät die QR-Codes der Übertragung und scanne sie hier.",
       "firstScan": "Beim ersten Scannen lädt Google Play vielleicht erst ein Modul nach. Solange werden keine Codes gelesen.",
       "scan": "QR-Codes scannen",
