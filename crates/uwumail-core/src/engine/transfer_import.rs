@@ -73,7 +73,8 @@ pub struct TransferAccountPreview {
     pub smtp: ServerSettings,
     pub jmap_url: Option<String>,
     pub has_password: bool,
-    /// A server that would get the password isn't on the site of the address: the app warns.
+    /// A server that would get the password isn't on the site of the address, or of a user name
+    /// with an "@": the app warns.
     pub other_site: bool,
     /// Added only together with the mailbox.
     pub aliases: Vec<TransferAliasPreview>,
@@ -183,13 +184,17 @@ fn transfer_record(account: &TransferAccount, id: String) -> AccountRecord {
 /// Whether a server that gets the password of a password mailbox (IMAP, SMTP or the kept JMAP
 /// address) isn't on the site of its address. That is so for an own domain at a hoster, and for a
 /// server somebody else put in. Never for a sign-in with Microsoft or Google: `check_account` holds
-/// its servers to the provider.
+/// its servers to the provider. A user name with an "@" counts as an address too: the person could
+/// take it for the mailbox's.
 fn on_other_site(record: &AccountRecord) -> bool {
     if record.auth != AuthKind::Password {
         return false;
     }
     let Some((_, domain)) = record.email.rsplit_once('@') else { return true };
-    let own = crate::calendar::dav::site(&domain_key(domain));
+    let mut own = vec![crate::calendar::dav::site(&domain_key(domain))];
+    if let Some(login) = crate::transfer::login_domain(&record.username) {
+        own.push(crate::calendar::dav::site(&domain_key(login)));
+    }
     let jmap_host = record
         .jmap_url
         .as_deref()
@@ -199,7 +204,10 @@ fn on_other_site(record: &AccountRecord) -> bool {
         .into_iter()
         .flatten()
         .filter(|host| !host.is_empty())
-        .any(|host| crate::calendar::dav::site(&host) != own)
+        .any(|host| {
+            let site = crate::calendar::dav::site(&host);
+            own.iter().any(|own| *own != site)
+        })
 }
 
 /// A signature with its name as `put_synced_signature` keeps one.
@@ -685,6 +693,29 @@ mod tests {
         let json = serde_json::to_value(&shown).unwrap();
         assert_eq!(json["accounts"][2]["otherSite"], json!(true));
         assert_eq!(json["accounts"][0]["otherSite"], json!(false));
+    }
+
+    #[tokio::test]
+    async fn the_preview_also_tells_when_a_server_is_not_on_the_site_of_the_user_name() {
+        let (_dir, engine, _secrets) = engine();
+        let login = |email: &str, username: &str| {
+            let mut account = mailbox(email);
+            account.username = username.into();
+            account
+        };
+        let sent = payload(vec![
+            login("miku@example.org", "miku@example.org"),
+            login("plain@example.org", "plain"),
+            login("other@example.org", "victim@bank.example"),
+            login("upper@example.org", "Upper@Mail.EXAMPLE.org"),
+            login("shared@example.org", "admin@example.org\\shared"),
+            login("master@example.org", "miku@example.org*master"),
+        ]);
+
+        let shown = preview(&engine, &sent).await;
+        let other: Vec<bool> = shown.accounts.iter().map(|account| account.other_site).collect();
+        assert_eq!(other, [false, false, true, false, false, false]);
+        assert_eq!(shown.accounts[2].username, "victim@bank.example");
     }
 
     #[tokio::test]

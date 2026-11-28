@@ -64,6 +64,7 @@ function mailbox(
     smtp: server("smtp.example.org", 465),
     jmapUrl: null,
     hasPassword: true,
+    otherSite: false,
     aliases: [],
     business: false,
     ...changes,

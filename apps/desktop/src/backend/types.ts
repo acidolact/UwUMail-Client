@@ -1804,6 +1804,11 @@ export interface TransferAccountPreview {
   smtp: ServerSettings;
   jmapUrl: string | null;
   hasPassword: boolean;
+  /**
+   * A server that would get the password isn't on the site of the address, or of a user name with
+   * an "@": the app warns. uwumail-core always sends it; a made-up preview may leave it out.
+   */
+  otherSite?: boolean;
   /** Added only together with the mailbox. */
   aliases: TransferAliasPreview[];
   business: boolean;

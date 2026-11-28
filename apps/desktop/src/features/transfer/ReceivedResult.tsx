@@ -12,7 +12,7 @@ import { queryKeys } from "@/lib/queries";
 import { useSettings } from "@/state/settings";
 import { AccountSetup } from "../accounts/AccountSetup";
 import { addReceivedAliases, type ReceivedAliases } from "./receivedAliases";
-import { AsciiDomain, Servers } from "./ReceivedMailboxes";
+import { AsciiDomain, LoginNames, OtherSite, Servers } from "./ReceivedMailboxes";
 import { WARNING } from "./ReceivedPreview";
 import type { ImportDone } from "./TransferReceive";
 
@@ -101,8 +101,10 @@ function SignIn({ mailbox, onDone, onBack }: SignInProps) {
         header: (servers) => (
           <div ref={top} className="flex flex-col gap-2 text-[13px]">
             <Title name={name} email={email} />
+            <LoginNames account={mailbox} />
             <p className="text-muted">{t("transfer.result.checkServers")}</p>
             <Servers account={{ ...servers, hasPassword: false }} />
+            {servers.auth === "password" && mailbox.otherSite === true && <OtherSite />}
             {servers.auth === "password" && <p className="text-muted">{t("transfer.preview.otherAddresses")}</p>}
           </div>
         ),

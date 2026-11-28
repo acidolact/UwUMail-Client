@@ -163,6 +163,50 @@ describe("the mailboxes of a received transfer", () => {
     expect(screen.queryByText(texts.foreignDomain)).toBeNull();
   });
 
+  /** For each mailbox, whether its entry contains `line`. */
+  const entriesWith = (line: string) =>
+    [...document.querySelector("section > ul")!.children].map((entry) => entry.textContent.includes(line));
+  /** What stands in a `<bdi>` after `label`, line by line. */
+  const labelled = (label: string) =>
+    [...document.querySelectorAll("p")]
+      .filter((line) => line.textContent.startsWith(label))
+      .map((line) => line.querySelector("bdi")!.textContent);
+
+  it.each([
+    ["en", en],
+    ["de", de],
+    ["ru", ru],
+  ] as const)("warns in %s of servers off the site", async (language, strings) => {
+    await i18n.changeLanguage(language);
+    show([
+      mailbox({ otherSite: true }),
+      mailbox({ state: "needsSignIn", hasPassword: false, otherSite: true }),
+      mailbox({ otherSite: false }),
+      mailbox({ state: "exists", otherSite: true }),
+    ]);
+    expect(entriesWith(strings.transfer.preview.otherSite)).toEqual([true, true, false, false]);
+  });
+
+  it("shows the sender name and a user name other than the address, each in a <bdi>", () => {
+    show([
+      mailbox({ displayName: "Miku Hatsune", username: "victim@bank.example" }),
+      mailbox({ state: "needsSignIn", displayName: "", username: "work@example.org" }),
+      mailbox({ state: "exists", displayName: "Hidden", username: "hidden@example.org" }),
+    ]);
+    expect(labelled(texts.displayName)).toEqual(["Miku Hatsune"]);
+    expect(labelled(texts.username)).toEqual(["victim@bank.example"]);
+    expect(text()).not.toContain("Hidden");
+    expect(text()).not.toContain("hidden@example.org");
+  });
+
+  it("adds the ASCII form of a user name's domain with other letters, nothing to one without a domain", () => {
+    // The first letter of "аpple" is Cyrillic.
+    show([mailbox({ username: "me@аpple.com" }), mailbox({ username: "müller" })]);
+    expect(labelled(texts.asciiDomain)).toEqual(["xn--pple-43d.com"]);
+    expect(labelled(texts.username)).toEqual(["me@аpple.com", "müller"]);
+    expect(screen.queryByText(texts.foreignDomain)).toBeNull();
+  });
+
   it("warns when a domain with other letters has no ASCII form", () => {
     show([mailbox({ email: "me@bü_cher.example" })]);
     expect(screen.getByText(texts.foreignDomain)).toBeTruthy();

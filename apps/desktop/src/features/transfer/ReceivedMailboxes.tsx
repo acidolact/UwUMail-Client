@@ -48,6 +48,37 @@ function Server({ kind, server }: { kind: "IMAP" | "SMTP"; server: ServerSetting
   );
 }
 
+/** The servers aren't on the site of the address or user name: a hoster's, or somebody else's. */
+export function OtherSite() {
+  const { t } = useT();
+  return <p className={WARNING}>{t("transfer.preview.otherSite")}</p>;
+}
+
+type Names = Pick<TransferAccountPreview, "email" | "displayName" | "username">;
+
+/** The name mail goes out with and the user name for signing in, a user name like the address left out. */
+export function LoginNames({ account }: { account: Names }) {
+  const { t } = useT();
+  const { email, displayName, username } = account;
+  return (
+    <>
+      {displayName && (
+        <p className="break-all">
+          {t("transfer.preview.displayName")} <bdi className="font-semibold">{displayName}</bdi>
+        </p>
+      )}
+      {username && username !== email && (
+        <>
+          <p className="break-all">
+            {t("transfer.preview.username")} <bdi className="font-mono font-semibold">{username}</bdi>
+          </p>
+          {username.includes("@") && <AsciiDomain address={username} />}
+        </>
+      )}
+    </>
+  );
+}
+
 type SignInTarget = Pick<TransferAccountPreview, "auth" | "hasPassword" | "imap" | "smtp" | "jmapUrl">;
 
 /** Where signing in to a mailbox of the transfer leads, its password with it. */
@@ -110,7 +141,13 @@ function Mailbox({ account, checked, disabled, onCheck }: MailboxProps) {
       <AsciiDomain address={email} />
       <p className="text-muted">{t(`transfer.preview.state.${state}`)}</p>
       <p className="text-muted">{t(hasPassword ? "transfer.preview.hasPassword" : "transfer.preview.noPassword")}</p>
-      {(state === "new" || state === "needsSignIn") && <Servers account={account} />}
+      {(state === "new" || state === "needsSignIn") && (
+        <>
+          <LoginNames account={account} />
+          <Servers account={account} />
+          {account.otherSite === true && <OtherSite />}
+        </>
+      )}
       {aliases.length > 0 && (
         <>
           <p className="font-semibold">{t("transfer.preview.aliases")}</p>
