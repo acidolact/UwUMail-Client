@@ -19,6 +19,7 @@ import { AppLock, BehindLock } from "@/features/mobile/AppLock";
 import { useMobileBridge } from "@/features/mobile/useMobileBridge";
 import { UpdateHint } from "@/features/updates/UpdateHint";
 import { i18n, resolveLanguage } from "@/i18n";
+import { designLabels } from "@/i18n/designLabels";
 import { useUpdateSettings } from "@/lib/queries";
 import { useApplyTheme } from "@/lib/theme";
 import { useSettings } from "@/state/settings";
@@ -42,7 +43,7 @@ export function App() {
 
   return (
     // The words the package's components say themselves (the dialogs' close button, the title bar).
-    <UwuLabels labels={resolveLanguage(language)}>
+    <UwuLabels labels={designLabels(resolveLanguage(language))}>
       <div className="flex h-full flex-col">
         <WindowTitleBar />
         <div className="relative min-h-0 flex-1">
