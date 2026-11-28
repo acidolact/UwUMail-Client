@@ -517,7 +517,6 @@ export function useBackendEvents() {
   const notifyShowContent = useSettings((s) => s.notifyShowContent);
   const notifyMuted = useSettings((s) => s.notifyMuted);
   const codeOnLockScreen = useSettings((s) => s.notifyCodeOnLockScreen);
-  const notifyShipments = useSettings((s) => s.notifyShipments);
   const quietHours = useSettings((s) => s.quietHours);
   // Muted mailboxes are named by address in the settings and by id where the shell rings.
   const mutedAccounts = useMemo(() => {
@@ -538,13 +537,11 @@ export function useBackendEvents() {
         linkTitle: t("codes.notification.linkTitle"),
         copyCode: t("codes.notification.copy"),
         codeOnLockScreen,
-        shipments: notifyShipments,
-        outForDelivery: t("shipments.notification.outForDelivery"),
-        delivered: t("shipments.notification.delivered"),
-        readyForPickup: t("shipments.notification.readyForPickup"),
+        // The shell lets parcels ring unless it is told not to.
+        shipments: false,
       })
       .catch(() => {});
-  }, [notifyShowContent, t, mutedKey, quietHours, codeOnLockScreen, notifyShipments]);
+  }, [notifyShowContent, t, mutedKey, quietHours, codeOnLockScreen]);
 
   // Remote pictures wait for this before they go anywhere. A kept address was checked when it was
   // saved; should the app still turn it down, they stay away rather than leave without it.
