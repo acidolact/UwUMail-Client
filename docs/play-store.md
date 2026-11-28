@@ -123,10 +123,24 @@ only leaves a notice instead of uploading.
 
    and delete the JSON file. From the next tag on, every release lands in internal testing.
 5. **For the internal track** Google wants, before testers see a build: the store listing basics
-   (app details, privacy policy <https://uwu.minifyx.de/uwumail/privacy>), Data safety ("no data
-   collected or shared": mail only goes between the device and the user's servers, the AI assistant
-   only to the provider the user set up), content rating questionnaire, target audience (18+),
+   (app details, privacy policy <https://uwu.minifyx.de/uwumail/privacy>), Data safety (see
+   [below](#data-safety-camera-and-ml-kit)), content rating questionnaire, target audience (18+),
    "contains ads: no".
+
+## Data safety: camera and ML Kit
+
+The form was filled in as "no data collected or shared": mail only goes between the device and the user's servers, the
+AI assistant only to the provider the user set up. **Check the form and the published privacy policy before the first
+upload of a build with the QR scanner:**
+
+- **Camera** (`android.permission.CAMERA`): the QR scanner of the settings transfer, and Android requires it for "Take
+  photo" once it is declared. The scanner's camera pictures are processed on the device and never leave it, so they
+  aren't "collected" in Play's sense. The manifest marks every camera feature as not required.
+- **ML Kit** (text recognition, and barcode scanning for the scanner) sends Google data about its own use: device and
+  app information, device or per-installation identifiers, performance figures, API settings, event types and error
+  codes (<https://developers.google.com/ml-kit/android-data-disclosure>). Play counts what libraries send as collected
+  by the app, so "no data collected" doesn't cover it: declare **Device or other IDs** and **App info and
+  performance → Diagnostics**, for analytics, encrypted in transit.
 
 ## Later: beyond internal testing (not done now)
 
@@ -188,3 +202,9 @@ Store-Grunddaten, Datensicherheit, Einstufung, Zielgruppe ausfüllen.
 Test, Tester-Liste „Intern“), aus Schritt 5 Datenschutz, Anzeigen, Datensicherheit, Einstufung,
 Zielgruppe und Kategorie (Kommunikation). Offen: Store-Eintrag (Texte, Icon, Grafik, Screenshots)
 und Kontakt-E-Mail.
+
+**Datensicherheit vor dem ersten Upload mit QR-Scanner prüfen** (bisher „keine Daten erhoben oder geteilt“), ebenso
+die veröffentlichte Datenschutzerklärung. Die App deklariert jetzt die Kamera (keine Pflicht-Hardware); die Bilder des
+Scanners bleiben auf dem Gerät. Googles ML Kit (Texterkennung und Scanner) sendet aber Daten über seine Nutzung an
+Google (<https://developers.google.com/ml-kit/android-data-disclosure>): **Geräte- oder andere IDs** und
+**App-Informationen und -Leistung → Diagnose** angeben, Zweck Analyse, verschlüsselt übertragen.

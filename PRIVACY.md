@@ -1,6 +1,6 @@
 # UwUMail Privacy Policy
 
-*Last updated: 2026-10-07* · [Deutsche Fassung weiter unten](#datenschutzerklärung-für-uwumail)
+*Last updated: 2026-11-28* · [Deutsche Fassung weiter unten](#datenschutzerklärung-für-uwumail)
 
 UwUMail is an open-source mail, calendar and contacts app for Windows, macOS, Linux, Android, iPhone and iPad,
 developed by Lorin (MinifyX) as a hobby project. This policy covers the UwUMail app. It does not cover the mail
@@ -9,7 +9,8 @@ servers, AI providers or other services you connect to it; their own privacy pol
 ## The short version
 
 - **The developer receives no data from you.** UwUMail has no account with the developer, no telemetry, no
-  analytics, no crash reporting, no advertising and no tracking.
+  analytics, no crash reporting, no advertising and no tracking. (On Android, Google's ML Kit sends Google data
+  about its own use, see [Google ML Kit](#google-ml-kit-android).)
 - Your mail, contacts, calendars and settings are stored **on your device**. The app talks only to the services
   you set up and to the few services listed below, each for a stated purpose.
 - The source code is public at <https://github.com/MinifyX/UwUMail-Client>, so every statement here can be checked.
@@ -69,6 +70,22 @@ operating system's own engine: Apple Vision on macOS and iOS, Windows OCR on Win
 Android (via Google Play services, which downloads the recognition model; the recognition itself runs on the
 device). For accounts on a UwUMail server, that server reads the pictures instead. Not available on Linux.
 
+## Scanning QR codes (Android)
+
+To move settings and mailboxes over from another device, UwUMail on Android can read the QR codes that device shows.
+The camera runs only while you scan. Google's ML Kit (via Google Play services, which downloads the recognition
+module) reads the codes on your device; the camera pictures are neither stored nor sent anywhere. The codes go from
+screen to camera, not over a network, and what is to be moved is encrypted in them.
+
+## Google ML Kit (Android)
+
+On Android, text recognition and QR scanning use Google's ML Kit. It processes the pictures on your device and does
+not send them, or what it reads in them, to Google. The ML Kit library does send Google data about its own use, for
+diagnostics and usage statistics: device information (such as model and system version), the app's package name and
+version, identifiers of the device or the installation, performance figures, settings of its calls, event types and
+error codes. This data is encrypted in transit and, according to Google, not passed on to third parties. The developer
+of UwUMail does not receive it. Details: <https://developers.google.com/ml-kit/android-data-disclosure>.
+
 ## AI assistant (optional)
 
 The AI assistant is **off until you set up a provider**. Before the first request goes to a provider, UwUMail asks
@@ -96,7 +113,8 @@ for your consent for that provider; you can withdraw it at any time under Settin
 - **Notifications**: to tell you about new mail and reminders. They are created on the device.
 - **Background activity**: Android keeps checking for mail in a background service; iOS lets the app check for
   mail from time to time in the background and shows local notifications. On iOS no push service is used.
-- **Camera** (iOS): only when you take a photo for a contact or your profile picture.
+- **Camera**: only when you take a photo for a contact or your profile picture, and on Android also while you scan
+  the QR codes of a settings transfer. Android asks you for the permission the first time.
 - **Face ID / biometrics**: for the optional app lock. The check is done by the operating system; UwUMail never
   sees biometric data.
 
@@ -108,7 +126,8 @@ and governed by Apple's privacy policy; UwUMail itself sends nothing.
 
 ## Children
 
-UwUMail is a general-purpose mail app. It is not directed at children and collects no data about anyone.
+UwUMail is a general-purpose mail app. It is not directed at children, and UwUMail itself collects no data about
+anyone (for Google's ML Kit on Android see [Google ML Kit](#google-ml-kit-android)).
 
 ## Your rights
 
@@ -128,7 +147,7 @@ Questions and privacy requests: **<privacy@minifyx.de>**. Public questions can a
 
 # Datenschutzerklärung für UwUMail
 
-*Stand: 07.10.2026*
+*Stand: 28.11.2026*
 
 UwUMail ist eine quelloffene App für Mail, Kalender und Kontakte für Windows, macOS, Linux, Android, iPhone und
 iPad, entwickelt von Lorin (MinifyX) als Hobbyprojekt. Diese Erklärung gilt für die App UwUMail. Sie gilt nicht für
@@ -138,7 +157,8 @@ Datenschutzerklärungen.
 ## Kurz gesagt
 
 - **Der Entwickler bekommt keine Daten von dir.** Es gibt kein Konto beim Entwickler, keine Telemetrie, keine
-  Nutzungsstatistik, keine Absturzberichte, keine Werbung und kein Tracking.
+  Nutzungsstatistik, keine Absturzberichte, keine Werbung und kein Tracking. (Unter Android sendet Googles ML Kit
+  Daten über seine eigene Nutzung an Google, siehe [Google ML Kit](#google-ml-kit-unter-android).)
 - Deine Mails, Kontakte, Kalender und Einstellungen liegen **auf deinem Gerät**. Die App spricht nur mit den
   Diensten, die du einrichtest, und mit den wenigen unten genannten Diensten, jeweils für den genannten Zweck.
 - Der Quellcode ist öffentlich unter <https://github.com/MinifyX/UwUMail-Client>, jede Aussage hier lässt sich
@@ -205,6 +225,24 @@ unter Android (über die Google-Play-Dienste, die das Erkennungsmodell herunterl
 dem Gerät). Bei Konten auf einem UwUMail-Server liest stattdessen dieser Server die Bilder. Unter Linux nicht
 verfügbar.
 
+## QR-Codes scannen (Android)
+
+Um Einstellungen und Postfächer von einem anderen Gerät zu übernehmen, kann UwUMail unter Android die QR-Codes lesen,
+die dieses Gerät anzeigt. Die Kamera läuft nur, während du scannst. Googles ML Kit (über die Google-Play-Dienste, die
+das Erkennungsmodul herunterladen) liest die Codes auf deinem Gerät; die Kamerabilder werden weder gespeichert noch
+irgendwohin gesendet. Die Codes gehen vom Bildschirm zur Kamera, nicht über ein Netz, und was übertragen werden soll,
+steht verschlüsselt darin.
+
+## Google ML Kit unter Android
+
+Unter Android nutzen die Texterkennung und der QR-Scanner Googles ML Kit. Es verarbeitet die Bilder auf deinem Gerät
+und sendet weder sie noch das darin Gelesene an Google. Die Bibliothek ML Kit sendet aber Daten über ihre eigene
+Nutzung an Google, zur Diagnose und Nutzungsstatistik: Angaben zum Gerät (etwa Modell und Systemversion), Paketname
+und Version der App, Kennungen des Geräts oder der Installation, Leistungswerte, Einstellungen ihrer Aufrufe, Art der
+Ereignisse und Fehlercodes. Diese Daten werden verschlüsselt übertragen und laut Google nicht an Dritte weitergegeben.
+Der Entwickler von UwUMail bekommt sie nicht. Einzelheiten:
+<https://developers.google.com/ml-kit/android-data-disclosure>.
+
 ## KI-Assistent (optional)
 
 Der KI-Assistent ist **aus, bis du einen Anbieter einrichtest**. Bevor die erste Anfrage an einen Anbieter geht,
@@ -237,7 +275,9 @@ KI-Assistent widerrufen.
 - **Mitteilungen**: um dich über neue Mails und Erinnerungen zu informieren. Sie entstehen auf dem Gerät.
 - **Hintergrundaktivität**: Android prüft in einem Hintergrunddienst weiter auf neue Mails; iOS lässt die App ab
   und zu im Hintergrund nach Mails sehen und zeigt lokale Mitteilungen. Unter iOS wird kein Push-Dienst genutzt.
-- **Kamera** (iOS): nur wenn du ein Foto für einen Kontakt oder dein Profilbild aufnimmst.
+- **Kamera**: nur wenn du ein Foto für einen Kontakt oder dein Profilbild aufnimmst, unter Android außerdem,
+  während du die QR-Codes einer Übertragung der Einstellungen scannst. Android fragt beim ersten Mal nach der
+  Berechtigung.
 - **Face ID / Biometrie**: für die optionale App-Sperre. Die Prüfung übernimmt das Betriebssystem; UwUMail
   bekommt keine biometrischen Daten.
 
@@ -249,7 +289,8 @@ ist eine Funktion von Apple und unterliegt Apples Datenschutzerklärung; UwUMail
 
 ## Kinder
 
-UwUMail ist eine allgemeine Mail-App. Sie richtet sich nicht an Kinder und sammelt über niemanden Daten.
+UwUMail ist eine allgemeine Mail-App. Sie richtet sich nicht an Kinder, und UwUMail selbst sammelt über niemanden
+Daten (zu Googles ML Kit unter Android siehe [Google ML Kit unter Android](#google-ml-kit-unter-android)).
 
 ## Deine Rechte
 

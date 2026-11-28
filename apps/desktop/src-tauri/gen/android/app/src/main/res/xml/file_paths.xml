@@ -4,7 +4,8 @@
     <cache-path name="open" path="open/" />
     <cache-path name="updates" path="updates/" />
     <!-- "Take photo" for a contact or profile picture: the webview hands the camera app a file
-         here (wry's file chooser, ACTION_IMAGE_CAPTURE) and reads the photo back. No CAMERA
-         permission: the camera app takes the photo, not UwUMail. -->
+         here (wry's file chooser, ACTION_IMAGE_CAPTURE) and reads the photo back. The camera app
+         takes the photo; since the manifest declares CAMERA (QR scanner), Android only allows that
+         once UwUMail has the permission, which wry's file chooser asks for first. -->
     <external-files-path name="camera" path="Pictures/" />
 </paths>
