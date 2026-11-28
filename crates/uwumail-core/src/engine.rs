@@ -31,8 +31,17 @@ const IDLE_TIMEOUT: Duration = Duration::from_secs(20 * 60);
 /// The JMAP type of the shared settings.
 const USER_SETTINGS: &str = "UserSettings";
 /// JMAP types whose changes are nothing for the mail.
-const NOT_MAIL: [&str; 7] =
-    [USER_SETTINGS, "Calendar", "CalendarEvent", "ParticipantIdentity", "AddressBook", "ContactCard", "SieveScript"];
+const NOT_MAIL: [&str; 8] = [
+    USER_SETTINGS,
+    "Calendar",
+    "CalendarEvent",
+    "ParticipantIdentity",
+    "AddressBook",
+    "ContactCard",
+    "SieveScript",
+    // The app has no parcels, but a server may still push their changes.
+    "Shipment",
+];
 /// JMAP servers without push are asked for changes this often.
 const JMAP_POLL_EVERY: Duration = Duration::from_secs(60);
 /// Server search over IMAP asks at most this many folders per mailbox.
@@ -163,11 +172,6 @@ struct Inner {
     background_sync: std::sync::atomic::AtomicBool,
     /// The outbox task (undo send and send later, see `send_later_ops`).
     send_later: send_later_ops::OutboxState,
-    /// Accounts whose server shipments were looked at for notifications since start or since a
-    /// push said they changed.
-    shipments_checked: Mutex<HashSet<String>>,
-    /// One change to the shipments kept on this device at a time.
-    shipments_lock: Mutex<()>,
 }
 
 enum Credential {
@@ -219,7 +223,6 @@ pub use refresh_ops::RefreshOutcome;
 mod jmap_shared_ops;
 mod send_later_ops;
 mod shared_ops;
-mod shipment_ops;
 mod snooze_ops;
 mod verification_ops;
 pub use snooze_ops::{SNOOZED_FOLDER, SnoozedMessage, UnsnoozeOutcome};
@@ -275,8 +278,6 @@ impl Engine {
                 autodiscover_url: Mutex::new(crate::shared::AUTODISCOVER_URL.to_string()),
                 background_sync: std::sync::atomic::AtomicBool::new(true),
                 send_later: Default::default(),
-                shipments_checked: Mutex::default(),
-                shipments_lock: Mutex::default(),
             }),
         })
     }
@@ -1256,16 +1257,7 @@ impl Engine {
         if_in_state: Option<&str>,
     ) -> Result<UserSettingsSaved> {
         let client = self.inner.jmap_client(account_id).await?;
-        let saved = jmap_settings::save(&client, changes, if_in_state).await?;
-        // Parcels switched here show (or go) right away, not only after the next sync.
-        if saved.ok
-            && changes.contains_key("shipments")
-            && client.session.shipments_offered
-            && let Err(error) = self.reread_session(account_id).await
-        {
-            tracing::debug!("Couldn't read the session of {account_id} again: {error}");
-        }
-        Ok(saved)
+        jmap_settings::save(&client, changes, if_in_state).await
     }
 
     /// Signatures per domain of every account whose UwUMail server has them. Accounts that can't
@@ -2306,9 +2298,6 @@ impl Inner {
         if folders_changed || result.changed {
             self.emit(EngineEvent::MailChanged { account_id: account_id.to_string() });
         }
-        if client.session.shipments && self.shipments_checked.lock().unwrap().insert(account_id.to_string()) {
-            self.check_server_shipments(client, account_id).await;
-        }
         self.set_status(account_id, AccountStatus::Idle);
         self.emit(EngineEvent::SyncFinished { account_id: account_id.to_string() });
         self.check_push(client, account_id).await;
@@ -2332,11 +2321,6 @@ impl Inner {
         if change.state_of("AddressBook").is_some() || change.state_of("ContactCard").is_some() {
             self.forget_contacts(account_id);
             self.emit(EngineEvent::ContactsChanged {});
-        }
-        if client.session.shipments && change.state_of("Shipment").is_some() {
-            // The next sync (this one, as "Shipment" isn't in NOT_MAIL) looks for notifications.
-            self.shipments_checked.lock().unwrap().remove(account_id);
-            self.emit(EngineEvent::ShipmentsChanged { notices: Vec::new() });
         }
         // Settings, calendars and rules alone are nothing for the mail.
         !change.only(&NOT_MAIL)
@@ -3002,6 +2986,15 @@ mod tests {
             .insert("m".into(), ("cached".into(), Instant::now() + Duration::from_secs(3600)));
         let error = engine.inner.credential(&record).await.err().unwrap();
         assert_eq!(error.code, crate::error::ErrorCode::InvalidInput, "{error:?}");
+    }
+
+    #[test]
+    fn a_push_about_parcels_alone_is_nothing_for_the_mail() {
+        let change = |kinds: &[&str]| StateChange {
+            types: Some(kinds.iter().map(|kind| (kind.to_string(), "s2".to_string())).collect()),
+        };
+        assert!(change(&["Shipment"]).only(&NOT_MAIL));
+        assert!(!change(&["Shipment", "Email"]).only(&NOT_MAIL));
     }
 
     #[test]
