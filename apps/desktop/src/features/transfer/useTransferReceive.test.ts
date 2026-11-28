@@ -2,9 +2,9 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { createElement, StrictMode, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BackendError, TransferError, type Backend } from "@/backend/backend";
-import { demoPreview } from "@/backend/demo-transfer";
+import { demoImport, demoPreview } from "@/backend/demo-transfer";
 import type { ScanOutcome, TransferScan } from "@/backend/scanner";
-import type { TransferPreview } from "@/backend/types";
+import type { Identity, TransferImport, TransferPreview } from "@/backend/types";
 import { useAppLock } from "@/state/lock";
 import { useSettings } from "@/state/settings";
 import { useReceiveStatus, useTransferReceive } from "./useTransferReceive";
@@ -12,10 +12,12 @@ import { useReceiveStatus, useTransferReceive } from "./useTransferReceive";
 const transferAddFrame = vi.fn<Backend["transferAddFrame"]>();
 const transferOpen = vi.fn<Backend["transferOpen"]>();
 const transferCancel = vi.fn<Backend["transferCancel"]>();
+const transferImport = vi.fn<Backend["transferImport"]>();
+const listIdentities = vi.fn<Backend["listIdentities"]>();
 
 vi.mock("@/backend/backend", async (original) => ({
   ...(await original<typeof import("@/backend/backend")>()),
-  backend: () => ({ transferAddFrame, transferOpen, transferCancel }),
+  backend: () => ({ transferAddFrame, transferOpen, transferCancel, transferImport, listIdentities }),
 }));
 
 const scanTransfer = vi.fn<(scan: TransferScan) => Promise<ScanOutcome>>();
@@ -90,6 +92,31 @@ async function opening(screen: Screen) {
 
 const cancels = () => transferCancel.mock.calls.length;
 
+/** A sender this device has before the import. */
+const SENDER: Identity = {
+  id: "here",
+  accountId: "here",
+  email: "here@example.net",
+  name: "Here",
+  primary: true,
+  fromServer: false,
+};
+
+/** A screen showing the preview. */
+async function previewed() {
+  const screen = await typed();
+  await run(() => screen.result.current.open());
+  return screen;
+}
+
+/** Presses "import" and leaves the engine's answer open. */
+async function importing(screen: Screen) {
+  const answer = later<TransferImport>();
+  transferImport.mockReturnValueOnce(answer.promise);
+  await run(() => screen.result.current.importChosen([0]));
+  return answer;
+}
+
 describe("receiving a transfer", () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -97,7 +124,10 @@ describe("receiving a transfer", () => {
     transferAddFrame.mockResolvedValue({ received: 1, total: 2 });
     transferOpen.mockResolvedValue(demoPreview());
     useReceiveStatus.setState({ pending: 0 });
-    useSettings.setState({ appLock: false });
+    transferImport.mockImplementation(async (_number, chosen) => demoImport(chosen));
+    listIdentities.mockResolvedValue([SENDER]);
+    // The demo transfer brings the dark theme.
+    useSettings.setState({ appLock: false, theme: "light" });
     useAppLock.setState({ locked: false, prompting: false, leftAt: null });
     back.open = false;
   });
@@ -348,6 +378,177 @@ describe("receiving a transfer", () => {
     expect(cancels()).toBe(3);
   });
 
+  it("notes the senders, imports the chosen mailboxes and only then applies the settings", async () => {
+    const screen = await previewed();
+    const answer = await importing(screen);
+    expect(transferImport.mock.calls).toEqual([["demo-transfer", [0]]]);
+    expect(listIdentities.mock.invocationCallOrder[0]).toBeLessThan(transferImport.mock.invocationCallOrder[0]!);
+    expect(screen.result.current).toMatchObject({ busy: true, imported: null });
+    expect(useSettings.getState().theme).toBe("light");
+    await run(() => answer.resolve(demoImport([0])));
+    expect(useSettings.getState().theme).toBe("dark");
+    expect(screen.result.current).toMatchObject({
+      busy: false,
+      importFailure: null,
+      imported: { result: demoImport([0]), sendersBefore: ["here@example.net"] },
+      preview: demoPreview(),
+    });
+    expect(cancels()).toBe(1);
+  });
+
+  it("calls the import also with no mailbox chosen, for the signatures", async () => {
+    const screen = await previewed();
+    await run(() => screen.result.current.importChosen([]));
+    expect(transferImport.mock.calls).toEqual([["demo-transfer", []]]);
+    expect(screen.result.current.imported?.result).toEqual({ accounts: [], signatures: demoPreview().signatures });
+    expect(useSettings.getState().theme).toBe("dark");
+  });
+
+  it("imports once: nothing more while waiting or afterwards", async () => {
+    const screen = await previewed();
+    const senders = later<Identity[]>();
+    listIdentities.mockReturnValueOnce(senders.promise);
+    const answer = later<TransferImport>();
+    transferImport.mockReturnValueOnce(answer.promise);
+    // Twice before the screen could render again.
+    await run(() => {
+      void screen.result.current.importChosen([0]);
+      void screen.result.current.importChosen([0]);
+    });
+    await run(() => screen.result.current.importChosen([0]));
+    expect(listIdentities).toHaveBeenCalledTimes(1);
+    await run(() => senders.resolve([]));
+    await run(() => screen.result.current.importChosen([0]));
+    expect(transferImport).toHaveBeenCalledTimes(1);
+    await run(() => answer.resolve(demoImport([0])));
+    await run(() => screen.result.current.importChosen([0]));
+    expect(listIdentities).toHaveBeenCalledTimes(1);
+    expect(transferImport).toHaveBeenCalledTimes(1);
+    await run(() => screen.result.current.reset());
+    expect(screen.result.current).toMatchObject({ preview: null, imported: null, importFailure: null });
+  });
+
+  it("doesn't import again through a reference taken before the answer", async () => {
+    const screen = await previewed();
+    const stale = screen.result.current.importChosen;
+    await run(() => screen.result.current.importChosen([0]));
+    await run(() => stale([0]));
+    expect(listIdentities).toHaveBeenCalledTimes(1);
+    expect(transferImport).toHaveBeenCalledTimes(1);
+    expect(screen.result.current).toMatchObject({ importFailure: null, busy: false });
+    expect(screen.result.current.imported).not.toBeNull();
+  });
+
+  it("imports the next transfer after starting over", async () => {
+    const screen = await previewed();
+    await run(() => screen.result.current.importChosen([0]));
+    await run(() => screen.result.current.reset());
+    scanTransfer.mockResolvedValueOnce("complete");
+    await run(() => screen.result.current.scan());
+    await run(() => screen.result.current.setCode(CODE));
+    await run(() => screen.result.current.open());
+    await run(() => screen.result.current.importChosen([0]));
+    expect(transferImport).toHaveBeenCalledTimes(2);
+    expect(screen.result.current.imported).not.toBeNull();
+  });
+
+  it("keeps the result when the storage refuses to write the settings", async () => {
+    const logs = (["log", "info", "warn", "error", "debug", "trace"] as const).map((name) =>
+      vi.spyOn(console, name).mockImplementation(() => undefined),
+    );
+    const screen = await previewed();
+    const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    await run(() => screen.result.current.importChosen([0]));
+    expect(full).toHaveBeenCalled();
+    expect(screen.result.current).toMatchObject({
+      busy: false,
+      importFailure: null,
+      imported: { result: demoImport([0]), sendersBefore: ["here@example.net"] },
+    });
+    // The page has the settings, they just aren't written.
+    expect(useSettings.getState().theme).toBe("dark");
+    await run(() => screen.result.current.importChosen([0]));
+    expect(transferImport).toHaveBeenCalledTimes(1);
+    for (const log of logs) expect(log).not.toHaveBeenCalled();
+    full.mockRestore();
+  });
+
+  it("imports nothing without a preview", async () => {
+    const screen = await typed();
+    await run(() => screen.result.current.importChosen([0]));
+    expect(listIdentities).not.toHaveBeenCalled();
+    expect(transferImport).not.toHaveBeenCalled();
+  });
+
+  it("imports nothing when the senders can't be read, and can try again", async () => {
+    const screen = await previewed();
+    listIdentities.mockRejectedValueOnce(new BackendError("not_found", "someone@example.org"));
+    await run(() => screen.result.current.importChosen([0]));
+    expect(screen.result.current).toMatchObject({ importFailure: "senders", imported: null, busy: false });
+    expect(transferImport).not.toHaveBeenCalled();
+    expect(useSettings.getState().theme).toBe("light");
+    const answer = await importing(screen);
+    expect(screen.result.current.importFailure).toBeNull();
+    await run(() => answer.resolve(demoImport([0])));
+    expect(screen.result.current.imported).not.toBeNull();
+  });
+
+  it.each([
+    ["a transfer that is closed", new BackendError("not_found", "someone@example.org"), "closed"],
+    ["another failure", new BackendError("internal", "someone@example.org"), "failed"],
+    ["a failure without a code", new Error("not_found"), "failed"],
+  ])("applies nothing and doesn't import again after %s", async (_, error, failure) => {
+    const screen = await previewed();
+    transferImport.mockRejectedValueOnce(error);
+    await run(() => screen.result.current.importChosen([0]));
+    expect(screen.result.current).toMatchObject({ importFailure: failure, imported: null, busy: false });
+    expect(JSON.stringify(screen.result.current)).not.toContain("someone@");
+    expect(useSettings.getState().theme).toBe("light");
+    await run(() => screen.result.current.importChosen([0]));
+    expect(transferImport).toHaveBeenCalledTimes(1);
+    await run(() => screen.result.current.reset());
+    expect(screen.result.current).toMatchObject({ importFailure: null, preview: null, complete: false });
+  });
+
+  it.each(["leaving", "starting over"])("imports nothing after %s while the senders are read", async (way) => {
+    const screen = await previewed();
+    const senders = later<Identity[]>();
+    listIdentities.mockReturnValueOnce(senders.promise);
+    await run(() => screen.result.current.importChosen([0]));
+    await run(() => (way === "leaving" ? screen.unmount() : screen.result.current.reset()));
+    expect(cancels()).toBe(2);
+    await run(() => senders.resolve([SENDER]));
+    expect(transferImport).not.toHaveBeenCalled();
+    expect(cancels()).toBe(3);
+    expect(useReceiveStatus.getState()).toEqual({ pending: 0 });
+  });
+
+  it.each(["answer", "failure"])("throws away an import's %s that comes after leaving", async (late) => {
+    const screen = await previewed();
+    const answer = await importing(screen);
+    screen.unmount();
+    await settle();
+    const again = await entered();
+    expect(cancels()).toBe(3);
+    expect(again.result.current.busy).toBe(true);
+    await run(() => (late === "answer" ? answer.resolve(demoImport([0])) : answer.reject(new Error("late"))));
+    expect(cancels()).toBe(4);
+    expect(useSettings.getState().theme).toBe("light");
+    expect(again.result.current).toMatchObject({ imported: null, importFailure: null, busy: false });
+  });
+
+  it.each(["answer", "failure"])("throws away an import's %s that comes after starting over", async (late) => {
+    const screen = await previewed();
+    const answer = await importing(screen);
+    await run(() => screen.result.current.reset());
+    await run(() => (late === "answer" ? answer.resolve(demoImport([0])) : answer.reject(new Error("late"))));
+    expect(cancels()).toBe(3);
+    expect(useSettings.getState().theme).toBe("light");
+    expect(screen.result.current).toMatchObject({ preview: null, imported: null, importFailure: null, busy: false });
+  });
+
   it("writes no QR code, one-time code or preview to the log, the storage or the shared status", async () => {
     localStorage.clear();
     sessionStorage.clear();
@@ -389,8 +590,44 @@ describe("receiving a transfer", () => {
     await run(() => screen.result.current.reset());
     await run(() => failure.reject(new TransferError("damaged")));
     expect(transferOpen).toHaveBeenCalledTimes(5);
+    // Importing: every way it fails or comes too late.
+    const preview = async () => {
+      await typeAgain(screen);
+      await run(() => screen.result.current.open());
+    };
+    await preview();
+    listIdentities.mockRejectedValueOnce(new BackendError("internal", "someone@example.org"));
+    await run(() => screen.result.current.importChosen([0]));
+    transferImport.mockRejectedValueOnce(new BackendError("not_found", "someone@example.org"));
+    await run(() => screen.result.current.importChosen([0]));
+    await run(() => screen.result.current.reset());
+    await preview();
+    transferImport.mockRejectedValueOnce(new BackendError("internal", "someone@example.org"));
+    await run(() => screen.result.current.importChosen([0]));
+    await run(() => screen.result.current.reset());
+    for (const late of ["answer", "failure"]) {
+      await preview();
+      const pending = await importing(screen);
+      await run(() => screen.result.current.reset());
+      await run(() =>
+        late === "answer" ? pending.resolve(demoImport([0])) : pending.reject(new Error("someone@example.org")),
+      );
+    }
     expect(stored).not.toHaveBeenCalled();
     expect(localStorage.length + sessionStorage.length).toBe(0);
+    // A successful import stores the applied settings and nothing else of the transfer.
+    await preview();
+    await run(() => screen.result.current.importChosen([0]));
+    expect(screen.result.current.imported).not.toBeNull();
+    expect(stored).toHaveBeenCalled();
+    for (const [key, value] of stored.mock.calls) {
+      expect(key).toBe("uwumail.settings");
+      for (const secret of [CODE, "demo-transfer", "example.org", "here@example.net"]) {
+        expect(value).not.toContain(secret);
+      }
+    }
+    expect(Object.keys(localStorage)).toEqual(["uwumail.settings"]);
+    expect(sessionStorage.length).toBe(0);
     expect(useReceiveStatus.getState()).toEqual({ pending: 0 });
     for (const log of logs) expect(log).not.toHaveBeenCalled();
   });

@@ -1,15 +1,16 @@
-// Receiving a settings transfer on this phone up to its preview: scanning its QR codes, then typing
-// the one-time code. The code opens the transfer with its passwords and the preview is other people's
-// text, so both live only in the state of the component that asked for them: no store, no query
-// cache, no log.
+// Receiving a settings transfer on this phone: scanning its QR codes, typing the one-time code, then
+// importing what the preview shows. The code opens the transfer with its passwords, and the preview
+// and the import's result are other people's text, so they live only in the state of the component
+// that asked for them: no store, no query cache, no log. Only checked settings are applied.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { create } from "zustand";
-import { backend, TransferError } from "@/backend/backend";
+import { backend, BackendError, TransferError } from "@/backend/backend";
 import { scanTransfer, type ScanOutcome, type ScanProgress } from "@/backend/scanner";
-import type { TransferPreview } from "@/backend/types";
+import type { TransferImport, TransferPreview } from "@/backend/types";
 import { useBackLayer } from "@/lib/backStack";
 import { isLocked, useLocked } from "@/state/lock";
+import { applyReceivedSettings } from "./receivedSettings";
 
 /**
  * Why scanning ended without every code: no permission for the camera, no scanner on this device,
@@ -19,6 +20,21 @@ export type ScanEnd = "denied" | "unavailable" | "camera" | "locked";
 
 /** Failures of `transferOpen` after which the code can simply be typed again. */
 export const TYPE_AGAIN: readonly string[] = ["mistypedCode", "wrongCode"];
+
+/**
+ * Why there is no result of an import: `senders`, the sender addresses here couldn't be read, so
+ * nothing was imported and it can be tried again; `closed`, the transfer isn't open anymore and has
+ * to be scanned again; `failed`, the import broke off, maybe after adding some mailboxes. After the
+ * last two the transfer can't be imported anymore.
+ */
+export type ImportFailure = "senders" | "closed" | "failed";
+
+/** What an import left behind. */
+export interface Imported {
+  result: TransferImport;
+  /** The addresses this device could send from just before the import. */
+  sendersBefore: string[];
+}
 
 interface Receive {
   scanning: boolean;
@@ -33,6 +49,9 @@ interface Receive {
   /** Why the code didn't open the transfer: a `TransferError.kind`, or "failed". */
   openFailure: string | null;
   preview: TransferPreview | null;
+  importFailure: ImportFailure | null;
+  /** Set once the import answered; the preview stays beside it. */
+  imported: Imported | null;
 }
 
 const NOTHING: Receive = {
@@ -44,6 +63,8 @@ const NOTHING: Receive = {
   code: "",
   openFailure: null,
   preview: null,
+  importFailure: null,
+  imported: null,
 };
 
 /**
@@ -72,6 +93,19 @@ async function forget() {
 const kindOf = (error: unknown) => (error instanceof TransferError ? error.kind : "failed");
 
 /**
+ * Applies a transfer's settings after its import. A failure, such as a full storage that refuses to
+ * write them, doesn't undo the import: it isn't reported and nothing is logged. What the page took
+ * over before the write failed holds until it is closed.
+ */
+function keepSettings(received: unknown) {
+  try {
+    applyReceivedSettings(received);
+  } catch {
+    // The result of the import counts.
+  }
+}
+
+/**
  * The reception of one screen. Use it in a component that is mounted only while the transfer screens
  * are open: unmounting it is leaving them.
  */
@@ -84,10 +118,13 @@ export function useTransferReceive() {
   const round = useRef(0);
   /** Stops the latest scan. */
   const scanner = useRef<AbortController | null>(null);
+  /** The engine was asked to import this transfer: it can't be asked again. */
+  const spent = useRef(false);
 
   /** Gives the transfer up: stops the camera and makes the engine forget everything. */
   const drop = useCallback(() => {
     round.current += 1;
+    spent.current = false;
     scanner.current?.abort();
     void forget();
   }, []);
@@ -165,5 +202,40 @@ export function useTransferReceive() {
     }
   }, [state, change]);
 
-  return { ...state, busy, scan, setCode, open, reset };
+  /**
+   * Imports the mailboxes of the preview at the positions in `chosen`, also none of them: the
+   * signatures only come with the answer. Works once. The preview's settings are applied only after
+   * the engine answered.
+   */
+  const importChosen = useCallback(
+    async (chosen: number[]) => {
+      const { preview } = state;
+      // The ref also stops a call through a reference taken before the answer.
+      if (!preview || spent.current || waiting()) return;
+      const mine = round.current;
+      begin();
+      change({ importFailure: null });
+      try {
+        const sendersBefore = (await backend().listIdentities()).map((identity) => identity.email);
+        // Given up meanwhile: nothing gets imported.
+        if (round.current !== mine) return;
+        spent.current = true;
+        const result = await backend().transferImport(preview.number, chosen);
+        if (round.current !== mine) return;
+        change({ imported: { result, sendersBefore } });
+        keepSettings(preview.settings);
+      } catch (error) {
+        if (round.current !== mine) return;
+        // A closed transfer isn't a `TransferError`; only its code is read.
+        const closed = error instanceof BackendError && error.code === "not_found";
+        change({ importFailure: !spent.current ? "senders" : closed ? "closed" : "failed" });
+      } finally {
+        if (round.current !== mine) void forget();
+        finish();
+      }
+    },
+    [state, change],
+  );
+
+  return { ...state, busy, scan, setCode, open, importChosen, reset };
 }
