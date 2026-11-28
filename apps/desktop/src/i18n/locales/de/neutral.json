@@ -2568,6 +2568,26 @@
     "lockScreenDesc": "Aus: Mitteilungen mit Anmeldecode zeigen auf dem Sperrbildschirm nur, wofür er ist."
   },
   "transfer": {
+    "preview": {
+      "check": "Prüf bei jedem Postfach die Server: Dorthin geht sein Passwort.",
+      "state": {
+        "new": "Neu: wird hinzugefügt",
+        "needsSignIn": "Anmeldung nötig: Der Import fügt es nicht hinzu",
+        "exists": "Schon auf diesem Gerät: bleibt, wie es ist",
+        "repeated": "Doppelt in der Übertragung: Dieser Eintrag bleibt weg"
+      },
+      "hasPassword": "Passwort ist dabei",
+      "noPassword": "Kein Passwort dabei",
+      "passwordTo": "Das Passwort geht an diese Server:",
+      "typedTo": "Das Passwort, das du zum Anmelden eintippst, geht an diese Server:",
+      "signInTo": "Du meldest dich bei {{provider}} an. UwUMail verbindet sich dann mit diesen Servern:",
+      "port": "Port {{port}}",
+      "insecure": "Keine Verschlüsselung: Ein Passwort geht lesbar durchs Netz, auch eines, das du später eintippst.",
+      "asciiDomain": "Domain mit Sonderzeichen, in ASCII geschrieben:",
+      "foreignDomain": "Diese Domain enthält Sonderzeichen. Prüf sie genau.",
+      "aliases": "Aliasse",
+      "skipped": "wird nicht hinzugefügt"
+    },
     "receive": {
       "intro": "Zeig auf dem anderen Gerät die QR-Codes der Übertragung und scanne sie hier.",
       "firstScan": "Beim ersten Scannen lädt Google Play vielleicht erst ein Modul nach. Solange werden keine Codes gelesen.",

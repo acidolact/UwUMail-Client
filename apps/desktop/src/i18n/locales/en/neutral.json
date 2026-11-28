@@ -2568,6 +2568,26 @@
     "lockScreenDesc": "Off: notifications with a sign-in code only say on the lock screen what it is for."
   },
   "transfer": {
+    "preview": {
+      "check": "Check the servers of each mailbox: that is where its password goes.",
+      "state": {
+        "new": "New: will be added",
+        "needsSignIn": "Needs a sign-in: the import doesn't add it",
+        "exists": "Already on this device: stays as it is",
+        "repeated": "Twice in this transfer: this entry is left out"
+      },
+      "hasPassword": "Password included",
+      "noPassword": "No password included",
+      "passwordTo": "The password goes to these servers:",
+      "typedTo": "The password you type to sign in goes to these servers:",
+      "signInTo": "You sign in with {{provider}}. UwUMail then connects to these servers:",
+      "port": "Port {{port}}",
+      "insecure": "No encryption: a password crosses the network readable, also one you type later.",
+      "asciiDomain": "Domain with special characters, written in ASCII:",
+      "foreignDomain": "This domain has special characters. Check it closely.",
+      "aliases": "Aliases",
+      "skipped": "won't be added"
+    },
     "receive": {
       "intro": "Show the transfer's QR codes on the other device and scan them here.",
       "firstScan": "On the first scan, Google Play may still be downloading a module. No codes are read until then.",
