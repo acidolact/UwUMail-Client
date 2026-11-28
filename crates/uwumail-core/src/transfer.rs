@@ -53,7 +53,8 @@ use serde::Serialize;
 pub use code::TransferCode;
 pub use envelope::{CHUNK_BYTES, FrameCollector, MAX_FRAME_CHARS, MAX_FRAMES, Progress, SealedTransfer, seal};
 pub(crate) use payload::{
-    MAX_ACCOUNTS, MAX_ALIASES, MAX_SIGNATURES, check_account, check_alias, check_signature, https_url, tidy_name,
+    MAX_ACCOUNTS, MAX_ALIASES, MAX_SIGNATURES, check_account, check_alias, check_signature, https_url, login_domain,
+    tidy_name,
 };
 pub use payload::{Password, TRANSFERABLE_SETTINGS, TransferAccount, TransferAlias, TransferPayload};
 pub use screen::{QrImage, TransferScreen, TransferView};

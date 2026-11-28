@@ -324,20 +324,45 @@ pub(crate) fn check_account(account: &mut TransferAccount) -> Result<(), &'stati
 /// A password mailbox at an address of a known provider only goes to that provider's servers, as a
 /// sign-in with Microsoft or Google does: somebody else's transfer could otherwise name a server of
 /// theirs for such an address and get the password, the one it brings or the one the person types
-/// when signing in. Every server the password may go to counts: IMAP, SMTP and JMAP.
+/// when signing in. Every server the password may go to counts: IMAP, SMTP and JMAP. A user name
+/// with an "@" counts as an address too: the person could take it for the mailbox's.
 fn check_provider_servers(account: &TransferAccount) -> Result<(), &'static str> {
     let (_, domain) = autoconfig::split_email(&account.email).map_err(|_| "email")?;
     // The ASCII form: a full-width "gmail.com" is gmail.com.
-    let domain = plain_host(&domain).ok_or("email")?;
+    let mut domains = vec![plain_host(&domain).ok_or("email")?];
+    if let Some(login) = login_domain(&account.username) {
+        // What only looks like a domain ("gmail.com:") can't be checked, so it isn't let through.
+        domains.push(plain_host(login).ok_or("username")?);
+    }
+    // A separator put inside a domain ("gmail*.com") doesn't hide it either.
+    let joined = account.username.replace(LOGIN_SEPARATORS, "");
+    if let Some(login) = login_domain(&joined) {
+        domains.extend(plain_host(login));
+    }
     let jmap_host = account
         .jmap_url
         .as_deref()
         .and_then(|url| url::Url::parse(url).ok())
         .and_then(|url| url.host_str().map(String::from));
     let hosts = [Some(account.imap.host.clone()), Some(account.smtp.host.clone()), jmap_host];
-    let foreign =
-        hosts.iter().flatten().filter(|host| !host.is_empty()).any(|host| !autoconfig::provider_allows(&domain, host));
+    let foreign = hosts
+        .iter()
+        .flatten()
+        .filter(|host| !host.is_empty())
+        .any(|host| domains.iter().any(|domain| !autoconfig::provider_allows(domain, host)));
     if foreign { Err("server") } else { Ok(()) }
+}
+
+/// What may follow the domain in a user name with an "@": `admin@example.org\shared` and
+/// `admin@example.org/shared` reach a shared mailbox at Exchange, `miku@example.org*master` signs a
+/// master user in at Dovecot.
+const LOGIN_SEPARATORS: [char; 3] = ['\\', '/', '*'];
+
+/// The domain of a user name with an "@": what follows the last "@", up to a separator. `None` for
+/// a user name without an "@" (`miku`, `DOMAIN\miku`).
+pub(crate) fn login_domain(username: &str) -> Option<&str> {
+    let (_, rest) = username.trim().rsplit_once('@')?;
+    Some(rest.find(LOGIN_SEPARATORS).map_or(rest, |end| &rest[..end]))
 }
 
 /// A host name or IP address and nothing else, international names as `xn--…`.
@@ -570,6 +595,58 @@ pub(super) mod tests {
         }
         // A full-width "gmail.com" is gmail.com.
         assert_eq!(refused(|a| a.email = "miku@\u{ff47}\u{ff4d}\u{ff41}\u{ff49}\u{ff4c}.com".into()), "server");
+    }
+
+    #[test]
+    fn a_user_name_at_a_known_provider_holds_the_servers_to_it_too() {
+        // Somebody else's address and servers, but the user name of a Gmail mailbox.
+        let gmail = [
+            "victim@gmail.com",
+            "Victim@GMAIL.COM.",
+            "victim@\u{ff47}\u{ff4d}\u{ff41}\u{ff49}\u{ff4c}.com",
+            // A separator after the domain doesn't hide it, nor one put inside it.
+            "victim@gmail.com\\x",
+            "victim@gmail.com/",
+            "victim@gmail.com*x",
+            "victim@gmail*.com",
+            "victim@gm\\ail.com",
+        ];
+        for login in gmail {
+            assert_eq!(refused(|a| a.username = login.into()), "server", "{login:?}");
+            // Also when the person would type the password at signing in.
+            assert_eq!(
+                refused(|a| {
+                    a.username = login.into();
+                    a.password = None;
+                }),
+                "server",
+                "{login:?}"
+            );
+        }
+        // What only looks like a domain can't be checked.
+        for login in ["miku@", "miku@a b.example", "miku@gmail.com:", "miku@\\shared"] {
+            assert_eq!(refused(|a| a.username = login.into()), "username", "{login:?}");
+        }
+        for login in ["miku@gmail.com", "miku@gmail.com*master"] {
+            accepted(|a| {
+                a.username = login.into();
+                a.imap.host = "imap.gmail.com".into();
+                a.smtp.host = "smtp.gmail.com".into();
+            });
+        }
+        // Without an "@", at another domain, Exchange shared mailboxes, a Dovecot master user.
+        let fine = [
+            "miku",
+            "DOMAIN\\miku",
+            "miku@other.example",
+            "admin@example.org\\support",
+            "admin@example.org\\support@example.org",
+            "admin@example.org/support",
+            "miku@example.org*master",
+        ];
+        for login in fine {
+            assert_eq!(accepted(|a| a.username = login.into()).username, login);
+        }
     }
 
     #[test]

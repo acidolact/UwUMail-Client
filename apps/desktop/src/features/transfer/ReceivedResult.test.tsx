@@ -278,6 +278,34 @@ describe("the result of a received transfer", () => {
     expect(screen.getByText(en.transfer.preview.otherAddresses)).toBeTruthy();
   });
 
+  it("warns above the password field of servers off the site of the address", async () => {
+    show(done([{ ...NEEDY, otherSite: true }]));
+    await press(texts.signIn);
+    const warning = screen.getByText(en.transfer.preview.otherSite);
+    expect(warning.compareDocumentPosition(field(en.account.password)) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+  });
+
+  it.each([
+    ["password", false],
+    ["google", true],
+  ] as const)("doesn't warn so for a %s sign-in (servers off the site: %s)", async (auth, otherSite) => {
+    show(done([{ ...NEEDY, auth, otherSite }]));
+    await press(texts.signIn);
+    expect(screen.getByText(texts.checkServers)).toBeTruthy();
+    expect(screen.queryByText(en.transfer.preview.otherSite)).toBeNull();
+  });
+
+  it("names the sender name and the user name on the sign-in step, each in a <bdi>", async () => {
+    show(done([{ ...NEEDY, displayName: "Miku Hatsune" }]));
+    await press(texts.signIn);
+    const labelled = (label: string) =>
+      [...document.querySelectorAll("p")]
+        .filter((line) => line.textContent.startsWith(label))
+        .map((line) => line.querySelector("bdi")!.textContent);
+    expect(labelled(en.transfer.preview.displayName)).toEqual(["Miku Hatsune"]);
+    expect(labelled(en.transfer.preview.username)).toEqual([NEEDY.username]);
+  });
+
   it.each(["google", "microsoft"] as const)("leaves that out for a sign-in with %s", async (auth) => {
     show(done([{ ...NEEDY, auth }]));
     await press(texts.signIn);
