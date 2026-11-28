@@ -34,7 +34,7 @@ pub fn from_capability(capability: Option<&Value>) -> Option<Vec<String>> {
 
 /// A domain as it is compared: trimmed, without a final dot, in lower case, IDNA-encoded to ASCII
 /// (the server lists punycode). If that fails the lower-cased input is kept.
-fn normal_domain(domain: &str) -> Option<String> {
+pub(crate) fn normal_domain(domain: &str) -> Option<String> {
     let domain = domain.trim().trim_end_matches('.').to_lowercase();
     let domain = idna::domain_to_ascii(&domain).ok().filter(|ascii| !ascii.is_empty()).unwrap_or(domain);
     let fine = !domain.is_empty()

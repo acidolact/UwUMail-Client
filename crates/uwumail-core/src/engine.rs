@@ -166,6 +166,11 @@ struct Inner {
     cloud: cloud_ops::CloudState,
     /// One search for shared mailboxes at a time (see `shared_ops`).
     shared_lock: AsyncMutex<()>,
+    /// Held while a mailbox is checked to be new and then written (`add_account`, the import of a
+    /// transfer).
+    account_lock: Arc<AsyncMutex<()>>,
+    /// The transfer being received, with its passwords once opened (see `transfer_import`).
+    transfer: Arc<AsyncMutex<transfer_import::Waiting>>,
     /// Where shared mailboxes are asked for; a local fake in tests.
     autodiscover_url: Mutex<String>,
     /// Whether accounts sync in the background; tests that must not reach any server switch it off.
@@ -224,9 +229,13 @@ mod jmap_shared_ops;
 mod send_later_ops;
 mod shared_ops;
 mod snooze_ops;
+mod transfer_import;
 mod transfer_ops;
 mod verification_ops;
 pub use snooze_ops::{SNOOZED_FOLDER, SnoozedMessage, UnsnoozeOutcome};
+pub use transfer_import::{
+    TransferAccountPreview, TransferAliasPreview, TransferImport, TransferImported, TransferPreview, TransferState,
+};
 pub use transfer_ops::{TransferChoice, TransferExport, TransferFailure, TransferItem, TransferNote};
 
 impl Engine {
@@ -277,6 +286,8 @@ impl Engine {
                 assist: assist_ops::AssistState::new(),
                 cloud: cloud_ops::CloudState::default(),
                 shared_lock: AsyncMutex::new(()),
+                account_lock: Arc::default(),
+                transfer: Arc::default(),
                 autodiscover_url: Mutex::new(crate::shared::AUTODISCOVER_URL.to_string()),
                 background_sync: std::sync::atomic::AtomicBool::new(true),
                 send_later: Default::default(),
@@ -542,9 +553,7 @@ impl Engine {
         if !wants_jmap && !has_imap {
             return Err(Error::invalid("Server addresses are missing."));
         }
-        if self.inner.store.accounts()?.iter().any(|a| a.email.eq_ignore_ascii_case(new.email.trim())) {
-            return Err(Error::invalid("This mailbox is already in UwUMail."));
-        }
+        self.refuse_known_mailbox(&new.email)?;
         let id = uuid::Uuid::new_v4().to_string();
         let mut record = AccountRecord {
             id: id.clone(),
@@ -644,10 +653,15 @@ impl Engine {
             }
         };
 
-        self.inner.secrets.set(&id, &secret)?;
-        if let Err(error) = self.inner.store.insert_account(&record) {
-            let _ = self.inner.secrets.delete(&id);
-            return Err(error);
+        {
+            // The sign-in took a while: the address may have arrived another way meanwhile.
+            let _writing = self.inner.account_lock.lock().await;
+            self.refuse_known_mailbox(&record.email)?;
+            self.inner.secrets.set(&id, &secret)?;
+            if let Err(error) = self.inner.store.insert_account(&record) {
+                let _ = self.inner.secrets.delete(&id);
+                return Err(error);
+            }
         }
         if let Some(token) = signed_in {
             self.after_microsoft_sign_in(&record, &token);
