@@ -9,6 +9,7 @@
     "accounts": "Ящики",
     "addAccount": "Добавить ящик",
     "settings": "Настройки",
+    "settingsTab": "Настройки",
     "compose": "Написать",
     "menu": "Папки",
     "toggleFolder": "Показать или скрыть вложенные папки: {{name}}",

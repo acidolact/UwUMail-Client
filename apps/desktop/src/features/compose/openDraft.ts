@@ -16,8 +16,8 @@ export async function openDraftMessage(messageId: string) {
 }
 
 /**
- * Brings back, as the bar above the write button, a draft whose copy on this device was reduced to
- * its id once it reached the Drafts folder (see localDraft). A draft that is gone meanwhile (sent or
+ * Brings back, as a bar above the tab bar, a draft whose copy on this device was reduced to its
+ * id once it reached the Drafts folder (see localDraft). A draft that is gone meanwhile (sent or
  * deleted elsewhere) is forgotten; when the account can't be reached the id stays for next time.
  */
 export async function reopenSavedDraft(messageId: string) {

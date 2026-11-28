@@ -2,7 +2,6 @@ import clsx from "clsx";
 import {
   Button,
   EmptyState,
-  Fab,
   Icon,
   IconButton,
   ICONS,
@@ -77,7 +76,6 @@ export function MobileList({
   const view = useUi((s) => s.view);
   const filter = useUi((s) => s.filter);
   const search = useUi((s) => s.search);
-  const reading = useUi((s) => s.selectedThreadId !== null);
   const { setFilter, selectThread, setVisibleThreadIds, setAddAccountOpen, openCompose, openSettings } =
     useUi.getState();
   const layout = useLayout();
@@ -225,7 +223,7 @@ export function MobileList({
           onClick={() => useBackupSearch.getState().open(backupsFor)}
         />
       )}
-      {/* iPhone: writing starts top right; Android has the FAB. */}
+      {/* iPhone: writing starts top right; Android has it in the tab bar (MobileShell). */}
       {platform !== "android" && accounts.length > 0 && (
         <NavButton
           icon={ICONS.compose}
@@ -365,16 +363,6 @@ export function MobileList({
           </ul>
         )}
       </div>
-
-      {platform === "android" && !selecting && !reading && accounts.length > 0 && (
-        <Fab
-          extended
-          icon={ICONS.compose}
-          label={t("nav.compose")}
-          className="fixed right-4 bottom-[calc(var(--uwu-safe-bottom,0px)+96px)] z-20"
-          onClick={() => openCompose({ mode: "new" })}
-        />
-      )}
     </Screen>
   );
 }
