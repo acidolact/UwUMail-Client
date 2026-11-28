@@ -528,12 +528,14 @@ pub enum Language {
     De,
     #[default]
     En,
+    Ru,
 }
 
 impl Language {
     pub fn of(code: Option<&str>) -> Self {
         match code.map(|c| c.trim().to_ascii_lowercase()) {
             Some(code) if code == "de" || code.starts_with("de-") => Self::De,
+            Some(code) if code == "ru" || code.starts_with("ru-") => Self::Ru,
             _ => Self::En,
         }
     }
@@ -553,6 +555,9 @@ pub fn reply_texts(
             ("Termin", "Wann", "Wo", "Ihr Kalenderprogramm kann diese Nachricht aus dem Anhang übernehmen.")
         }
         Language::En => ("Event", "When", "Where", "Your calendar app can take this message from the attachment."),
+        Language::Ru => {
+            ("Событие", "Когда", "Где", "Ваше приложение календаря может прочитать это сообщение из вложения.")
+        }
     };
     let title = if title.trim().is_empty() { untitled } else { title.trim() };
     let (prefix, sentence) = match (language, status) {
@@ -566,6 +571,11 @@ pub fn reply_texts(
         (Language::En, Partstat::Declined) => ("Declined", format!("{who} declined the invitation:")),
         (Language::En, Partstat::Tentative) => ("Tentative", format!("{who} tentatively accepted the invitation:")),
         (Language::En, Partstat::NeedsAction) => ("Reply", format!("{who} replied to the invitation:")),
+        // Present tense: it says nothing about the person's gender.
+        (Language::Ru, Partstat::Accepted) => ("Принято", format!("{who} принимает приглашение:")),
+        (Language::Ru, Partstat::Declined) => ("Отклонено", format!("{who} отклоняет приглашение:")),
+        (Language::Ru, Partstat::Tentative) => ("Возможно", format!("{who} отвечает на приглашение «Возможно»:")),
+        (Language::Ru, Partstat::NeedsAction) => ("Ответ", format!("{who} отвечает на приглашение:")),
     };
     let mut body = format!("{sentence}\n\n{title}\n");
     if !when.is_empty() {
@@ -772,6 +782,30 @@ BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VEVENT\r\n
     }
 
     #[test]
+    fn answers_in_russian() {
+        assert_eq!(Language::of(Some("ru")), Language::Ru);
+        assert_eq!(Language::of(Some(" RU-ru ")), Language::Ru);
+        assert_eq!(Language::of(Some("rue")), Language::En);
+        let (subject, body) =
+            reply_texts(Language::Ru, Partstat::Accepted, "Mini", "", "2026-09-20 09:00 (UTC)", "Café Nyu");
+        assert_eq!(subject, "Принято: Событие");
+        assert_eq!(
+            body,
+            "Mini принимает приглашение:\n\nСобытие\nКогда: 2026-09-20 09:00 (UTC)\nГде: Café Nyu\n\n\
+Ваше приложение календаря может прочитать это сообщение из вложения.\n"
+        );
+        for (status, prefix, sentence) in [
+            (Partstat::Declined, "Отклонено", "Mini отклоняет приглашение:"),
+            (Partstat::Tentative, "Возможно", "Mini отвечает на приглашение «Возможно»:"),
+            (Partstat::NeedsAction, "Ответ", "Mini отвечает на приглашение:"),
+        ] {
+            let (subject, body) = reply_texts(Language::Ru, status, "Mini", "Кофе", "", "");
+            assert_eq!(subject, format!("{prefix}: Кофе"));
+            assert!(body.starts_with(&format!("{sentence}\n\nКофе\n")), "{body}");
+        }
+    }
+
+    #[test]
     fn no_lone_cr_from_a_hostile_invitation_reaches_the_answer_mail() {
         // CRs inside values, parameters and the zone, as a stranger may write them (IV-1).
         let hostile = INVITE
@@ -783,7 +817,7 @@ BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VEVENT\r\n
         let reply = reply(&invite, "mini@example.com", Partstat::Accepted, Some("ok\r.\r"), 1_790_000_000);
         let from = Address { name: Some("Mini".into()), email: "mini@example.com".into() };
         let to = Address { name: None, email: "emma@example.org".into() };
-        for language in [Language::De, Language::En] {
+        for language in [Language::De, Language::En, Language::Ru] {
             let raw =
                 reply_mail(&from, &to, &reply, Partstat::Accepted, Some("ok\r.\rhi"), language).unwrap().formatted();
             for (at, byte) in raw.iter().enumerate() {
