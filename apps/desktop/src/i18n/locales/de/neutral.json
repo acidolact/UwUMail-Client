@@ -2569,7 +2569,7 @@
   },
   "transfer": {
     "preview": {
-      "check": "Prüf bei jedem Postfach die Server: Dorthin geht sein Passwort.",
+      "check": "Prüf vor dem Import die Server, die bei den Postfächern stehen.",
       "state": {
         "new": "Neu: wird hinzugefügt",
         "needsSignIn": "Anmeldung nötig: Der Import fügt es nicht hinzu",
@@ -2586,7 +2586,28 @@
       "asciiDomain": "Domain mit Sonderzeichen, in ASCII geschrieben:",
       "foreignDomain": "Diese Domain enthält Sonderzeichen. Prüf sie genau.",
       "aliases": "Aliasse",
-      "skipped": "wird nicht hinzugefügt"
+      "skipped": "wird nicht hinzugefügt",
+      "settingsAfter": "Die Einstellungen der Übertragung gelten nach dem Import.",
+      "weakened": "Sie senken den Schutz auf diesem Gerät:",
+      "weakens": {
+        "linkConfirm": "Links aus Mails öffnen ohne Nachfrage.",
+        "remoteImages": "Externe Bilder laden in jeder Mail. Absender können erfahren, wann und wo du sie geöffnet hast.",
+        "trustedSenders": "Externe Bilder laden immer von diesen Absendern:",
+        "linkDomains": "Links zu diesen Seiten öffnen ohne Nachfrage:",
+        "notifyCodeOnLockScreen": "Anmeldecodes erscheinen auf dem Sperrbildschirm.",
+        "notifyShowContent": "Benachrichtigungen zeigen Absender und Betreff.",
+        "senderPictures": "Absenderbilder werden von anderen Servern geholt. Diese können erfahren, wer dir schreibt.",
+        "assistRefineEvents": "Das Modell des Assistenten liest jede Mail, die du öffnest, und sucht nach Terminen."
+      },
+      "notIncluded": "Mails, KI-Schlüssel und Anmeldungen bei Microsoft oder Google werden nicht übertragen.",
+      "import": "Importieren",
+      "scanAgain": "Neu scannen",
+      "failure": {
+        "senders": "Die Absenderadressen auf diesem Gerät ließen sich nicht lesen. Nichts wurde importiert. Versuch es noch einmal.",
+        "closed": "Diese Übertragung ist nicht mehr offen. Scanne sie noch einmal.",
+        "failed": "Der Import ist abgebrochen. Vielleicht wurden schon Postfächer hinzugefügt: Sieh unter Einstellungen → Postfächer nach und scanne dann noch einmal."
+      },
+      "otherAddresses": "Für Kalender und Kontakte kann UwUMail das Passwort eines Postfachs per HTTPS auch an andere Adressen unter denselben Domains wie diese Server senden."
     },
     "receive": {
       "intro": "Zeig auf dem anderen Gerät die QR-Codes der Übertragung und scanne sie hier.",

@@ -2569,7 +2569,7 @@
   },
   "transfer": {
     "preview": {
-      "check": "Check the servers of each mailbox: that is where its password goes.",
+      "check": "Before you import, check the servers listed under the mailboxes.",
       "state": {
         "new": "New: will be added",
         "needsSignIn": "Needs a sign-in: the import doesn't add it",
@@ -2586,7 +2586,28 @@
       "asciiDomain": "Domain with special characters, written in ASCII:",
       "foreignDomain": "This domain has special characters. Check it closely.",
       "aliases": "Aliases",
-      "skipped": "won't be added"
+      "skipped": "won't be added",
+      "settingsAfter": "The transfer's settings apply after the import.",
+      "weakened": "They lower the protection on this device:",
+      "weakens": {
+        "linkConfirm": "Links from mail open without asking first.",
+        "remoteImages": "Remote images load in every mail. Senders can learn when and where you opened it.",
+        "trustedSenders": "Remote images always load from these senders:",
+        "linkDomains": "Links to these sites open without asking:",
+        "notifyCodeOnLockScreen": "Sign-in codes show on the lock screen.",
+        "notifyShowContent": "Notifications show sender and subject.",
+        "senderPictures": "Sender pictures are fetched from other servers, which can learn who writes to you.",
+        "assistRefineEvents": "The assistant's model reads every mail you open, to look for appointments."
+      },
+      "notIncluded": "Mail, AI keys and sign-ins with Microsoft or Google aren't transferred.",
+      "import": "Import",
+      "scanAgain": "Scan again",
+      "failure": {
+        "senders": "The sender addresses on this device couldn't be read. Nothing was imported. Try again.",
+        "closed": "This transfer isn't open anymore. Scan it again.",
+        "failed": "The import broke off. Some mailboxes may have been added already: check Settings → Mailboxes, then scan again."
+      },
+      "otherAddresses": "For calendars and contacts, UwUMail may also send a mailbox password over HTTPS to other addresses under the same domains as these servers."
     },
     "receive": {
       "intro": "Show the transfer's QR codes on the other device and scan them here.",
