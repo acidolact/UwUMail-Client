@@ -2567,6 +2567,52 @@
     "lockScreen": "Code auf dem Sperrbildschirm zeigen",
     "lockScreenDesc": "Aus: Mitteilungen mit Anmeldecode zeigen auf dem Sperrbildschirm nur, wofür er ist."
   },
+  "transfer": {
+    "title": "Auf ein anderes Gerät übertragen",
+    "desc": "Zeigt Postfächer und Einstellungen als QR-Codes, damit UwUMail auf einem anderen Gerät sie übernehmen kann.",
+    "open": "Übertragung öffnen",
+    "intro": "UwUMail zeigt gleich QR-Codes und einen Einmalcode. Scanne die QR-Codes mit dem anderen Gerät und tippe dort den Einmalcode ein. Postfächer und Einstellungen gehen immer mit; bei Microsoft und Google meldest du dich dort neu an.",
+    "passwords": "Passwörter mitnehmen",
+    "passwordsDesc": "Wer die QR-Codes und den Einmalcode sieht, kommt damit an deine Mails.",
+    "signatures": "Signaturen mitnehmen",
+    "templates": "Vorlagen mitnehmen",
+    "show": "QR-Codes zeigen",
+    "interrupted": "Die Anzeige wurde unterbrochen. Versuch es noch einmal.",
+    "expired": "Die Zeit ist abgelaufen, die Codes sind weg. Zeig sie neu, wenn du sie noch brauchst.",
+    "tooBig": "Das ist zu viel für QR-Codes. Lass Signaturen oder Vorlagen weg und versuch es noch einmal.",
+    "failed": "Die Übertragung konnte nicht gezeigt werden. Versuch es noch einmal.",
+    "changePasswords": "Falls jemand die Codes aufgenommen haben könnte, ändere die Passwörter deiner Postfächer.",
+    "unprotected": "Bildschirmfotos und Aufnahmen lassen sich hier nicht verhindern.",
+    "qr": "QR-Code {{current}} von {{total}}",
+    "scanHint": "Die QR-Codes wechseln von selbst. Halte das andere Gerät darauf, bis es alle gelesen hat.",
+    "showCode": "Einmalcode zeigen",
+    "codeHint": "Tippe diesen Code auf dem anderen Gerät ein.",
+    "showCodes": "Zurück zu den QR-Codes",
+    "done": "Fertig",
+    "stays": "Bleibt auf diesem Gerät",
+    "item": {
+      "account": "Postfach",
+      "password": "Passwort",
+      "alias": "Alias",
+      "signature": "Signatur"
+    },
+    "reason": {
+      "shared": "Geteiltes Postfach: Es kommt mit seinem Konto oder vom Mailserver.",
+      "duplicate": "Diese Adresse ist schon dabei.",
+      "limit": "Mehr passt nicht in eine Übertragung.",
+      "unencrypted": "Ein Server dieses Postfachs ist unverschlüsselt.",
+      "unavailable": "Das Passwort ließ sich nicht lesen.",
+      "email": "Die E-Mail-Adresse lässt sich nicht übertragen.",
+      "name": "Der Name lässt sich nicht übertragen.",
+      "username": "Der Benutzername lässt sich nicht übertragen.",
+      "alias": "Ein Alias lässt sich nicht übertragen.",
+      "password": "Das Passwort lässt sich nicht übertragen.",
+      "server": "Die Servereinstellungen lassen sich nicht übertragen.",
+      "jmapUrl": "Die JMAP-Adresse lässt sich nicht übertragen.",
+      "auth": "Die Anmeldeart lässt sich nicht übertragen.",
+      "signature": "Diese Signatur lässt sich nicht übertragen."
+    }
+  },
   "titlebar": {
     "search": "Suchen"
   }
