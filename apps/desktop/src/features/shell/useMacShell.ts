@@ -236,7 +236,8 @@ export function useMacMenu(commands: Command[] | null, enabled = true) {
       return;
     }
     const options = mailMenu({ t, commands, section, hasThread, run: guard, updates });
-    const lang = resolveLanguage(language);
+    // The package words the menu bar's own entries in German and English only.
+    const lang = resolveLanguage(language) === "de" ? "de" : "en";
     const key = `${lang}${fingerprint(options)}`;
     if (shown.current?.key === key) return;
     // Moving through the list changes the open conversation many times a second.

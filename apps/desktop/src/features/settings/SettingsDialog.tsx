@@ -172,6 +172,7 @@ function Appearance() {
           <option value="system">{t("language.system")}</option>
           <option value="de">{t("language.de")}</option>
           <option value="en">{t("language.en")}</option>
+          <option value="ru">{t("language.ru")}</option>
         </Select>
       </Row>
     </>

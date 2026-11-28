@@ -5,15 +5,19 @@ import deNeutral from "./locales/de/neutral.json";
 import dePlayful from "./locales/de/playful.json";
 import enNeutral from "./locales/en/neutral.json";
 import enPlayful from "./locales/en/playful.json";
+import ruNeutral from "./locales/ru/neutral.json";
 
-export type Language = "de" | "en";
+export type Language = "de" | "en" | "ru";
 
 export const resources = {
   en: { neutral: enNeutral, playful: enPlayful },
   de: { neutral: deNeutral, playful: dePlayful },
+  // Russian has no playful strings of its own. Without this entry the playful tone would take
+  // the English playful ones.
+  ru: { neutral: ruNeutral, playful: ruNeutral },
 } as const;
 
-const LANGUAGES: readonly Language[] = ["de", "en"];
+const LANGUAGES: readonly Language[] = ["de", "en", "ru"];
 
 /** The first of the system's languages the app speaks, English when it speaks none of them. */
 export function systemLanguage(
@@ -28,7 +32,7 @@ export function systemLanguage(
 }
 
 export function resolveLanguage(setting: LanguageSetting): Language {
-  return setting === "de" || setting === "en" ? setting : systemLanguage();
+  return LANGUAGES.find((language) => language === setting) ?? systemLanguage();
 }
 
 void i18n.use(initReactI18next).init({
