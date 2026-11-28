@@ -17,7 +17,6 @@ import { toast } from "@/state/toasts";
 import { useUi } from "@/state/ui";
 import { AccountSetup } from "../accounts/AccountSetup";
 import { useCalendarsAvailable } from "../calendar/useCalendarData";
-import { useShipmentsAvailable } from "../shipments/useShipments";
 import { useContactsAvailable } from "../contacts/useContactsData";
 import { Composer } from "../compose/Composer";
 import { loadLocalDraft } from "../compose/localDraft";
@@ -37,7 +36,6 @@ import { buildCommands } from "./commands";
 import { CommandPalette } from "./CommandPalette";
 import { LazyCalendar, LazyCalendarDialogs } from "./LazyCalendar";
 import { LazyContactDialogs, LazyContacts } from "./LazyContacts";
-import { LazyShipments } from "./LazyShipments";
 import { ShortcutsDialog } from "./ShortcutsDialog";
 import { useMacMenu } from "./useMacShell";
 import { searchInTitleBar } from "./WindowTitleBar";
@@ -179,18 +177,12 @@ export function MailShell() {
     useUi.getState().setSection("mail");
     toast(t("contacts.noneFound"), "info");
   }, [contactsKnown, contactsAvailable, section, t]);
-  const shipmentsAvailable = useShipmentsAvailable();
-  // Every mailbox switched its parcels off: no parcel view any more.
-  useEffect(() => {
-    if (shipmentsAvailable === false && section === "shipments") useUi.getState().setSection("mail");
-  }, [shipmentsAvailable, section]);
   // Titles depend on tone, theme, layout and the workspaces, so rebuild when they change.
   const commands = useMemo(
     () =>
       buildCommands(client, t, {
         calendar: calendarAvailable,
         contacts: contactsAvailable,
-        shipments: shipmentsAvailable,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -204,7 +196,6 @@ export function MailShell() {
       workspaceNames,
       calendarAvailable,
       contactsAvailable,
-      shipmentsAvailable,
     ],
   );
 
@@ -273,8 +264,6 @@ export function MailShell() {
               <LazyCalendar />
             ) : section === "contacts" ? (
               <LazyContacts />
-            ) : section === "shipments" ? (
-              <LazyShipments />
             ) : pro ? (
               <ProColumns />
             ) : (
