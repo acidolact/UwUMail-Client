@@ -185,6 +185,19 @@ describe("the signatures of a received transfer", () => {
     expect(fireEvent.click(screen.getByText("link"))).toBe(false);
   });
 
+  it("shows links without a target and saves them with it", async () => {
+    const html =
+      '<p><a href="https://example.com/x">web</a> <a href="mailto:a@example.org">mail</a></p>' +
+      '<map name="m"><area href="https://example.com/area" alt="area"></map>';
+    const { container } = await show(done([signature("new@example.org", { html })]));
+    expect(screen.getByText("web").closest("a")).toBeTruthy();
+    expect(container.querySelector("[href]")).toBeNull();
+    await press(texts.save);
+    const saved = saveSignature.mock.calls[0]![0].html;
+    expect(saved).toContain('href="https://example.com/x"');
+    expect(saved).toContain('href="mailto:a@example.org"');
+  });
+
   it("saves only the ticked ones, by the button, and tells sync and the settings", async () => {
     const { invalidate, onClose } = await show(done(MIXED));
     await toggle(0);

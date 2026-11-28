@@ -7,6 +7,7 @@ import { i18n, useT } from "@/i18n";
 import { toast } from "@/state/toasts";
 import { layoutChoice, useSettings, type LayoutMode, type Tone } from "@/state/settings";
 import { AccountSetup } from "../accounts/AccountSetup";
+import { TransferReceiveEntry } from "../transfer/TransferReceiveWindow";
 
 const ALL_STEPS = ["welcome", "layout", "tone", "account", "done"] as const;
 type Step = (typeof ALL_STEPS)[number];
@@ -235,6 +236,7 @@ export function Onboarding() {
                 <h1 className="text-[22px] font-extrabold">{t("onboarding.accountTitle")}</h1>
                 <p className="text-[14px] text-muted">{t("onboarding.accountBody")}</p>
               </header>
+              <TransferReceiveEntry />
               <AccountSetup
                 onDone={(account) => {
                   toast(t("toast.accountAdded", { email: account.email }), "success");

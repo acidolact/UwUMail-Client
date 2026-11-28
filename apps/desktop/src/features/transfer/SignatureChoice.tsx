@@ -35,6 +35,17 @@ function Title({ offer }: { offer: SignatureOffer }) {
   );
 }
 
+/**
+ * The signature's HTML as this list shows it: cleaned, and with links that lead nowhere. Without a
+ * target there is nothing to follow by the middle button, by dragging or from the menu of a long
+ * press. What gets saved keeps its links.
+ */
+function previewHtml(html: string): string {
+  const doc = new DOMParser().parseFromString(`<body>${cleanSignatureHtml(html)}</body>`, "text/html");
+  for (const link of doc.body.querySelectorAll("[href]")) link.removeAttribute("href");
+  return doc.body.innerHTML;
+}
+
 interface OfferProps {
   offer: SignatureOffer;
   checked: boolean;
@@ -61,10 +72,10 @@ function Offer({ offer, checked, disabled, onCheck }: OfferProps) {
       {changes && <p className={WARNING}>{t(`transfer.signatureChoice.changes.${changes}`)}</p>}
       <div
         className="relative overflow-auto rounded-xl border border-hairline px-3 py-2 break-words [&_img]:max-w-full [&_p]:m-0"
-        // This is the app's own page: a link followed here would leave the app.
+        // This is the app's own page: nothing in it may leave the app.
         onClick={(event) => event.preventDefault()}
-        // Cleaned the way the composer cleans what it inserts.
-        dangerouslySetInnerHTML={{ __html: cleanSignatureHtml(signature.html) }}
+        // Cleaned the way the composer cleans what it inserts, links without a target.
+        dangerouslySetInnerHTML={{ __html: previewHtml(signature.html) }}
       />
     </li>
   );

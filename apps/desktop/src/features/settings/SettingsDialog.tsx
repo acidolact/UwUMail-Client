@@ -46,6 +46,7 @@ import { AccountContacts } from "./AccountContacts";
 import { BlockedSenders } from "./BlockedSenders";
 import { LinkSettings } from "./LinkSettings";
 import { SettingsSyncRow } from "./SettingsSync";
+import { TransferReceiveEntry } from "../transfer/TransferReceiveWindow";
 import { TransferEntry } from "../transfer/TransferScreen";
 import { Row } from "./Row";
 import { MaskedSettings, ProfileSettings, useServerAccounts } from "./ServerAccountSettings";
@@ -489,6 +490,7 @@ function Accounts() {
     <div className="flex flex-col gap-3 py-4">
       <SettingsSyncRow />
       <TransferEntry />
+      <TransferReceiveEntry />
       <WorkspaceSettings />
       {hasHiddenFolders && (
         <Toggle

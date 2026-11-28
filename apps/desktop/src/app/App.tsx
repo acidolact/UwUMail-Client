@@ -17,6 +17,7 @@ import { LinkSheet, LinkStatus } from "@/features/mail/LinkPreview";
 import { LinkWarning } from "@/features/mail/LinkWarning";
 import { AppLock, BehindLock } from "@/features/mobile/AppLock";
 import { useMobileBridge } from "@/features/mobile/useMobileBridge";
+import { TransferReceiveWindow } from "@/features/transfer/TransferReceiveWindow";
 import { UpdateHint } from "@/features/updates/UpdateHint";
 import { i18n, resolveLanguage } from "@/i18n";
 import { designLabels } from "@/i18n/designLabels";
@@ -59,6 +60,7 @@ export function App() {
             <DangerousFileQuestion />
             <AiConsentQuestion />
             <SharedMailboxDialogs />
+            <TransferReceiveWindow />
             <NyuStage />
             <Toaster />
           </BehindLock>
