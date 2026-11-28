@@ -71,15 +71,6 @@ const SAME_AS_ENGLISH = new Set([
   "security.starttls",
   "security.tls",
   "shared.addressPlaceholder",
-  "shipments.carrier.amazonLogistics",
-  "shipments.carrier.deutschePost",
-  "shipments.carrier.dhl",
-  "shipments.carrier.dpd",
-  "shipments.carrier.fedex",
-  "shipments.carrier.gls",
-  "shipments.carrier.hermes",
-  "shipments.carrier.ups",
-  "shipments.window",
   "update.version",
 ]);
 

@@ -4,6 +4,8 @@ import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useBackendEvents } from "@/lib/queries";
+import { mergeWithServer, syncableValues } from "@/lib/settingsSync";
+import { useSettings } from "@/state/settings";
 import { SECTIONS } from "./AppSwitch";
 
 const fake = {
@@ -37,5 +39,21 @@ describe("without parcels", () => {
     renderHook(() => useBackendEvents(), { wrapper });
     await waitFor(() => expect(fake.setNotificationPrefs).toHaveBeenCalled());
     for (const [prefs] of fake.setNotificationPrefs.mock.calls) expect(prefs.shipments).toBe(false);
+  });
+});
+
+describe("what earlier versions left behind", () => {
+  it("leaves a mailbox's parcel setting on the server alone", () => {
+    const server = syncableValues({ shipments: "off", theme: "dark" });
+    expect(server).toEqual({ theme: "dark" });
+    const merged = mergeWithServer({ server, local: {}, pending: {}, firstSync: false });
+    expect(merged).toEqual({ apply: { theme: "dark" }, pending: {} });
+  });
+
+  it("loads stored settings that still hold the parcel switch", () => {
+    const merge = useSettings.persist.getOptions().merge!;
+    const loaded = merge({ notifyShipments: false, notifyShowContent: false }, useSettings.getState());
+    expect(loaded.notifyShowContent).toBe(false);
+    expect(loaded).not.toHaveProperty("notifyShipments");
   });
 });

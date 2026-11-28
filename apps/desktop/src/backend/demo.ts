@@ -4,7 +4,6 @@ import { DEVICE_ASSIST_SCOPE } from "./types";
 import { isDangerous } from "@/lib/attachments";
 import { confirmDangerousFile } from "@/state/dangerousFile";
 import { hasLabel, matchesLabels } from "@/lib/labelFilter";
-import { movesTo } from "@/lib/shipments";
 import { unsubscribeFallback, unsubscribeMail } from "@/lib/unsubscribe";
 import type { SaveOutcome } from "@/lib/settingsSyncQueue";
 import { demoAttachmentBlob } from "./demo-attachments";
@@ -18,7 +17,6 @@ import type { DomainSignatureChange } from "@/lib/domainSignatures";
 import { buildFolders, buildMessages, DEMO_ACCOUNTS, DEMO_IMAGE_TEXT, welcomeMessage } from "./demo-data";
 import { DEMO_PROFILE_PICTURES, DEMO_REMOTE_PICTURES, demoSenderPicture } from "./demo-pictures";
 import { demoRulesScript, demoValidateSieve } from "./demo-rules";
-import { demoShipments } from "./demo-shipments";
 import type {
   VerificationCode,
   AiConsent,
@@ -30,13 +28,6 @@ import type {
   ProfilePicture,
   ProfilePicturePatch,
   ServerAccountFeatures,
-  Shipment,
-  ShipmentAccount,
-  ShipmentInput,
-  ShipmentPatch,
-  ShipmentRefusal,
-  ShipmentEvent,
-  ShipmentStatus,
   BackupEmail,
   BackupFilter,
   ShareLevel,
@@ -359,11 +350,6 @@ export class DemoBackend implements Backend {
     const state = current.state + 1;
     this.userSettings.set(accountId, { state, values });
     this.emit({ type: "settings:changed", accountId, state: String(state) });
-    if ("shipments" in patch) {
-      // Like the server: switching parcels off deletes the mailbox's parcels.
-      if (patch.shipments === "off") this.shipmentList = this.shipmentList.filter((s) => s.accountId !== accountId);
-      this.emit({ type: "shipments:changed" });
-    }
     return { ok: true, state: String(state) };
   }
 
@@ -991,111 +977,6 @@ export class DemoBackend implements Backend {
       alreadyThere: ids.filter((id) => there(id) === true),
       notRestored: ids.filter((id) => there(id) === undefined).map((id) => ({ id, reason: "notFound" })),
     };
-  }
-
-  private shipmentList: Shipment[] = demoShipments(this.serverAccount);
-
-  private shipmentsOn = (accountId: string) => this.userSettings.get(accountId)?.values.shipments !== "off";
-
-  async shipmentAccounts(): Promise<ShipmentAccount[]> {
-    await wait(40);
-    return this.accounts.map((account) => ({
-      accountId: account.id,
-      on: this.shipmentsOn(account.id),
-      // Only the demo's UwUMail server lets the user switch them.
-      switchable: account.id === this.serverAccount,
-    }));
-  }
-
-  async shipments(hidden = false) {
-    await wait(60);
-    return this.shipmentList
-      .filter((shipment) => shipment.hidden === hidden)
-      .sort((a, b) => Date.parse(b.updated) - Date.parse(a.updated));
-  }
-
-  async createShipment({ accountId, carrier, number, title }: ShipmentInput) {
-    await wait(60);
-    const now = new Date().toISOString();
-    const id = `demo-${Date.now()}`;
-    this.shipmentList.push({
-      accountId,
-      id,
-      carrier,
-      number: number.trim(),
-      trackingUrl: null,
-      title: title?.trim() || null,
-      merchant: null,
-      orderRef: null,
-      status: "inTransit",
-      statusAt: now,
-      expected: null,
-      deliveredAt: null,
-      pickup: null,
-      hidden: false,
-      emailIds: [],
-      events: [],
-      created: now,
-      updated: now,
-    });
-    this.emit({ type: "shipments:changed" });
-    return id;
-  }
-
-  private demoShipment(accountId: string, id: string) {
-    const shipment = this.shipmentList.find((s) => s.accountId === accountId && s.id === id);
-    if (!shipment) throw new BackendError("not_found", "There is no such parcel.");
-    return shipment;
-  }
-
-  async updateShipment(accountId: string, id: string, patch: ShipmentPatch) {
-    await wait(60);
-    const shipment = this.demoShipment(accountId, id);
-    if (patch.title !== undefined) shipment.title = patch.title?.trim() || null;
-    if (patch.hidden !== undefined) shipment.hidden = patch.hidden;
-    shipment.updated = new Date().toISOString();
-    this.emit({ type: "shipments:changed" });
-  }
-
-  async markShipment(accountId: string, id: string, at: string, status: ShipmentStatus, undo: boolean) {
-    await wait(60);
-    const shipment = this.demoShipment(accountId, id);
-    const same = (e: ShipmentEvent) => e.source === "client" && e.at === at && e.status === status;
-    if (undo) shipment.events = shipment.events.filter((e) => !same(e));
-    else if (!shipment.events.some(same))
-      shipment.events.push({ at, status, text: "", location: null, source: "client", emailId: null, clientName: null });
-    // The status from the events, by the server's rules.
-    const [first, ...rest] = shipment.events;
-    if (first) {
-      const status = first.status || shipment.status;
-      Object.assign(shipment, { status, statusAt: first.at, deliveredAt: status === "delivered" ? first.at : null });
-      for (const e of rest) {
-        if (e.status && Date.parse(e.at) >= Date.parse(shipment.statusAt ?? "") && movesTo(shipment.status, e.status)) {
-          Object.assign(shipment, { status: e.status, statusAt: e.at });
-          if (e.status === "delivered") shipment.deliveredAt = e.at;
-        }
-      }
-    }
-    shipment.updated = new Date().toISOString();
-    this.emit({ type: "shipments:changed" });
-  }
-
-  async refreshShipment(accountId: string, id: string): Promise<ShipmentRefusal | null> {
-    await wait(300);
-    const shipment = this.demoShipment(accountId, id);
-    if (!shipment.refreshable) return "notSupported";
-    if (shipment.lookedUpAt && Date.now() - Date.parse(shipment.lookedUpAt) < 5 * 60_000) return "tooSoon";
-    shipment.lookedUpAt = new Date().toISOString();
-    shipment.lookupError = null;
-    this.emit({ type: "shipments:changed" });
-    return null;
-  }
-
-  async deleteShipment(accountId: string, id: string) {
-    await wait(60);
-    this.demoShipment(accountId, id);
-    this.shipmentList = this.shipmentList.filter((s) => !(s.accountId === accountId && s.id === id));
-    this.emit({ type: "shipments:changed" });
   }
 
   async maskedAddresses(accountId: string) {

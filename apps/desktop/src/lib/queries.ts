@@ -59,10 +59,6 @@ export const queryKeys = {
   assistLocalModels: ["assistLocalModels"] as const,
   /** Per mailbox on a UwUMail server: masked addresses and profile picture. */
   serverAccountFeatures: ["serverAccountFeatures"] as const,
-  shipments: ["shipments"] as const,
-  hiddenShipments: ["shipments", "hidden"] as const,
-  /** Per mailbox whether it has parcels; under "shipments", so a change of those refreshes it too. */
-  shipmentAccounts: ["shipments", "accounts"] as const,
   maskedAddresses: (accountId: string) => ["maskedAddresses", accountId] as const,
   profilePicture: (accountId: string) => ["profilePicture", accountId] as const,
   /** The people of a mailbox's server, to share calendars with. */
@@ -620,7 +616,6 @@ export function useBackendEvents() {
           void client.invalidateQueries({ queryKey: queryKeys.identities });
           void client.invalidateQueries({ queryKey: queryKeys.serverAccountFeatures });
           void client.invalidateQueries({ queryKey: queryKeys.verificationCodes });
-          void client.invalidateQueries({ queryKey: queryKeys.shipmentAccounts });
           break;
         case "calendar:changed":
           void client.invalidateQueries({ queryKey: queryKeys.calendars });
@@ -640,9 +635,6 @@ export function useBackendEvents() {
           // Birthdays calendars are made from the contacts.
           void client.invalidateQueries({ queryKey: queryKeys.calendars });
           void client.invalidateQueries({ queryKey: queryKeys.calendarEvents });
-          break;
-        case "shipments:changed":
-          void client.invalidateQueries({ queryKey: queryKeys.shipments });
           break;
         case "assist:changed":
           for (const key of [
