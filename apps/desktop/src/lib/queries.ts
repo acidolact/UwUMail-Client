@@ -24,7 +24,7 @@ import { senderSignatures } from "@/lib/localSignatures";
 import { useAccountSync } from "@/state/accountSync";
 import { confirmDeleteForever } from "@/state/deleteForever";
 import { useSettings } from "@/state/settings";
-import { hideThreads, useHiddenThreads, withoutThreads } from "@/state/leaving";
+import { hideThreads, markGone, useHiddenThreads, withoutThreads } from "@/state/leaving";
 import { toast } from "@/state/toasts";
 import { announceMove } from "@/state/undo";
 import { useUi } from "@/state/ui";
@@ -436,10 +436,14 @@ async function deleteMail(
     await countOut(client, messages);
     if (forever) {
       const count = await backend().deleteForever(ids);
+      markGone(threadIds);
       toast(translate("toast.deletedForever", { count }), "success");
       playNyu("deleted");
     } else {
-      announceMove(await backend().trash(ids), translate("toast.trashed"), refresh);
+      const moved = await backend().trash(ids);
+      // Undoing brings the rows back into kept results too.
+      const comeBack = markGone(threadIds);
+      announceMove(moved, translate("toast.trashed"), refresh, comeBack);
       playNyu("trashed");
     }
     await forgetThreads(client, threadIds);

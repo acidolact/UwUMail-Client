@@ -30,6 +30,7 @@ import {
   useVisibleAccounts,
 } from "@/lib/queries";
 import { canEmpty, useFolderEdit } from "@/state/folderEdit";
+import { goneSoFar, useStillThere, type Deletions } from "@/state/leaving";
 import { useLayout, useSettings } from "@/state/settings";
 import { toast } from "@/state/toasts";
 import { useUi } from "@/state/ui";
@@ -103,8 +104,9 @@ export function MobileList({
   const cardActions = useCardActions();
   // A selection belongs to one folder, filter, search and workspace; switching ends it.
   const [selection, setSelection] = useState<{ key: string; ids: Set<string> }>({ key: "", ids: new Set() });
-  // Results from the server search, for the folder, filter and search they were made for.
-  const [server, setServer] = useState<{ key: string; threads: ThreadSummary[] } | null>(null);
+  // Results from the server search, for the folder, filter and search they were made for, and which
+  // deletions had gone through when they were asked for.
+  const [server, setServer] = useState<{ key: string; threads: ThreadSummary[]; before: Deletions } | null>(null);
   const [searchingServer, setSearchingServer] = useState(false);
   const conversations = useSettings((s) => s.conversations);
   const codes = useVerificationCodes();
@@ -127,7 +129,8 @@ export function MobileList({
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
   const local = flattenThreads(query.data?.pages);
   const searchKey = JSON.stringify([view, filter, search, conversations, accountIds, includeFolderIds]);
-  const fromServer = server?.key === searchKey ? server.threads : null;
+  // Unlike the local rows these are kept here, so what is being or has been deleted is left out here.
+  const fromServer = useStillThere(server?.key === searchKey ? server : null);
   // Server matches join the local ones in the same list, newest first.
   const threads = fromServer
     ? [...new Map([...local, ...fromServer].map((thread) => [thread.id, thread])).values()].sort((a, b) =>
@@ -137,6 +140,8 @@ export function MobileList({
 
   const askServer = async () => {
     setSearchingServer(true);
+    // The answer may still hold what gets deleted from here on.
+    const before = goneSoFar();
     try {
       const page = await searchServer({
         view,
@@ -148,7 +153,7 @@ export function MobileList({
         limit: 200,
       });
       if (page) {
-        setServer({ key: searchKey, threads: page.threads });
+        setServer({ key: searchKey, threads: page.threads, before });
         if (page.threads.every((thread) => local.some((known) => known.id === thread.id))) {
           toast(t("mobile.serverSearch.nothingMore"), "info");
         }
@@ -192,6 +197,9 @@ export function MobileList({
     setSelected(next);
   };
 
+  // While a page is still to come the list stays, even with every loaded row being deleted: its end
+  // has to stay on screen for that page to load.
+  const noMail = threads.length === 0 && !query.hasNextPage;
   const showAccount = shown.length > 1 && view.kind === "unified";
   const empty =
     accountsLoaded && accounts.length === 0
@@ -287,7 +295,7 @@ export function MobileList({
       <div className="pb-32">
         {query.isPending ? (
           <p className="px-6 py-10 text-center text-[13px] text-muted">{t("list.loading")}</p>
-        ) : threads.length === 0 ? (
+        ) : noMail ? (
           <EmptyState
             art={<NyuScene name={EMPTY_SCENES[empty]} />}
             title={t(`list.empty.${empty}.title`, { name: workspaceName(activeWorkspace) })}
