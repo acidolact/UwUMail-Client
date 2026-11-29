@@ -31,6 +31,13 @@ for. What is planned but not there yet is on the [roadmap](roadmap.md).
 - **Offline.** Mail is cached locally with full-text search in milliseconds; on
   Android the last 90 days are kept complete (configurable) and older mail as
   previews, with the server's search for everything.
+- **Move to another device** (Settings → Mailboxes): UwUMail shows its
+  mailboxes, settings, signatures and templates as QR codes, and UwUMail on
+  Android scans them. Passwords come along only if you choose, encrypted with a
+  one-time code you type in; Microsoft and Google mailboxes sign in again, and
+  AI keys stay behind. Before anything is saved, the phone shows every mailbox
+  with its servers and asks which settings to take
+  ([security review](security-audit-2026-11-29.md)).
 
 ## Reading
 

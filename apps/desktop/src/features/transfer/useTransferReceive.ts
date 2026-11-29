@@ -148,8 +148,9 @@ export function useTransferReceive() {
   // Going back while the camera is on gives the transfer up.
   useBackLayer(state.scanning, reset);
 
-  // Under the app lock the screen stays mounted; the camera mustn't go on behind it. What is
-  // scanned already stays. A hidden page alone stops nothing.
+  // Under the app lock the screen stays mounted; the camera mustn't go on behind it. What was
+  // scanned and opened the engine forgets meanwhile (AppLock): the screen still shows how far it
+  // got, and the next step answers that it has to be scanned again. A hidden page alone stops nothing.
   useEffect(() => {
     if (locked) scanner.current?.abort();
   }, [locked]);

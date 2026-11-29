@@ -11,8 +11,11 @@ import { useBackLayer } from "@/lib/backStack";
 import { Row } from "../settings/Row";
 import { useTransferShow } from "./useTransferShow";
 
-/** Off until another device can receive a transfer. Every way to the screen is behind this. */
-export const TRANSFER_ENABLED: boolean = false;
+/**
+ * Switches moving to another device on or off. Showing is offered everywhere, receiving only in the
+ * Android app (TransferReceiveWindow). Every way to either window is behind this.
+ */
+export const TRANSFER_ENABLED: boolean = true;
 
 /** How long one QR code shows before the next one takes its place. */
 export const CODE_MS = 1000;
