@@ -79,6 +79,8 @@ const input = () => screen.getByLabelText<HTMLInputElement>(texts.codeLabel);
 const type = (value: string) => run(() => fireEvent.change(input(), { target: { value } }));
 const seeThrough = () => document.documentElement.classList.contains(SEE_THROUGH);
 const lock = (locked: boolean) => run(() => useAppLock.getState().setLocked(locked));
+/** The box of the demo's new mailbox: the first one of the preview. */
+const mailboxBox = () => screen.getAllByRole("checkbox")[0]!;
 const progressText = (received: number, total: number) =>
   texts.progress.replace("{{received}}", String(received)).replace("{{total}}", String(total));
 
@@ -361,12 +363,26 @@ describe("the reception screens", () => {
     expect(transferImport).toHaveBeenCalledWith(demoPreview().number, [0]);
     expect(button(en.transfer.preview.import)).toHaveProperty("disabled", true);
     expect(button(texts.startOver)).toHaveProperty("disabled", true);
-    expect(screen.getByRole("checkbox")).toHaveProperty("disabled", true);
+    expect(mailboxBox()).toHaveProperty("disabled", true);
     await run(() => answer.resolve(demoImport([0])));
     expect(screen.getByText(`result ${demoPreview().number} 0 here@example.net`)).toBeTruthy();
     // The result stands in place of the preview: nothing is left to press.
     expect(noButton(en.transfer.preview.import)).toBeNull();
     expect(screen.queryAllByRole("button")).toEqual([]);
+  });
+
+  it.each([
+    ["as the preview comes", [], "dark", true],
+    ["with the weakening ones too", [en.transfer.preview.applyWeaker], "dark", false],
+    ["not at all", [en.transfer.preview.settingsAfter], "light", true],
+  ] as const)("applies the transfer's settings %s", async (_, boxes, theme, linkConfirm) => {
+    useSettings.setState({ theme: "light", linkConfirm: true });
+    transferOpen.mockResolvedValue({ ...demoPreview(), settings: { theme: "dark", linkConfirm: false } });
+    await atPreview();
+    for (const name of boxes) await run(() => fireEvent.click(screen.getByRole("checkbox", { name })));
+    await press(en.transfer.preview.import);
+    expect(transferImport).toHaveBeenCalledWith(demoPreview().number, [0]);
+    expect(useSettings.getState()).toMatchObject({ theme, linkConfirm });
   });
 
   it("keeps the preview and its choice in a window under the app lock", async () => {
@@ -380,21 +396,21 @@ describe("the reception screens", () => {
     await press(texts.scan);
     await type(CODE);
     await press(texts.open);
-    await run(() => fireEvent.click(screen.getByRole("checkbox")));
+    await run(() => fireEvent.click(mailboxBox()));
     await lock(true);
     await lock(false);
-    expect(screen.getByRole("checkbox")).toHaveProperty("checked", false);
+    expect(mailboxBox()).toHaveProperty("checked", false);
     expect(transferCancel).toHaveBeenCalledTimes(1);
     expect(transferImport).not.toHaveBeenCalled();
   });
 
   it("keeps the choice and the import button when the senders can't be read", async () => {
     await atPreview();
-    await run(() => fireEvent.click(screen.getByRole("checkbox")));
+    await run(() => fireEvent.click(mailboxBox()));
     listIdentities.mockRejectedValueOnce(new Error("secret@example.org"));
     await press(en.transfer.preview.import);
     expect(screen.getByRole("alert").textContent).toBe(en.transfer.preview.failure.senders);
-    expect(screen.getByRole("checkbox")).toHaveProperty("checked", false);
+    expect(mailboxBox()).toHaveProperty("checked", false);
     expect(document.body.textContent).not.toContain("secret@example.org");
     await press(en.transfer.preview.import);
     expect(transferImport).toHaveBeenCalledWith(demoPreview().number, []);
@@ -402,7 +418,7 @@ describe("the reception screens", () => {
 
   it("starts the next transfer with a fresh choice after a failed import", async () => {
     await atPreview();
-    await run(() => fireEvent.click(screen.getByRole("checkbox")));
+    await run(() => fireEvent.click(mailboxBox()));
     transferImport.mockRejectedValueOnce(new Error("secret@example.org"));
     await press(en.transfer.preview.import);
     expect(screen.getByRole("alert").textContent).toBe(en.transfer.preview.failure.failed);
@@ -411,7 +427,7 @@ describe("the reception screens", () => {
     await press(texts.scan);
     await type(CODE);
     await press(texts.open);
-    expect(screen.getByRole("checkbox")).toHaveProperty("checked", true);
+    expect(mailboxBox()).toHaveProperty("checked", true);
     expect(screen.queryByRole("alert")).toBeNull();
   });
 

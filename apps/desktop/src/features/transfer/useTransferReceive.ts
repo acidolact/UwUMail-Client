@@ -1,7 +1,8 @@
 // Receiving a settings transfer on this phone: scanning its QR codes, typing the one-time code, then
 // importing what the preview shows. The code opens the transfer with its passwords, and the preview
 // and the import's result are other people's text, so they live only in the state of the component
-// that asked for them: no store, no query cache, no log. Only checked settings are applied.
+// that asked for them: no store, no query cache, no log. Only checked settings are applied, and only
+// as far as the person chose.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { create } from "zustand";
@@ -10,7 +11,7 @@ import { scanTransfer, type ScanOutcome, type ScanProgress } from "@/backend/sca
 import type { TransferImport, TransferPreview } from "@/backend/types";
 import { useBackLayer } from "@/lib/backStack";
 import { isLocked, useLocked } from "@/state/lock";
-import { applyReceivedSettings } from "./receivedSettings";
+import { applyReceivedSettings, type SettingsChoice } from "./receivedSettings";
 
 /**
  * Why scanning ended without every code: no permission for the camera, no scanner on this device,
@@ -96,13 +97,13 @@ async function forget() {
 const kindOf = (error: unknown) => (error instanceof TransferError ? error.kind : "failed");
 
 /**
- * Applies a transfer's settings after its import. A failure, such as a full storage that refuses to
- * write them, doesn't undo the import: it isn't reported and nothing is logged. What the page took
- * over before the write failed holds until it is closed.
+ * Applies a transfer's settings after its import, as far as `choice` says. A failure, such as a
+ * full storage that refuses to write them, doesn't undo the import: it isn't reported and nothing
+ * is logged. What the page took over before the write failed holds until it is closed.
  */
-function keepSettings(received: unknown) {
+function keepSettings({ settings, accounts }: TransferPreview, choice: SettingsChoice) {
   try {
-    applyReceivedSettings(received);
+    applyReceivedSettings(settings, choice, accounts);
   } catch {
     // The result of the import counts.
   }
@@ -208,10 +209,10 @@ export function useTransferReceive() {
   /**
    * Imports the mailboxes of the preview at the positions in `chosen`, also none of them: the
    * signatures only come with the answer. Works once. The preview's settings are applied only after
-   * the engine answered.
+   * the engine answered, as far as `settings` says; without it nothing that weakens a protection.
    */
   const importChosen = useCallback(
-    async (chosen: number[]) => {
+    async (chosen: number[], settings: SettingsChoice = "safe") => {
       const { preview, openedIn } = state;
       const mine = round.current;
       // The refs also stop a call through a reference taken before the answer or before starting over.
@@ -226,7 +227,7 @@ export function useTransferReceive() {
         const result = await backend().transferImport(preview.number, chosen);
         if (round.current !== mine) return;
         change({ imported: { result, sendersBefore } });
-        keepSettings(preview.settings);
+        keepSettings(preview, settings);
       } catch (error) {
         if (round.current !== mine) return;
         // A closed transfer isn't a `TransferError`; only its code is read.

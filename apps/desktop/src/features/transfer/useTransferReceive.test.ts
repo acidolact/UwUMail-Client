@@ -404,6 +404,33 @@ describe("receiving a transfer", () => {
     expect(useSettings.getState().theme).toBe("dark");
   });
 
+  it.each([
+    [undefined, "dark", true],
+    ["safe", "dark", true],
+    ["all", "dark", false],
+    ["none", "light", true],
+  ] as const)("applies the settings as far as chosen: %s", async (choice, theme, linkConfirm) => {
+    useSettings.setState({ linkConfirm: true });
+    transferOpen.mockResolvedValue({ ...demoPreview(), settings: { theme: "dark", linkConfirm: false } });
+    const screen = await previewed();
+    await run(() => screen.result.current.importChosen([0], choice));
+    expect(useSettings.getState()).toMatchObject({ theme, linkConfirm });
+    expect(screen.result.current.imported).not.toBeNull();
+  });
+
+  it.each([
+    [true, false],
+    [false, true],
+  ])("judges workspaces by the transfer's mailboxes: business %s, applied %s", async (business, applied) => {
+    useSettings.setState({ workspaces: false, businessAccounts: [], activeWorkspace: "private" });
+    const accounts = [{ ...demoPreview().accounts[0]!, state: "new" as const, business }];
+    transferOpen.mockResolvedValue({ ...demoPreview(), accounts, settings: { workspaces: true } });
+    const screen = await previewed();
+    await run(() => screen.result.current.importChosen([0]));
+    expect(screen.result.current.imported).not.toBeNull();
+    expect(useSettings.getState().workspaces).toBe(applied);
+  });
+
   it("imports once: nothing more while waiting or afterwards", async () => {
     const screen = await previewed();
     const senders = later<Identity[]>();
