@@ -1,5 +1,6 @@
 import { Button, ICONS } from "@uwusuite/design";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { backend } from "@/backend/backend";
 import { nativeMobile } from "@/backend/mobile";
 import { NyuScene } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
@@ -46,6 +47,16 @@ export function AppLock() {
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [enabled, after]);
+
+  // A transfer being received, opened with its passwords or not, doesn't wait behind the lock:
+  // it has to be scanned again. An import the engine has begun goes on.
+  useEffect(() => {
+    if (!locked) return;
+    backend()
+      .transferCancel()
+      // The engine forgets an opened transfer by itself after a while.
+      .catch(() => undefined);
+  }, [locked]);
 
   // Ask right away instead of making people tap first.
   useEffect(() => {
