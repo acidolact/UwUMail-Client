@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { backend } from "@/backend/backend";
 import type { Message } from "@/backend/types";
 import { translate } from "@/i18n";
-import { queryKeys, useMessageActions } from "@/lib/queries";
+import { queryKeys, trashThreads, useMessageActions } from "@/lib/queries";
 import { useSettings } from "@/state/settings";
 import { toast } from "@/state/toasts";
 import { moveBack, rememberUndo } from "@/state/undo";
@@ -70,7 +70,7 @@ export function useSelectionActions() {
   return {
     messagesOf,
     archive: async (threadIds: string[]) => actions.archive(ids(await messagesOf(threadIds))),
-    trash: async (threadIds: string[]) => actions.trash(await messagesOf(threadIds)),
+    trash: (threadIds: string[]) => trashThreads(client, threadIds, () => messagesOf(threadIds)),
     spam: async (threadIds: string[], spam: boolean) => actions.spam(ids(await messagesOf(threadIds)), spam),
     read: async (threadIds: string[], seen: boolean) => actions.setFlags(ids(await messagesOf(threadIds)), { seen }),
     flag: async (threadIds: string[], flagged: boolean) =>
