@@ -82,9 +82,14 @@ describe("the transfer screen", () => {
     vi.restoreAllMocks();
   });
 
-  it("is switched off: the entry shows nothing at all", () => {
-    expect(TRANSFER_ENABLED).toBe(false);
-    const { container } = render(<TransferEntry />);
+  it("is switched on: the entry offers the window", () => {
+    expect(TRANSFER_ENABLED).toBe(true);
+    render(<TransferEntry />);
+    expect(button(texts.open)).toBeTruthy();
+  });
+
+  it("shows nothing at all while switched off", () => {
+    const { container } = render(<TransferEntry enabled={false} />);
     expect(container.innerHTML).toBe("");
   });
 

@@ -141,7 +141,8 @@ function CodeEntry({ code, openFailure, busy, setCode, open, reset }: Reception)
 
 /**
  * The content of the reception window. Mount it only while that window is open: unmounting it
- * forgets the transfer. Never take it down for the app lock; what was scanned stays under it.
+ * forgets the transfer. Never take it down for the app lock: the screen stays under it, but the lock
+ * has the engine forget what was scanned and opened (AppLock), so the next step asks to scan again.
  * `renderResult` shows what the import left behind.
  */
 export function TransferReceive({ renderResult }: { renderResult: (done: ImportDone) => ReactNode }) {
