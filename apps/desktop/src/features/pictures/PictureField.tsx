@@ -1,6 +1,8 @@
 import clsx from "clsx";
 import { Button, Icon, ICONS } from "@uwusuite/design";
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { nativeAndroid } from "@/backend/mobile";
+import { allowCamera, openCameraSettings } from "@/backend/scanner";
 import { useT } from "@/i18n";
 import { useMediaQuery } from "@/lib/device";
 import { firstPictureFile, type Crop, type Picture } from "@/lib/pictures";
@@ -41,8 +43,11 @@ export function PictureField({
   const touch = useMediaQuery(TOUCH_QUERY);
   const [file, setFile] = useState<Blob | null>(null);
   const [over, setOver] = useState(false);
+  // Why "take photo" didn't open the camera on Android.
+  const [cameraNote, setCameraNote] = useState<"denied" | "again" | null>(null);
   const chooser = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
+  const asking = useRef(false);
 
   // A picture pasted anywhere lands here; text still pastes as text.
   useEffect(() => {
@@ -60,7 +65,26 @@ export function PictureField({
   const picked = (input: HTMLInputElement) => {
     const chosen = input.files?.[0];
     input.value = "";
-    if (chosen) setFile(chosen);
+    if (!chosen) return;
+    setCameraNote(null);
+    setFile(chosen);
+  };
+
+  const takePhoto = async () => {
+    // Elsewhere the input has to open within the tap itself, so nothing is awaited first.
+    if (!nativeAndroid) {
+      camera.current?.click();
+      return;
+    }
+    if (asking.current) return;
+    asking.current = true;
+    setCameraNote(null);
+    const allowed = await allowCamera();
+    asking.current = false;
+    if (!allowed) setCameraNote("denied");
+    // A file input only opens shortly after a tap, and answering Android's question can take longer.
+    else if (navigator.userActivation?.isActive === false) setCameraNote("again");
+    else camera.current?.click();
   };
 
   const dragOver = (event: DragEvent) => {
@@ -127,7 +151,7 @@ export function PictureField({
             {t("picture.choose")}
           </Button>
           {touch && (
-            <Button size="sm" icon={ICONS.camera} disabled={busy} onClick={() => camera.current?.click()}>
+            <Button size="sm" icon={ICONS.camera} disabled={busy} onClick={() => void takePhoto()}>
               {t("picture.camera")}
             </Button>
           )}
@@ -139,6 +163,21 @@ export function PictureField({
           )}
         </div>
         <p className="text-[12.5px] text-muted">{t("picture.hint")}</p>
+        {cameraNote === "denied" && (
+          <>
+            <p role="alert" className="text-[12.5px] text-danger-ink">
+              {t("picture.cameraDenied")}
+            </p>
+            <Button size="sm" className="self-start" onClick={() => void openCameraSettings().catch(() => undefined)}>
+              {t("transfer.receive.cameraSettings")}
+            </Button>
+          </>
+        )}
+        {cameraNote === "again" && (
+          <p role="status" className="text-[12.5px] text-muted">
+            {t("picture.cameraAgain")}
+          </p>
+        )}
       </div>
       <input ref={chooser} type="file" accept="image/*" hidden onChange={(event) => picked(event.target)} />
       <input

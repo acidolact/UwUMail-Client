@@ -91,6 +91,23 @@ export async function scanTransfer({ addFrame, signal, onProgress, onRejected }:
   }
 }
 
+/**
+ * Asks for the camera before a photo is taken with Android's camera app (the file input in
+ * PictureField): since the manifest declares CAMERA, Android wants the permission for that too, and
+ * after a refusal the file chooser ends without a word. False only when it wasn't given; if the
+ * plugin can't say, true, and the file chooser asks on its own.
+ */
+export async function allowCamera(): Promise<boolean> {
+  if (!nativeAndroid) return true;
+  try {
+    const { checkPermissions, requestPermissions } = await import("@tauri-apps/plugin-barcode-scanner");
+    if ((await checkPermissions()) === "granted") return true;
+    return (await requestPermissions()) === "granted";
+  } catch {
+    return true;
+  }
+}
+
 /** UwUMail's page in Android's settings, where the camera permission can be given later. */
 export async function openCameraSettings(): Promise<void> {
   if (!nativeAndroid) return;

@@ -1,6 +1,6 @@
-// This fork builds and releases Android only until the repository variable UWUMAIL_ALL_PLATFORMS
-// is "true". A merge from upstream that adds a job or drops a condition would bring the others
-// back unnoticed.
+// Until the repository variable UWUMAIL_ALL_PLATFORMS is "true", this fork builds Android and the
+// Mac setup only, and releases Android only. A merge from upstream that adds a job or drops a
+// condition would bring the others back unnoticed.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -15,13 +15,27 @@ const jobs = (file) => {
 };
 const condition = (job) => /^    if: (.*)$/m.exec(job)?.[1] ?? "";
 
-test("desktop and iOS builds only run for all platforms", () => {
+test("the desktop workflow builds the Mac only, unless all platforms are on", () => {
   const desktop = jobs("desktop.yml");
-  for (const [name, job] of Object.entries(desktop)) {
-    // A job without its own condition is skipped along with the builds it needs.
-    if (/^    needs:/m.test(job)) assert.equal(condition(job), "", name);
-    else assert.equal(condition(job), ALL, name);
-  }
+  // A job a merge from upstream adds shows up here and needs a condition decided for it.
+  assert.deepEqual(Object.fromEntries(Object.entries(desktop).map(([name, job]) => [name, condition(job)])), {
+    build: "",
+    "linux-smoke": ALL,
+    "macos-intel-smoke": "",
+    windows: ALL,
+    digests: "${{ !failure() && !cancelled() }}",
+  });
+  const matrix =
+    /^        id: \$\{\{ fromJSON\(vars\.UWUMAIL_ALL_PLATFORMS == 'true' && '(.*)' \|\| '(.*)'\) \}\}$/m.exec(
+      desktop.build,
+    );
+  assert.ok(matrix, "the build matrix depends on the variable");
+  assert.deepEqual(JSON.parse(matrix[1]), ["macos-universal", "linux-x64", "linux-arm64"]);
+  assert.deepEqual(JSON.parse(matrix[2]), ["macos-universal"]);
+  assert.doesNotMatch(desktop.build, /^        include:/m, "an include entry would bring a build back");
+});
+
+test("iOS builds only run for all platforms", () => {
   assert.equal(condition(jobs("ios.yml").app), ALL);
 });
 
