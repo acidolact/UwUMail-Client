@@ -172,6 +172,8 @@ export function MobileList({
 
   const selecting = selected.size > 0;
   useBackLayer(selecting, () => setSelected(new Set()));
+  // While mails are selected, their own bar takes over from the search bar.
+  const shownSearchBar = selecting ? undefined : searchBar;
 
   const toggle = (id: string) => {
     const next = new Set(selected);
@@ -244,11 +246,24 @@ export function MobileList({
       trailing={trailing}
       onBack={onBack}
       onRefresh={refresh}
-      searchBar={selecting ? undefined : searchBar}
+      searchBar={shownSearchBar}
       platform={platform}
-      className="uwu-push-in"
+      className={clsx(
+        "uwu-push-in",
+        // The package paints nothing around Android's search bar, so scrolled mail would show there. This covers
+        // the top padding the package leaves for it: above the filter row (z-10), below the search bar (z-22).
+        platform === "android" &&
+          !!shownSearchBar &&
+          "before:absolute before:inset-x-0 before:top-0 before:z-[21] before:h-[calc(var(--uwu-safe-top)+78px)] before:bg-m3-surface",
+      )}
     >
-      <div className="sticky top-0 z-10 flex flex-col gap-2.5 bg-[inherit] px-3 pb-2">
+      {/* Opaque, in the color of the package's page: the mail scrolls underneath. */}
+      <div
+        className={clsx(
+          "sticky top-0 z-10 flex flex-col gap-2.5 px-3 pb-2",
+          platform === "android" ? "bg-m3-surface" : "bg-canvas",
+        )}
+      >
         {selecting && (
           <div className="flex h-12 items-center gap-1 rounded-2xl bg-pink-tint px-1 text-pink-ink">
             <IconButton icon={ICONS.close} label={t("mobile.selection.clear")} onClick={() => setSelected(new Set())} />
