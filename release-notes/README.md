@@ -23,31 +23,46 @@ English only, and a Russian store listing gets no "What's new".
 1. Set the version in `Cargo.toml` (workspace), `apps/desktop/src-tauri/tauri.conf.json`,
    `apps/setup/src-tauri/tauri.conf.json` and the `package.json` files.
 2. Add `release-notes/<version>.json`.
-3. Push the release commit to `main` and wait for the desktop, Android and iOS workflows of that commit (the
-   release takes their setups, APK and IPA; a newer push to `main` would cancel them).
-4. Tag `v<version>` and push the tag. The release workflow does the rest: it takes the setups for Windows
-   (x64 and ARM) and macOS (universal) and the Linux packages (x64 and arm64) that the desktop workflow built
-   and tested for that commit, signs what the updater downloads, and publishes them with the APK, the unsigned IPA and
-   `SHA256SUMS.txt`. Then it updates the feeds and the AUR package `uwumail-bin` (once the
-   `AUR_SSH_PRIVATE_KEY` secret exists; until then the job only leaves a notice). The files, all without the
-   version in their name:
-   - `UwUMail-windows-x64-setup.exe`, `UwUMail-windows-arm64-setup.exe`
+3. Push the release commit to `main` and wait until the "Desktop setups" workflow of that commit has
+   succeeded: the release takes the universal Mac setup it built and tried. A newer push to `main` would
+   cancel it. If a job failed because of GitHub (no macOS runner, for example), re-run the failed jobs
+   before tagging.
+4. Tag `v<version>` and push the tag. The release workflow does the rest: it takes that Mac setup and the APK
+   of the tag's Android run, signs what the Mac's updater downloads, publishes them with `SHA256SUMS.txt`, and
+   updates the feeds. All or nothing: if the Mac build or its signature fails, the APK isn't published either.
+   Signing needs the repository secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`,
+   the private half of the updater key in `tauri.conf.json`. The files, all without the version in their name:
    - `UwUMail-macos-universal.dmg`
-   - `UwUMail-linux-x64.deb`, `UwUMail-linux-arm64.deb`, `UwUMail-linux-x64.rpm`, `UwUMail-linux-arm64.rpm`
-   - `UwUMail-linux-x64-portable.tar.gz`, `UwUMail-linux-arm64-portable.tar.gz`
-   - `UwUMail-android.apk`, `UwUMail-ios.ipa`
-   - for the in-app updater only: `UwUMail-update-macos-universal`, `UwUMail-update-linux-x64.AppImage`
+   - `UwUMail-android.apk`
+   - for the in-app updater only: `UwUMail-update-macos-universal`
 
    Which file is for whom is in [docs/install.md](../docs/install.md). Installed apps check that an update's
-   signature names the versioned file they expect (`UwUMail-Setup-<version>.exe`, ...), so the workflow signs
-   a copy under that name and publishes the same bytes under the stable one (`scripts/release-feeds.mjs`).
+   signature names the versioned file they expect (`UwUMail-Update-<version>-macos-intel`, ...), so the workflow
+   signs a copy under that name and publishes the same bytes under the stable one (`scripts/release-feeds.mjs`).
 
-5. The same tag sends the store builds on their own, beside the release: TestFlight for iPhone, iPad and Mac
-   (`ios.yml`, `mas.yml`, [docs/app-store.md](../docs/app-store.md)) and Google Play's internal testing
-   (`play.yml`, [docs/play-store.md](../docs/play-store.md)). Its "What's new" is this file, too.
+5. The store builds (`mas.yml`, `play.yml`, TestFlight in `ios.yml`,
+   [docs/app-store.md](../docs/app-store.md), [docs/play-store.md](../docs/play-store.md)) only run in the
+   original repository, not in this fork.
 
-If GitHub can't run the workflow, publish the Windows setup from a PC instead: with the tag checked out,
-run `pnpm release`. That publishes Windows x64 only; ARM PCs, Macs and Linux PCs then skip this version. It needs the update signing key, either as `TAURI_SIGNING_PRIVATE_KEY` +
+### All platforms
+
+With the repository variable `UWUMAIL_ALL_PLATFORMS` set to `true`, also wait for the iOS workflow of the
+commit before tagging. The release then publishes, next to the two files above:
+
+- `UwUMail-windows-x64-setup.exe`, `UwUMail-windows-arm64-setup.exe`
+- `UwUMail-linux-x64.deb`, `UwUMail-linux-arm64.deb`, `UwUMail-linux-x64.rpm`, `UwUMail-linux-arm64.rpm`
+- `UwUMail-linux-x64-portable.tar.gz`, `UwUMail-linux-arm64-portable.tar.gz`
+- `UwUMail-ios.ipa`
+- for the in-app updater only: `UwUMail-update-linux-x64.AppImage`
+
+It also updates the AUR package `uwumail-bin` (once the `AUR_SSH_PRIVATE_KEY` secret exists; until then the
+job only leaves a notice).
+
+## Without GitHub's workflow
+
+If GitHub can't run the workflow, the Windows setup can be published from a PC: with the tag checked out,
+run `pnpm release`. That publishes Windows x64 only, neither the APK nor the Mac setup, so it is no way out
+for a release of Android and macOS. It needs the update signing key, either as `TAURI_SIGNING_PRIVATE_KEY` +
 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` or as a folder with `uwumail-update.key` and `PASSWORT.txt` in
 `UWUMAIL_UPDATE_KEY_DIR`. It waits until the release and the update feed are online and checks them.
 
