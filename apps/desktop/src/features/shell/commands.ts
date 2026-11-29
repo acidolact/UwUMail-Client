@@ -4,6 +4,7 @@ import { playNyu } from "@/components/nyu/cameo";
 import { i18n } from "@/i18n";
 import { leaveThread, queryKeys, trashMail } from "@/lib/queries";
 import { WORKSPACES } from "@/lib/workspaces";
+import { useLeaving } from "@/state/leaving";
 import { layoutChoice, useSettings } from "@/state/settings";
 import { announceMove, runLastUndo } from "@/state/undo";
 import { useUi } from "@/state/ui";
@@ -117,7 +118,7 @@ export function buildCommands(
       needsThread: true,
       // In the trash this deletes for good, after Nyu asked.
       run: withThread(async (thread) => {
-        await trashMail(client, thread.messages, () => leaveThread(thread.thread.id));
+        await trashMail(client, thread.thread.id, thread.messages, () => leaveThread(thread.thread.id));
       }),
     },
     {
@@ -191,7 +192,8 @@ export function buildCommands(
       icon: ICONS.undo,
       keys: ["z"],
       run: () => {
-        runLastUndo();
+        // A deletion on its way already took its row: "z" must not take back an older move instead.
+        if (useLeaving.getState().batches.length === 0) runLastUndo();
       },
     },
     {

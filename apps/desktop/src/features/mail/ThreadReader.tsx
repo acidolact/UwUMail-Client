@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Message } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
-import { inTrash, useAccounts, useFolders, useMessageActions, useThread } from "@/lib/queries";
+import { closeThread, inTrash, useAccounts, useFolders, useMessageActions, useThread } from "@/lib/queries";
 import { isReadOnly } from "@/state/sharedMailboxes";
 import { useUi } from "@/state/ui";
 import { ThreadAssistButton, ThreadSummary } from "../assist/ReaderAssist";
@@ -162,7 +162,7 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
             <IconButton
               icon={ICONS.delete}
               label={trashed ? t("reader.deleteForever") : t("reader.trash")}
-              onClick={() => void actions.trash(all).then((gone) => gone && selectThread(null))}
+              onClick={() => void actions.trash(data.thread.id, all, () => closeThread(data.thread.id))}
             />
             <IconButton
               icon={ICONS.move}
