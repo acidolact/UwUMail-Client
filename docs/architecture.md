@@ -760,7 +760,11 @@ camera permission for the web view and no live preview to build. On Android
 wry's file chooser hands the camera app a file under the app's external
 `Pictures/` folder (`file_paths.xml`). The manifest declares CAMERA (for the
 QR scanner of the settings transfer), so Android lets UwUMail open the camera
-app only with that permission, which wry asks for first. On iOS the web view's
+app only with that permission. The UI asks for it before it opens the input
+(`allowCamera`, the scanner plugin's permission calls), because wry's chooser
+ends without a word after a refusal; the field then says why and leads to the
+app's settings. If the answer took too long for the tap to still open the input,
+it asks for another tap. On iOS the web view's
 picker offers "Take Photo" and asks with `NSCameraUsageDescription`
 (`Info.ios.plist`). Desktops get "choose", drag and drop, and paste. The company
 logo button takes the app's sender picture of the contact's address.
