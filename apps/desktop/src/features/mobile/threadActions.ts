@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { backend } from "@/backend/backend";
 import type { ThreadSummary } from "@/backend/types";
-import { queryKeys, useMessageActions } from "@/lib/queries";
+import { queryKeys, trashThreads, useMessageActions } from "@/lib/queries";
 import { useSettings } from "@/state/settings";
 import type { SwipeAction } from "@/state/settings";
 import { requestSnooze } from "../mail/snooze";
@@ -27,6 +27,11 @@ export function useThreadActions() {
 
   /** `inJunk`: the threads lie in junk, so "spam" takes them back out. */
   const run = async (action: Exclude<SwipeAction, "none">, threads: ThreadSummary[], inJunk = false) => {
+    // Deleting takes the rows away at once, before the mail is looked up.
+    if (action === "trash") {
+      const rows = threads.map((thread) => thread.id);
+      return trashThreads(client, rows, () => messagesOf(threads));
+    }
     const messages = await messagesOf(threads);
     const ids = messages.map((message) => message.id);
     switch (action) {
@@ -48,8 +53,6 @@ export function useThreadActions() {
         return actions.archive(ids);
       case "spam":
         return actions.spam(ids, !inJunk);
-      case "trash":
-        return actions.trash(messages);
       case "snooze":
         return requestSnooze(messages);
     }
