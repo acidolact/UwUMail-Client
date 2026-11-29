@@ -161,7 +161,7 @@ export function TransferReceive({ renderResult }: { renderResult: (done: ImportD
         busy={reception.busy}
         importFailure={reception.importFailure}
         // Always the function of this render: a kept one would belong to an earlier transfer.
-        onImport={(chosen) => void reception.importChosen(chosen)}
+        onImport={(chosen, settings) => void reception.importChosen(chosen, settings)}
         onStartOver={reset}
       />
     );

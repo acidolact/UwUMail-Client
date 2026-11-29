@@ -1,7 +1,9 @@
 // The settings of a received transfer: other people's data until each value passed its check here.
 // Anything else (unknown keys, this device's own settings, broken or oversized values) is left
-// out. Applying never takes away or changes a list entry or a template this device already has.
+// out. Applying never takes away or changes a list entry or a template this device already has,
+// and what lowers a protection or hides something is applied only when the person asked for it.
 
+import type { TransferAccountPreview } from "@/backend/types";
 import { foreignHtml } from "@/lib/safeHtml";
 import {
   ARRANGEMENT,
@@ -14,7 +16,14 @@ import {
   TEMPLATE_PREFIX,
 } from "@/lib/settingsSync";
 import { isFontChoice, isSenderFonts } from "@/lib/fonts";
-import { useSettings, type FolderRef, type MailTemplate, type Settings, type SwipeAction } from "@/state/settings";
+import {
+  useSettings,
+  type FolderRef,
+  type MailTemplate,
+  type QuietHours,
+  type Settings,
+  type SwipeAction,
+} from "@/state/settings";
 
 /** The most entries one list or collection may bring; a larger one is dropped as a whole. */
 export const MAX_ENTRIES = 1000;
@@ -179,7 +188,7 @@ export function checkReceivedSettings(received: unknown): Partial<Settings> {
   return checked as Partial<Settings>;
 }
 
-/** The settings whose transferred value can weaken a protection of this device. */
+/** The settings whose transferred value can weaken a protection of this device or hide something. */
 export type WeakeningSetting =
   | "linkConfirm"
   | "remoteImages"
@@ -188,31 +197,70 @@ export type WeakeningSetting =
   | "notifyCodeOnLockScreen"
   | "notifyShowContent"
   | "senderPictures"
-  | "assistRefineEvents";
+  | "assistRefineEvents"
+  | "detectEvents"
+  | "notifyMuted"
+  | "quietHours"
+  | "unifiedHidden"
+  | "hiddenFolders"
+  | "showHiddenFolders"
+  | "workspaces"
+  | "unifiedFolders";
 
 export interface Weakening {
   setting: WeakeningSetting;
-  /** What would be added to the list, still other people's text; empty for a switch. */
+  /** What would be added to the list, still other people's text; empty for everything else. */
   entries: string[];
+  /**
+   * The folders that would be hidden or added to the unified inbox, still other people's text;
+   * `hiddenFolders` and `unifiedFolders` only.
+   */
+  folders?: FolderRef[];
+  /** The quiet hours that would replace this device's; `quietHours` only. */
+  quietHours?: QuietHours;
+}
+
+/** What of a transfer's mailboxes tells whether keeping workspaces apart would hide one of them. */
+export type ReceivedMailbox = Pick<TransferAccountPreview, "business" | "state">;
+
+/** The same times on the same days, in whatever order the days come. */
+function sameTimes(a: QuietHours, b: QuietHours): boolean {
+  const days = (hours: QuietHours) => [...hours.days].sort().join();
+  return a.from === b.from && a.to === b.to && days(a) === days(b);
 }
 
 /**
- * What applying a transfer's settings would weaken on this device, so the person reads it before
- * importing: links opening without the question, remote pictures loading for everyone or for more
- * senders, codes on the lock screen, sender and subject in notifications, sender pictures from
- * elsewhere, and the assistant reading every opened mail.
+ * What applying all of a transfer's settings would weaken or hide on this device, so the person
+ * reads it before importing and chooses: links opening without the question, remote pictures
+ * loading for everyone or for more senders, codes on the lock screen, sender and subject in
+ * notifications, sender pictures from elsewhere, the assistant reading every opened mail (switched
+ * on itself, or through finding dates where it is on already), mailboxes that stop notifying, quiet
+ * hours, mailboxes and folders left out of sight (also by no longer showing hidden folders or by
+ * keeping workspaces apart), and more folders in the unified inbox, which may be junk.
+ * `mailboxes` are the transfer's: a business one among them is hidden once workspaces are apart.
  */
-export function weakenedProtections(received: unknown, current: Settings = useSettings.getState()): Weakening[] {
+export function weakenedProtections(
+  received: unknown,
+  current: Settings = useSettings.getState(),
+  mailboxes: readonly ReceivedMailbox[] = [],
+): Weakening[] {
   const checked = checkReceivedSettings(received);
   const found: Weakening[] = [];
+  const added = (setting: "trustedSenders" | "linkDomains" | "notifyMuted" | "unifiedHidden") => {
+    const entries = (checked[setting] ?? []).filter((entry) => !current[setting].includes(entry));
+    if (entries.length > 0) found.push({ setting, entries });
+  };
+  const addedFolders = (setting: "hiddenFolders" | "unifiedFolders") => {
+    const own = new Set(current[setting].map(folderRefId));
+    const folders = (checked[setting] ?? []).filter((ref) => !own.has(folderRefId(ref)));
+    if (folders.length > 0) found.push({ setting, entries: [], folders });
+  };
   if (checked.linkConfirm === false && current.linkConfirm) found.push({ setting: "linkConfirm", entries: [] });
   if (checked.remoteImages === "always" && current.remoteImages !== "always") {
     found.push({ setting: "remoteImages", entries: [] });
   }
-  for (const setting of ["trustedSenders", "linkDomains"] as const) {
-    const entries = (checked[setting] ?? []).filter((entry) => !current[setting].includes(entry));
-    if (entries.length > 0) found.push({ setting, entries });
-  }
+  added("trustedSenders");
+  added("linkDomains");
   // Switches that protect while off.
   for (const setting of [
     "notifyCodeOnLockScreen",
@@ -222,6 +270,42 @@ export function weakenedProtections(received: unknown, current: Settings = useSe
   ] as const) {
     if (checked[setting] === true && !current[setting]) found.push({ setting, entries: [] });
   }
+  // The assistant reads by itself only while dates are looked for. A transfer that switches its
+  // reading off anyway starts nothing.
+  if (
+    checked.detectEvents === true &&
+    !current.detectEvents &&
+    current.assistRefineEvents &&
+    checked.assistRefineEvents !== false
+  ) {
+    found.push({ setting: "detectEvents", entries: [] });
+  }
+  added("notifyMuted");
+  // Quiet hours that are off or have no day silence nothing.
+  const quiet = checked.quietHours;
+  if (
+    quiet?.enabled &&
+    quiet.days.length > 0 &&
+    !(current.quietHours.enabled && sameTimes(quiet, current.quietHours))
+  ) {
+    found.push({ setting: "quietHours", entries: [], quietHours: quiet });
+  }
+  added("unifiedHidden");
+  addedFolders("hiddenFolders");
+  // Only where hidden folders show now.
+  if (checked.showHiddenFolders === false && current.showHiddenFolders && current.hiddenFolders.length > 0) {
+    found.push({ setting: "showHiddenFolders", entries: [] });
+  }
+  // Apart, only the open workspace shows. That hides something once a mailbox here or in the
+  // transfer is a business one, or the business workspace is the open one.
+  const business =
+    current.businessAccounts.length > 0 ||
+    current.activeWorkspace === "business" ||
+    mailboxes.some((mailbox) => mailbox.business && (mailbox.state === "new" || mailbox.state === "needsSignIn"));
+  if (checked.workspaces === true && !current.workspaces && business) {
+    found.push({ setting: "workspaces", entries: [] });
+  }
+  addedFolders("unifiedFolders");
   return found;
 }
 
@@ -256,8 +340,27 @@ export function receivedPatch(received: unknown, current: Settings): Partial<Set
   return patch;
 }
 
-/** Applies the settings of a transfer (`TransferPreview.settings`) to this device. */
-export function applyReceivedSettings(received: unknown): void {
+/**
+ * How much of a transfer's settings the person wants: nothing; everything but what
+ * `weakenedProtections` names; or everything.
+ */
+export type SettingsChoice = "none" | "safe" | "all";
+
+/**
+ * Applies the settings of a transfer (`TransferPreview.settings`) to this device, as chosen.
+ * `mailboxes` are the preview's accounts, see `weakenedProtections`.
+ */
+export function applyReceivedSettings(
+  received: unknown,
+  choice: SettingsChoice = "safe",
+  mailboxes: readonly ReceivedMailbox[] = [],
+): void {
+  if (choice === "none") return;
   const settings = useSettings.getState();
-  settings.update(receivedPatch(received, settings));
+  const patch = receivedPatch(received, settings);
+  if (choice !== "all") {
+    // Judged by this device's settings now, which may have changed since the preview.
+    for (const { setting } of weakenedProtections(received, settings, mailboxes)) delete patch[setting];
+  }
+  settings.update(patch);
 }

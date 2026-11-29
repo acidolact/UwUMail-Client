@@ -244,7 +244,53 @@ describe("naming weakened protections", () => {
       { setting: "linkDomains", entries: ["shop.example"] },
       { setting: "notifyCodeOnLockScreen", entries: [] },
       { setting: "assistRefineEvents", entries: [] },
+      { setting: "notifyMuted", entries: ["leni@example.com"] },
+      { setting: "quietHours", entries: [], quietHours: other.quietHours },
+      { setting: "unifiedHidden", entries: ["leni@example.com"] },
+      { setting: "hiddenFolders", entries: [], folders: [ref] },
+      { setting: "unifiedFolders", entries: [], folders: [ref] },
     ]);
+  });
+
+  it("names only the mailboxes and folders this device doesn't mute, hide or gather yet", () => {
+    const second = { ...ref, folder: "Archiv" };
+    const current = {
+      ...DEFAULT_SETTINGS,
+      notifyMuted: ["leni@example.com"],
+      unifiedHidden: ["leni@example.com"],
+      hiddenFolders: [ref],
+      unifiedFolders: [ref],
+    };
+    const received = {
+      notifyMuted: ["leni@example.com", "mini@uwumail.test"],
+      unifiedHidden: ["mini@uwumail.test", "leni@example.com"],
+      hiddenFolders: [{ ...ref }, second],
+      unifiedFolders: [second, { ...ref }],
+    };
+    expect(weakenedProtections(received, current)).toEqual([
+      { setting: "notifyMuted", entries: ["mini@uwumail.test"] },
+      { setting: "unifiedHidden", entries: ["mini@uwumail.test"] },
+      { setting: "hiddenFolders", entries: [], folders: [second] },
+      { setting: "unifiedFolders", entries: [], folders: [second] },
+    ]);
+  });
+
+  it("names quiet hours that would silence at other times than this device's", () => {
+    const quietHours = { enabled: true, from: "00:00", to: "00:00", days: [1, 2] };
+    const named = [{ setting: "quietHours", entries: [], quietHours }];
+    const having = (changes: Partial<Settings["quietHours"]>) => ({
+      ...DEFAULT_SETTINGS,
+      quietHours: { ...quietHours, ...changes },
+    });
+    for (const changes of [{ enabled: false }, { from: "01:00" }, { to: "01:00" }, { days: [1] }]) {
+      expect(weakenedProtections({ quietHours }, having(changes))).toEqual(named);
+    }
+    // The same times, in any order of the days.
+    expect(weakenedProtections({ quietHours }, having({ days: [2, 1] }))).toEqual([]);
+    // Off, or on without a day: nothing gets silenced.
+    for (const changes of [{ enabled: false }, { days: [] }]) {
+      expect(weakenedProtections({ quietHours: { ...quietHours, ...changes } }, DEFAULT_SETTINGS)).toEqual([]);
+    }
   });
 
   it("names notification content and sender pictures this device has switched off", () => {
@@ -273,6 +319,14 @@ describe("naming weakened protections", () => {
       notifyShowContent: false,
       senderPictures: false,
       assistRefineEvents: false,
+      notifyMuted: [],
+      quietHours: { ...DEFAULT_SETTINGS.quietHours, enabled: false },
+      unifiedHidden: [],
+      hiddenFolders: [],
+      detectEvents: false,
+      showHiddenFolders: true,
+      workspaces: false,
+      unifiedFolders: [],
     };
     expect(weakenedProtections(strict, loose)).toEqual([]);
     const junk = {
@@ -283,9 +337,81 @@ describe("naming weakened protections", () => {
       notifyShowContent: "true",
       senderPictures: 1,
       assistRefineEvents: "true",
+      notifyMuted: ["no address"],
+      quietHours: { enabled: true, from: "24:00", to: "07:00", days: [1] },
+      unifiedHidden: "leni@example.com",
+      hiddenFolders: [{ account: "leni@example.com" }],
+      detectEvents: "true",
+      showHiddenFolders: 0,
+      workspaces: "true",
+      unifiedFolders: [{ account: "leni@example.com" }],
     };
-    const guarded = { ...DEFAULT_SETTINGS, notifyShowContent: false, senderPictures: false };
+    // A device on which each good value of the last four would be named.
+    const guarded = {
+      ...DEFAULT_SETTINGS,
+      notifyShowContent: false,
+      senderPictures: false,
+      detectEvents: false,
+      assistRefineEvents: true,
+      showHiddenFolders: true,
+      hiddenFolders: [ref],
+      businessAccounts: ["work"],
+    };
     expect(weakenedProtections(junk, guarded)).toEqual([]);
+  });
+
+  const named = (setting: string) => [{ setting, entries: [] }];
+
+  it("names finding dates only where it starts the assistant's own reading", () => {
+    const reading = { ...DEFAULT_SETTINGS, detectEvents: false, assistRefineEvents: true };
+    for (const received of [{ detectEvents: true }, { detectEvents: true, assistRefineEvents: true }]) {
+      expect(weakenedProtections(received, reading)).toEqual(named("detectEvents"));
+    }
+    // The transfer switches the reading off, or doesn't switch finding dates on.
+    for (const received of [{ detectEvents: true, assistRefineEvents: false }, { detectEvents: false }]) {
+      expect(weakenedProtections(received, reading)).toEqual([]);
+    }
+    // Dates are found already, or the assistant reads nothing by itself here.
+    for (const changes of [{ detectEvents: true }, { assistRefineEvents: false }]) {
+      expect(weakenedProtections({ detectEvents: true }, { ...reading, ...changes })).toEqual([]);
+    }
+    // Where the reading is off here, the transfer's own switching it on is what gets named.
+    const off = { ...reading, assistRefineEvents: false };
+    expect(weakenedProtections({ detectEvents: true, assistRefineEvents: true }, off)).toEqual(
+      named("assistRefineEvents"),
+    );
+  });
+
+  it("names no longer showing hidden folders only where some show now", () => {
+    const showing = { ...DEFAULT_SETTINGS, showHiddenFolders: true, hiddenFolders: [ref] };
+    expect(weakenedProtections({ showHiddenFolders: false }, showing)).toEqual(named("showHiddenFolders"));
+    expect(weakenedProtections({ showHiddenFolders: true }, showing)).toEqual([]);
+    for (const changes of [{ showHiddenFolders: false }, { hiddenFolders: [] }]) {
+      expect(weakenedProtections({ showHiddenFolders: false }, { ...showing, ...changes })).toEqual([]);
+    }
+  });
+
+  it("names keeping workspaces apart only where that hides a mailbox", () => {
+    const received = { workspaces: true };
+    const business = { business: true, state: "new" } as const;
+    for (const changes of [{ businessAccounts: ["work"] }, { activeWorkspace: "business" } as const]) {
+      expect(weakenedProtections(received, { ...DEFAULT_SETTINGS, ...changes })).toEqual(named("workspaces"));
+    }
+    for (const state of ["new", "needsSignIn"] as const) {
+      expect(weakenedProtections(received, DEFAULT_SETTINGS, [{ business: true, state }])).toEqual(named("workspaces"));
+    }
+    // No business mailbox here, and the transfer adds none.
+    const none = [
+      { business: false, state: "new" },
+      { business: true, state: "exists" },
+      { business: true, state: "repeated" },
+    ] as const;
+    expect(weakenedProtections(received, DEFAULT_SETTINGS, none)).toEqual([]);
+    // Apart already, or not switched on.
+    const apart = { ...DEFAULT_SETTINGS, workspaces: true, businessAccounts: ["work"] };
+    expect(weakenedProtections(received, apart, [business])).toEqual([]);
+    const together = { ...DEFAULT_SETTINGS, businessAccounts: ["work"] };
+    expect(weakenedProtections({ workspaces: false }, together, [business])).toEqual([]);
   });
 
   it("compares with this device's settings by default", () => {
@@ -296,7 +422,7 @@ describe("naming weakened protections", () => {
 
 describe("applying a transfer's settings", () => {
   it("takes them over on a new device and keeps the actions", () => {
-    applyReceivedSettings({ ...other, privacyProxy: "socks5://evil.example", update: "x", onboarded: true });
+    applyReceivedSettings({ ...other, privacyProxy: "socks5://evil.example", update: "x", onboarded: true }, "all");
     const state = useSettings.getState();
     expect(state).toMatchObject(other);
     expect(state.privacyProxy).toBe("");
@@ -308,6 +434,78 @@ describe("applying a transfer's settings", () => {
     const before = useSettings.getState();
     applyReceivedSettings({ theme: "sepia", linkConfirm: 0, templates: "x" });
     expect(useSettings.getState()).toEqual(before);
+  });
+
+  it.each([undefined, "safe"] as const)("leaves what weakens or hides as it is when the choice is %s", (choice) => {
+    applyReceivedSettings(other, choice);
+    const state = useSettings.getState();
+    const left = weakenedProtections(other, DEFAULT_SETTINGS).map(({ setting }) => setting);
+    expect(left).toHaveLength(11);
+    for (const setting of left) expect(state[setting]).toEqual(DEFAULT_SETTINGS[setting]);
+    // Everything else comes along, also what is stricter than this device's own.
+    const rest = Object.fromEntries(Object.entries(other).filter(([field]) => !(left as string[]).includes(field)));
+    expect(state).toMatchObject(rest);
+    expect(state.notifyShowContent).toBe(false);
+    expect(state.senderPictures).toBe(false);
+  });
+
+  it("keeps this device's own entries and quiet hours when the choice is safe", () => {
+    const own = { account: "own@uwumail.test", folder: "Inbox" };
+    const quietHours = { enabled: true, from: "01:00", to: "02:00", days: [3] };
+    const kept = {
+      trustedSenders: ["own@uwumail.test"],
+      notifyMuted: ["own@uwumail.test"],
+      unifiedHidden: ["own@uwumail.test"],
+      hiddenFolders: [own],
+      unifiedFolders: [own],
+      quietHours,
+    };
+    useSettings.setState(kept);
+    applyReceivedSettings(other, "safe");
+    expect(useSettings.getState()).toMatchObject(kept);
+  });
+
+  it("takes stricter values with the safe choice", () => {
+    useSettings.setState({ linkConfirm: false, remoteImages: "always", quietHours: other.quietHours! });
+    const off = { ...other.quietHours!, enabled: false };
+    applyReceivedSettings({ linkConfirm: true, remoteImages: "ask", quietHours: off }, "safe");
+    expect(useSettings.getState()).toMatchObject({ linkConfirm: true, remoteImages: "ask", quietHours: off });
+  });
+
+  const hiding: [keyof Settings, Partial<Settings>, Partial<Settings>][] = [
+    ["detectEvents", { detectEvents: false, assistRefineEvents: true }, { detectEvents: true }],
+    ["showHiddenFolders", { showHiddenFolders: true, hiddenFolders: [ref] }, { showHiddenFolders: false }],
+    ["workspaces", { businessAccounts: ["work"] }, { workspaces: true }],
+    ["workspaces", { activeWorkspace: "business" }, { workspaces: true }],
+  ];
+
+  it.each(hiding)("applies %s that would hide or read more only with all", (setting, here, received) => {
+    useSettings.setState(here);
+    const before = useSettings.getState()[setting];
+    applyReceivedSettings(received, "safe");
+    expect(useSettings.getState()[setting]).toBe(before);
+    applyReceivedSettings(received, "all");
+    expect(useSettings.getState()).toMatchObject(received);
+  });
+
+  it("applies the same values with the safe choice where they hide and read nothing more", () => {
+    useSettings.setState({ detectEvents: false, showHiddenFolders: true });
+    applyReceivedSettings({ detectEvents: true, showHiddenFolders: false, workspaces: true }, "safe");
+    expect(useSettings.getState()).toMatchObject({ detectEvents: true, showHiddenFolders: false, workspaces: true });
+  });
+
+  it("keeps workspaces together when the transfer adds a business mailbox", () => {
+    const mailboxes = [{ business: true, state: "new" }] as const;
+    applyReceivedSettings({ workspaces: true }, "safe", mailboxes);
+    expect(useSettings.getState().workspaces).toBe(false);
+    applyReceivedSettings({ workspaces: true }, "all", mailboxes);
+    expect(useSettings.getState().workspaces).toBe(true);
+  });
+
+  it("changes nothing when the choice is none", () => {
+    const before = useSettings.getState();
+    applyReceivedSettings(other, "none");
+    expect(useSettings.getState()).toBe(before);
   });
 
   it("adds to this device's lists and templates without changing its own", () => {
