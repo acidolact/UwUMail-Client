@@ -364,6 +364,11 @@ impl Engine {
         Ok(())
     }
 
+    /// Whether a transfer imported since the app started left this address to a sign-in.
+    pub(super) fn came_by_transfer(&self, email: &str) -> bool {
+        self.inner.transfer_brought.lock().unwrap().contains(&address_key(email))
+    }
+
     fn transfer_preview(&self, number: String, payload: &TransferPayload) -> Result<TransferPreview> {
         let mailboxes = self.mailbox_keys()?;
         let senders = self.sender_keys()?;
@@ -418,6 +423,12 @@ impl Engine {
     fn import_opened(&self, payload: TransferPayload, chosen: &[usize]) -> TransferImport {
         let first = first_ones(&payload.accounts);
         let free = free_aliases(&payload.accounts);
+        // Mailboxes without a password are left to a sign-in, which the result offers also for the
+        // ones not chosen. An address that is here already isn't offered.
+        let here = self.mailbox_keys().unwrap_or_default();
+        let asked = payload.accounts.iter().filter(|account| account.password.is_none());
+        let asked = asked.map(|account| address_key(&account.email)).filter(|key| !here.contains(key));
+        self.inner.transfer_brought.lock().unwrap().extend(asked);
         let mut accounts = Vec::new();
         for (index, account) in payload.accounts.iter().enumerate() {
             if !chosen.contains(&index) {
@@ -475,7 +486,7 @@ impl Engine {
             .inner
             .secrets
             .set(&id, &Secret::Password { password })
-            .and_then(|()| self.inner.store.insert_account(&record));
+            .and_then(|()| self.inner.store.insert_account_marked(&record, true));
         if saved.is_err() {
             // Only ever under the new id. The error is dropped: it may name something.
             let _ = self.inner.secrets.delete(&id);
@@ -993,6 +1004,105 @@ mod tests {
         // And before any sign-in: the server is no longer asked.
         let error = engine.add_account(new).await.unwrap_err();
         assert_eq!(error.message, "This mailbox is already in UwUMail.");
+    }
+
+    /// An IMAP server on this device that takes every sign-in. Returns its port.
+    async fn imap_that_takes_everyone() -> u16 {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        tokio::spawn(async move {
+            while let Ok((socket, _)) = listener.accept().await {
+                tokio::spawn(async move {
+                    let (read, mut write) = socket.into_split();
+                    write.write_all(b"* OK ready\r\n").await.unwrap();
+                    let mut lines = BufReader::new(read).lines();
+                    while let Ok(Some(line)) = lines.next_line().await {
+                        let tag = line.split(' ').next().unwrap_or_default();
+                        if write.write_all(format!("{tag} OK done\r\n").as_bytes()).await.is_err() {
+                            break;
+                        }
+                    }
+                });
+            }
+        });
+        port
+    }
+
+    /// A password sign-in to that server, as the app's form sends it.
+    fn typed_sign_in(email: &str, port: u16) -> NewAccount {
+        let server = ServerSettings { host: "localhost".into(), port, security: Security::None };
+        NewAccount {
+            display_name: "Miku".into(),
+            email: email.into(),
+            auth: AuthKind::Password,
+            password: Some("typed".into()),
+            imap: server.clone(),
+            smtp: server,
+            username: "miku".into(),
+            color: AccountColor::Sky,
+            protocol: Protocol::Imap,
+            jmap_url: None,
+            sign_in_as: None,
+            account_name: None,
+            app_password_name: None,
+        }
+    }
+
+    /// The addresses of the mailboxes the app is told came by transfer.
+    fn marked(engine: &Engine) -> Vec<String> {
+        let listed = engine.list_accounts().unwrap();
+        listed.into_iter().filter(|account| account.from_transfer).map(|account| account.email).collect()
+    }
+
+    #[tokio::test]
+    async fn imported_mailboxes_stay_marked_as_come_by_transfer() {
+        let (dir, engine, _secrets) = engine();
+        let own = transfer_record(&mailbox("own@example.org"), "own".into());
+        engine.inner.store.insert_account(&own).unwrap();
+        let mut jmap = mailbox("miku@example.org");
+        jmap.protocol = Protocol::Jmap;
+        jmap.jmap_url = Some("https://mail.example.org/jmap".into());
+
+        let done = import(&engine, &payload(vec![jmap])).await;
+        assert_eq!(marked(&engine), ["miku@example.org"]);
+        for account in engine.list_accounts().unwrap() {
+            let sent = serde_json::to_value(&account).unwrap();
+            let expected = (account.email == "miku@example.org").then_some(json!(true));
+            assert_eq!(sent.get("fromTransfer"), expected.as_ref(), "{}", account.email);
+        }
+        // Also over IMAP, and after a restart.
+        let id = done.accounts[0].account_id.clone().unwrap();
+        engine.inner.store.set_account_protocol(&id, Protocol::Imap).unwrap();
+        engine.inner.store.clear_account_mail(&id).unwrap();
+        let again = Store::open(&dir.path().join("uwumail.db")).unwrap();
+        assert_eq!(again.transferred_accounts().unwrap(), HashSet::from([id]));
+    }
+
+    #[tokio::test]
+    async fn a_sign_in_that_a_transfer_offers_is_marked_too() {
+        let (_dir, engine, _secrets) = engine();
+        let port = imap_that_takes_everyone().await;
+        let here = transfer_record(&mailbox("here@example.org"), "here".into());
+        engine.inner.store.insert_account(&here).unwrap();
+        let asked = |email: &str| {
+            let mut account = mailbox(email);
+            account.password = None;
+            account
+        };
+        let sent = payload(vec![asked("miku@müller.de"), asked("here@example.org"), mailbox("left@example.org")]);
+        // Nothing chosen: the result offers the sign-in all the same.
+        let shown = preview(&engine, &sent).await;
+        engine.import_transfer(&shown.number, Vec::new()).await.unwrap();
+
+        let added = engine.add_account(typed_sign_in("Miku@xn--mller-kva.de", port)).await.unwrap();
+        assert!(added.from_transfer);
+        // Everything else added by hand is the person's own, also an address that was here before.
+        engine.inner.store.delete_account("here").unwrap();
+        for email in ["here@example.org", "left@example.org", "other@example.org"] {
+            let added = engine.add_account(typed_sign_in(email, port)).await.unwrap();
+            assert!(!added.from_transfer, "{email}");
+        }
+        assert_eq!(marked(&engine), ["Miku@xn--mller-kva.de"]);
     }
 
     /// Makes the opened transfer look `by` older by the wall clock.

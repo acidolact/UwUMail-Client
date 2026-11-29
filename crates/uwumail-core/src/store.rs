@@ -229,6 +229,11 @@ UPDATE accounts SET name = email
 WHERE lower(name) = lower(substr(email, instr(email, '@') + 1));
 "#,
     shipments::MIGRATION,
+    r#"
+-- A mailbox that came with a transfer from another device: its server is never picked on its own
+-- to carry the synced settings.
+ALTER TABLE accounts ADD COLUMN from_transfer INTEGER NOT NULL DEFAULT 0;
+"#,
 ];
 
 /// What this device remembers about one calendar.
@@ -453,10 +458,16 @@ impl Store {
     // ---------------------------------------------------------------- accounts
 
     pub fn insert_account(&self, account: &AccountRecord) -> Result<()> {
+        self.insert_account_marked(account, false)
+    }
+
+    /// The same, noting whether the mailbox came with a transfer (see `transferred_accounts`).
+    pub fn insert_account_marked(&self, account: &AccountRecord, from_transfer: bool) -> Result<()> {
         self.conn().execute(
             "INSERT INTO accounts (id, name, email, display_name, color, auth, username,
-                imap_host, imap_port, imap_security, smtp_host, smtp_port, smtp_security, created_at, protocol, jmap_url)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)",
+                imap_host, imap_port, imap_security, smtp_host, smtp_port, smtp_security, created_at, protocol, jmap_url,
+                from_transfer)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)",
             params![
                 account.id,
                 account.name,
@@ -474,9 +485,18 @@ impl Store {
                 crate::mime::now(),
                 account.protocol.as_str(),
                 account.jmap_url,
+                from_transfer,
             ],
         )?;
         Ok(())
+    }
+
+    /// The ids of the mailboxes that came with a transfer from another device.
+    pub fn transferred_accounts(&self) -> Result<HashSet<String>> {
+        let conn = self.conn();
+        let mut stmt = conn.prepare("SELECT id FROM accounts WHERE from_transfer <> 0")?;
+        let rows = stmt.query_map([], |row| row.get(0))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
     pub fn set_account_display_name(&self, id: &str, display_name: &str) -> Result<()> {

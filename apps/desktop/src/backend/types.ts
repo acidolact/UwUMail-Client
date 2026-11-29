@@ -43,6 +43,11 @@ export interface Account {
   serverShared?: boolean;
   /** Such a shared mailbox may only be read: no moving, deleting or flagging. */
   readOnly?: boolean;
+  /**
+   * The mailbox came with a received transfer: its server never carries the synced settings unless
+   * the person picks it.
+   */
+  fromTransfer?: boolean;
 }
 
 /**

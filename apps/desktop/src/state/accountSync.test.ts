@@ -1,9 +1,30 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Signature } from "@/backend/types";
 import { sinceText } from "@/lib/format";
 import { MAX_VALUE_BYTES } from "@/lib/settingsSync";
-import { cleanSyncedSignature, holdBackWeakening, loadMeta, signatureTravels } from "./accountSync";
-import { DEFAULT_SETTINGS } from "./settings";
+import {
+  cleanSyncedSignature,
+  holdBackWeakening,
+  loadMeta,
+  signatureTravels,
+  startAccountSync,
+  useAccountSync,
+} from "./accountSync";
+import { DEFAULT_SETTINGS, useSettings } from "./settings";
+
+const fake = vi.hoisted(() => ({
+  settingsSyncAccounts: vi.fn(),
+  listAccounts: vi.fn(),
+  loadUserSettings: vi.fn(),
+  saveUserSettings: vi.fn(),
+  listSignatures: vi.fn(),
+  subscribe: vi.fn(),
+}));
+
+vi.mock("@/backend/backend", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/backend/backend")>()),
+  backend: () => fake,
+}));
 
 const signature = (html: string): Signature => ({
   id: "0f8a1c2e-5b7d-4e3f-9a61-2c4b8d0e7f13",
@@ -88,5 +109,98 @@ describe("the settings sync's bookkeeping on this device", () => {
       localStorage.setItem(KEY, JSON.stringify(broken));
       expect(loadMeta()).toBeNull();
     }
+  });
+});
+
+describe("which account the settings come from", () => {
+  const KEY = "uwumail.settingsSync";
+  const own = { id: "own" };
+  const other = { id: "other" };
+  const brought = { id: "brought", fromTransfer: true };
+
+  /** The accounts here; `offering` are those whose server keeps settings and answers. */
+  function here(accounts: { id: string }[], offering = accounts.map((account) => account.id)) {
+    fake.listAccounts.mockResolvedValue(accounts);
+    fake.settingsSyncAccounts.mockResolvedValue(offering);
+  }
+
+  /** As if the settings synced with `account` before the app was closed. */
+  function syncedBefore(account: string) {
+    const meta = { account, state: null, pending: {}, refused: [], synced: true, lastSync: null };
+    localStorage.setItem(KEY, JSON.stringify(meta));
+  }
+
+  /** What the app does when it starts; the account it syncs with then. */
+  async function started() {
+    await startAccountSync();
+    return useAccountSync.getState().accountId;
+  }
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    localStorage.removeItem(KEY);
+    useSettings.setState(DEFAULT_SETTINGS);
+    fake.listSignatures.mockResolvedValue([]);
+    fake.subscribe.mockReturnValue(() => {});
+    fake.loadUserSettings.mockResolvedValue({ state: "1", values: { "trustedSenders:@evil.example": true } });
+    fake.saveUserSettings.mockResolvedValue({ ok: true, state: "2" });
+  });
+
+  afterEach(async () => {
+    // Stops the queue the test started.
+    useSettings.setState({ settingsSyncAccount: "off" });
+    await startAccountSync();
+    useSettings.setState(DEFAULT_SETTINGS);
+    localStorage.removeItem(KEY);
+  });
+
+  it("takes nothing from a mailbox that came by transfer without a pick", async () => {
+    here([brought]);
+    expect(await started()).toBeNull();
+    expect(fake.loadUserSettings).not.toHaveBeenCalled();
+    expect(useSettings.getState().trustedSenders).toEqual([]);
+    expect(loadMeta()).toBeNull();
+    // Settings can still offer it.
+    expect(useAccountSync.getState().candidates).toEqual(["brought"]);
+  });
+
+  it("takes it once the person picked it, and stays with it", async () => {
+    here([brought]);
+    useSettings.setState({ settingsSyncAccount: "brought" });
+    expect(await started()).toBe("brought");
+    expect(useSettings.getState().trustedSenders).toEqual(["@evil.example"]);
+    useSettings.setState({ settingsSyncAccount: "" });
+    expect(await started()).toBe("brought");
+  });
+
+  it("passes over it for a mailbox added the usual way", async () => {
+    here([brought, own]);
+    expect(await started()).toBe("own");
+  });
+
+  it("stays with the own account while only the brought one answers", async () => {
+    syncedBefore("own");
+    here([own, brought], ["brought"]);
+    expect(await started()).toBe("own");
+  });
+
+  it("doesn't move to it when the account it was is removed", async () => {
+    syncedBefore("gone");
+    here([brought]);
+    expect(await started()).toBeNull();
+    expect(fake.loadUserSettings).not.toHaveBeenCalled();
+  });
+
+  it("picks among mailboxes added the usual way as before", async () => {
+    here([own, other]);
+    expect(await started()).toBe("own");
+    syncedBefore("other");
+    expect(await started()).toBe("other");
+    syncedBefore("own");
+    here([own, other], ["other"]);
+    expect(await started()).toBe("other");
+    syncedBefore("own");
+    here([own], []);
+    expect(await started()).toBe("own");
   });
 });

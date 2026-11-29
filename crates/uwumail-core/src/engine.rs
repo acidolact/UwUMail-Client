@@ -171,6 +171,10 @@ struct Inner {
     account_lock: Arc<AsyncMutex<()>>,
     /// The transfer being received, with its passwords once opened (see `transfer_import`).
     transfer: Arc<AsyncMutex<transfer_import::Waiting>>,
+    /// The addresses that imported transfers left to a sign-in since the app started: a mailbox
+    /// added with one of them is marked like an imported one (see `transfer_import`). Gone with the
+    /// app, like the result that offers those sign-ins.
+    transfer_brought: Mutex<HashSet<String>>,
     /// Where shared mailboxes are asked for; a local fake in tests.
     autodiscover_url: Mutex<String>,
     /// Whether accounts sync in the background; tests that must not reach any server switch it off.
@@ -288,6 +292,7 @@ impl Engine {
                 shared_lock: AsyncMutex::new(()),
                 account_lock: Arc::default(),
                 transfer: Arc::default(),
+                transfer_brought: Mutex::default(),
                 autodiscover_url: Mutex::new(crate::shared::AUTODISCOVER_URL.to_string()),
                 background_sync: std::sync::atomic::AtomicBool::new(true),
                 send_later: Default::default(),
@@ -339,11 +344,13 @@ impl Engine {
     pub fn list_accounts(&self) -> Result<Vec<Account>> {
         let links = self.inner.store.account_links()?;
         let records = shared_ops::nested_order(self.inner.store.accounts()?, &links);
+        let transferred = self.inner.store.transferred_accounts()?;
         let accounts = self.inner.accounts.lock().unwrap();
         Ok(records
             .into_iter()
             .map(|record| {
                 let link = links.get(&record.id).cloned().unwrap_or_default();
+                let from_transfer = transferred.contains(&record.id);
                 let shared_search = shared_ops::shared_search_of(&record, &link);
                 let status = accounts.get(&record.id).map(|r| r.status.clone()).unwrap_or(AccountStatus::Idle);
                 let mut protocols = Vec::new();
@@ -371,6 +378,7 @@ impl Engine {
                     read_only: link.jmap_account_id.is_some() && link.read_only,
                     parent_id: link.parent_id.filter(|parent| links.contains_key(parent)),
                     shared_search,
+                    from_transfer,
                 }
             })
             .collect())
@@ -658,7 +666,8 @@ impl Engine {
             let _writing = self.inner.account_lock.lock().await;
             self.refuse_known_mailbox(&record.email)?;
             self.inner.secrets.set(&id, &secret)?;
-            if let Err(error) = self.inner.store.insert_account(&record) {
+            let from_transfer = self.came_by_transfer(&record.email);
+            if let Err(error) = self.inner.store.insert_account_marked(&record, from_transfer) {
                 let _ = self.inner.secrets.delete(&id);
                 return Err(error);
             }

@@ -532,6 +532,7 @@
     "syncAuto": "Automatic",
     "syncOff": "Off",
     "syncNone": "None of your accounts is on a UwUMail server that keeps settings. They stay on this device.",
+    "syncTransferred": "Mailboxes that came by transfer don’t sync settings on their own. If you pick one, the settings from its server apply here, including trusted senders, muted notifications and hidden folders. Only pick a mailbox you trust.",
     "syncSyncing": "Syncing with {{email}} …",
     "syncDone": "Synced with {{email}} · {{when}}",
     "syncOffline": "{{email}} can’t be reached right now. Changes wait and go out once it’s back.",
