@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { openCameraSettings, RETRY_PAUSE_MS, scanTransfer, SECOND_CANCEL_MS, type ScanProgress } from "./scanner";
+import {
+  allowCamera,
+  openCameraSettings,
+  RETRY_PAUSE_MS,
+  scanTransfer,
+  SECOND_CANCEL_MS,
+  type ScanProgress,
+} from "./scanner";
 
 const fake = vi.hoisted(() => ({
   android: true,
@@ -49,6 +56,33 @@ describe("scanning a transfer", () => {
     expect(fake.checkPermissions).not.toHaveBeenCalled();
     expect(fake.scan).not.toHaveBeenCalled();
     expect(fake.openAppSettings).not.toHaveBeenCalled();
+  });
+
+  it("lets a photo through without a question when the camera is allowed", async () => {
+    expect(await allowCamera()).toBe(true);
+    expect(fake.requestPermissions).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["granted", true],
+    ["denied", false],
+    ["prompt-with-rationale", false],
+  ])("asks for the camera before a photo (%s)", async (answer, allowed) => {
+    fake.checkPermissions.mockResolvedValue("prompt");
+    fake.requestPermissions.mockResolvedValue(answer);
+    expect(await allowCamera()).toBe(allowed);
+    expect(fake.requestPermissions).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves a photo to the file chooser when the plugin can't say", async () => {
+    fake.checkPermissions.mockRejectedValue("no plugin");
+    expect(await allowCamera()).toBe(true);
+  });
+
+  it("asks nothing for a photo outside the Android app", async () => {
+    fake.android = false;
+    expect(await allowCamera()).toBe(true);
+    expect(fake.checkPermissions).not.toHaveBeenCalled();
   });
 
   it("asks for the camera and stops when it is refused", async () => {

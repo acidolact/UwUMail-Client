@@ -2274,6 +2274,8 @@
     "choose": "Choose picture",
     "change": "Change picture",
     "camera": "Take photo",
+    "cameraDenied": "UwUMail isn't allowed to use the camera. Allow it in Android's app settings, then tap \"Take photo\" again. Choosing a picture works without this permission.",
+    "cameraAgain": "The camera is allowed now. Tap \"Take photo\" again.",
     "remove": "Remove",
     "hint": "Or drop a picture on the circle, or paste one."
   },
@@ -2644,7 +2646,7 @@
         "other": "This QR code couldn't be taken."
       },
       "ended": {
-        "denied": "UwUMail isn't allowed to use the camera. Allow it in Android's app settings. Without this permission, taking a photo for a contact or your profile does nothing either.",
+        "denied": "UwUMail isn't allowed to use the camera. Allow it in Android's app settings. Without this permission, taking a photo for a contact or your profile isn't possible either.",
         "unavailable": "Scanning only works in the UwUMail app for Android.",
         "camera": "The camera didn't start. Try again.",
         "locked": "The app lock interrupted scanning. Tap \"Scan QR codes\" again."
