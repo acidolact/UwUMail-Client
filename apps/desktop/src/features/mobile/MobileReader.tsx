@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Message } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
-import { useAccounts, useFolders, useMessageActions, useThread } from "@/lib/queries";
+import { closeThread, useAccounts, useFolders, useMessageActions, useThread } from "@/lib/queries";
 import { isReadOnly } from "@/state/sharedMailboxes";
 import { useUi } from "@/state/ui";
 import { ThreadAssistButton, ThreadSummary } from "../assist/ReaderAssist";
@@ -285,7 +285,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
             <BarButton
               icon={ICONS.delete}
               label={t("reader.trash")}
-              onClick={() => void actions.trash(all).then((gone) => gone && back())}
+              onClick={() => void actions.trash(data.thread.id, all, () => closeThread(data.thread.id))}
             />
           </>
         )}

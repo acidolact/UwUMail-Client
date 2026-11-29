@@ -8,7 +8,7 @@ import type { Account, Folder, MailboxView } from "@/backend/types";
 import { AccountDot } from "@/components/ui/Avatar";
 import { useT } from "@/i18n";
 import { accountAddress, folderRefOf, hasRef, hiddenFromUnified, resolveRefs } from "@/lib/arrangement";
-import { useAccounts, useFolders, useMessageActions, useVisibleAccounts } from "@/lib/queries";
+import { dropOnTrash, useAccounts, useFolders, useMessageActions, useVisibleAccounts } from "@/lib/queries";
 import { moveAccount, setFolderListed, setHiddenFromUnified, topLevel, useUnifiedTally } from "@/state/arrangement";
 import { canEmpty, useFolderEdit } from "@/state/folderEdit";
 import { nestAccounts, takesSharedMailboxes, useSharedMailboxes } from "@/state/sharedMailboxes";
@@ -228,6 +228,11 @@ function FolderItem({ node, account }: { node: FolderNode; account: Account }) {
           event.preventDefault();
           const threadIds = droppedThreads(event.dataTransfer);
           if (threadIds.length === 0) return;
+          // Onto the trash is deleting: the rows go at once.
+          if (folder.role === "trash") {
+            void dropOnTrash(client, threadIds, () => selection.messagesOf(threadIds), folder, label);
+            return;
+          }
           void selection.messagesOf(threadIds).then((messages) => {
             const here = messages.filter((message) => message.accountId === account.id).map((message) => message.id);
             if (here.length === 0) {
