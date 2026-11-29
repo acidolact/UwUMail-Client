@@ -1,7 +1,7 @@
 // Writes the update feeds installed apps look for on the `updates` branch:
 //
-//   node scripts/release-feeds.mjs <version> <out-dir> [--desktop <dir>] [--apk <apk>]
-//   node scripts/release-feeds.mjs --names <version>
+//   node scripts/release-feeds.mjs <version> <out-dir> [--desktop <dir>] [--apk <apk>] [--macos]
+//   node scripts/release-feeds.mjs --names <version> [--macos]
 //
 // Release files carry stable names without the version (UwUMail-windows-x64-setup.exe), so the
 // website can link to the latest one forever. Installed apps, however, only take an update whose
@@ -14,6 +14,7 @@
 // --desktop is a folder with every desktop update file under its release name and, next to them,
 // the signature of each under its versioned name (`UwUMail-Setup-<version>.exe.sig`, ...). --names
 // prints `<platform key> <release file> <versioned name>` per line, for the job that signs.
+// With --macos both only take the Mac's platforms, for a release without Windows and Linux.
 // Versions with a suffix (-beta.1) only go into the Beta feeds, plain versions into Stable and
 // Beta. Every signature is checked against the updater key in tauri.conf.json and must name the
 // versioned file, as installed apps require.
@@ -41,6 +42,12 @@ export const PLATFORMS = [
   "linux-x86_64-rpm",
   "linux-aarch64-rpm",
 ];
+
+/** The platform keys of a release that has the Mac next to Android, but no Windows or Linux. */
+export const MAC_PLATFORMS = ["darwin-aarch64", "darwin-x86_64"];
+
+/** The platform keys a release signs and writes into its feeds. */
+export const releasePlatforms = (macOnly) => (macOnly ? MAC_PLATFORMS : PLATFORMS);
 
 /** The release file each platform's updater downloads. Both Mac keys get the one universal program. */
 export const updateAsset = (platform) =>
@@ -180,10 +187,11 @@ export const signedUpdate = (dir, platform, version) => {
 };
 
 if (import.meta.main) {
+  const platforms = releasePlatforms(process.argv.includes("--macos"));
   if (process.argv[2] === "--names") {
     const version = process.argv[3];
     if (!version) throw new Error("--names wants a version");
-    for (const platform of PLATFORMS)
+    for (const platform of platforms)
       console.log(`${platform} ${updateAsset(platform)} ${signedName(platform, version)}`);
     process.exit(0);
   }
@@ -193,7 +201,9 @@ if (import.meta.main) {
     return index > 0 ? process.argv[index + 1] : undefined;
   };
   if (!version || !out) {
-    console.error("Usage: node scripts/release-feeds.mjs <version> <out-dir> [--desktop <dir>] [--apk <apk>]");
+    console.error(
+      "Usage: node scripts/release-feeds.mjs <version> <out-dir> [--desktop <dir>] [--apk <apk>] [--macos]",
+    );
     process.exit(1);
   }
   const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -202,7 +212,7 @@ if (import.meta.main) {
   const apkPath = option("--apk");
   // All or nothing: a release that leaves out a system would leave its installs behind unnoticed.
   const updates = desktopDir
-    ? Object.fromEntries(PLATFORMS.map((platform) => [platform, signedUpdate(desktopDir, platform, version)]))
+    ? Object.fromEntries(platforms.map((platform) => [platform, signedUpdate(desktopDir, platform, version)]))
     : {};
   const feeds = releaseFeeds({
     version,
