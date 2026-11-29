@@ -127,6 +127,10 @@ pub struct Account {
     /// Such a shared mailbox may only be read: no moving, deleting or flagging.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub read_only: bool,
+    /// The mailbox came with a received transfer: its server never carries the synced settings
+    /// unless the person picks it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub from_transfer: bool,
 }
 
 /// How the search for a Microsoft 365 account's shared mailboxes went (see `shared`).

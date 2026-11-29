@@ -532,6 +532,7 @@
     "syncAuto": "Automatisch",
     "syncOff": "Aus",
     "syncNone": "Keins deiner Konten liegt auf einem UwUMail-Server, der Einstellungen aufbewahrt. Sie bleiben auf diesem Gerät.",
+    "syncTransferred": "Postfächer aus einer Übertragung synchronisieren Einstellungen nicht von selbst. Wählst du eins aus, gelten hier die Einstellungen von seinem Server, auch vertrauenswürdige Absender, Stummschaltungen und Ausgeblendetes. Wähle nur ein Postfach, dem du vertraust.",
     "syncSyncing": "Synchronisiere mit {{email}} …",
     "syncDone": "Synchronisiert mit {{email}} · {{when}}",
     "syncOffline": "{{email}} ist gerade nicht erreichbar. Änderungen warten und gehen raus, sobald es wieder geht.",

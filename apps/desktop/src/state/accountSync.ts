@@ -188,7 +188,11 @@ let queue: SettingsSyncQueue | null = null;
 let unsubscribers: (() => void)[] = [];
 let generation = 0;
 
-/** Which account carries the settings: the chosen one, or the one it was, or the first that can. */
+/**
+ * Which account carries the settings: the chosen one, or the one it was, or the first that can. A
+ * mailbox that came by transfer is never taken as the first: its server's settings would apply
+ * here without anybody choosing that, so it waits for a pick in Settings.
+ */
 async function pickAccount(): Promise<string | null> {
   // Asked even when sync is off, so Settings can offer the accounts to switch it on with.
   const candidates = await backend()
@@ -200,10 +204,12 @@ async function pickAccount(): Promise<string | null> {
   const accounts = await backend().listAccounts();
   const exists = (id: string | undefined) => id !== undefined && accounts.some((account) => account.id === id);
   if (choice && exists(choice)) return choice;
+  const transferred = new Set(accounts.filter((account) => account.fromTransfer).map((account) => account.id));
+  const own = candidates.filter((id) => !transferred.has(id));
   const previous = loadMeta()?.account;
   // Offline, the account it was stays: its queue may still hold changes.
-  if (exists(previous) && (candidates.includes(previous!) || candidates.length === 0)) return previous!;
-  return candidates[0] ?? null;
+  if (exists(previous) && (candidates.includes(previous!) || own.length === 0)) return previous!;
+  return own[0] ?? null;
 }
 
 function stop(): void {

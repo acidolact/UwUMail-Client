@@ -66,6 +66,8 @@ export function SettingsSyncRow() {
   const offered = accounts.filter((account) => candidates.includes(account.id) || account.id === accountId);
   const syncing = accounts.find((account) => account.id === accountId);
   const value = choice === "off" ? "off" : (accountId ?? "");
+  // Nothing syncs, and a mailbox that came by transfer could: that takes a pick here.
+  const waiting = value === "" && offered.some((account) => account.fromTransfer);
 
   return (
     <Row label={t("settings.syncAccount")} description={t("settings.syncAccountDesc")}>
@@ -87,6 +89,7 @@ export function SettingsSyncRow() {
           <option value="off">{t("settings.syncOff")}</option>
         </Select>
       )}
+      {waiting && <p className="text-[13px] text-muted">{t("settings.syncTransferred")}</p>}
       {syncing && <StatusLine status={status} email={syncing.email} />}
     </Row>
   );
