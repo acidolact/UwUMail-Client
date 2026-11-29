@@ -147,6 +147,8 @@ export function MobileShell() {
   const [searching, setSearching] = useState(false);
   const [draft, setDraft] = useState(search);
   const [accountsOpen, setAccountsOpen] = useState(false);
+  // Selected mails bring their own bar to the foot of the shell, where the tab bar is.
+  const [selectingMail, setSelectingMail] = useState(false);
 
   const tab: Tab = settingsOpen !== null || onSettingsTab ? "settings" : section;
 
@@ -242,7 +244,12 @@ export function MobileShell() {
       ) : (
         <>
           {listOpen ? (
-            <MobileList platform={platform} onBack={() => setListOpen(false)} searchBar={androidSearch} />
+            <MobileList
+              platform={platform}
+              onBack={() => setListOpen(false)}
+              searchBar={androidSearch}
+              onSelectingChange={setSelectingMail}
+            />
           ) : (
             <MobileMailboxes
               platform={platform}
@@ -268,7 +275,7 @@ export function MobileShell() {
         </>
       )}
 
-      {!selectedThreadId && (
+      {!selectedThreadId && !selectingMail && (
         <TabBar
           tabs={tabs}
           value={tab}

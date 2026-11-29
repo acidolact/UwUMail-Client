@@ -8,6 +8,7 @@ import {
   NavButton,
   Pill,
   Screen,
+  ShellPortal,
   type MobilePlatform,
 } from "@uwusuite/design";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -66,11 +67,14 @@ export function MobileList({
   onBack,
   leading,
   searchBar,
+  onSelectingChange,
 }: {
   platform: MobilePlatform;
   onBack: () => void;
   leading?: ReactNode;
   searchBar?: ReactNode;
+  /** Told when mails get selected and when no longer: their bar stands at the foot of the shell. */
+  onSelectingChange?: (selecting: boolean) => void;
 }) {
   const { t } = useT();
   const view = useUi((s) => s.view);
@@ -170,10 +174,16 @@ export function MobileList({
   const selected = selection.key === selectionKey ? selection.ids : new Set<string>();
   const setSelected = (ids: Set<string>) => setSelection({ key: selectionKey, ids });
 
+  // A selection that was left behind stays gone when its folder, filter or search comes back.
+  if (selection.ids.size > 0 && selection.key !== selectionKey) setSelection({ key: "", ids: new Set() });
+
   const selecting = selected.size > 0;
   useBackLayer(selecting, () => setSelected(new Set()));
-  // While mails are selected, their own bar takes over from the search bar.
-  const shownSearchBar = selecting ? undefined : searchBar;
+  // The shell takes its tab bar away while the selection bar stands in its place.
+  useEffect(() => {
+    onSelectingChange?.(selecting);
+    return () => onSelectingChange?.(false);
+  }, [selecting, onSelectingChange]);
 
   const toggle = (id: string) => {
     const next = new Set(selected);
@@ -246,14 +256,14 @@ export function MobileList({
       trailing={trailing}
       onBack={onBack}
       onRefresh={refresh}
-      searchBar={shownSearchBar}
+      searchBar={searchBar}
       platform={platform}
       className={clsx(
         "uwu-push-in",
         // The package paints nothing around Android's search bar, so scrolled mail would show there. This covers
         // the top padding the package leaves for it: above the filter row (z-10), below the search bar (z-22).
         platform === "android" &&
-          !!shownSearchBar &&
+          !!searchBar &&
           "before:absolute before:inset-x-0 before:top-0 before:z-[21] before:h-[calc(var(--uwu-safe-top)+78px)] before:bg-m3-surface",
       )}
     >
@@ -264,24 +274,6 @@ export function MobileList({
           platform === "android" ? "bg-m3-surface" : "bg-canvas",
         )}
       >
-        {selecting && (
-          <div className="flex h-12 items-center gap-1 rounded-2xl bg-pink-tint px-1 text-pink-ink">
-            <IconButton icon={ICONS.close} label={t("mobile.selection.clear")} onClick={() => setSelected(new Set())} />
-            <p className="min-w-0 flex-1 truncate text-[15px] font-bold">
-              {t("mobile.selected", { count: selected.size })}
-            </p>
-            <IconButton icon={ICONS.unread} label={t("mobile.swipe.read")} onClick={() => runOnSelection("read")} />
-            <IconButton icon={ICONS.favorite} label={t("reader.flag")} onClick={() => runOnSelection("flag")} />
-            <IconButton icon={ICONS.archive} label={t("reader.archive")} onClick={() => runOnSelection("archive")} />
-            <IconButton
-              icon={ICONS.delete}
-              label={info.isTrash ? t("reader.deleteForever") : t("reader.trash")}
-              onClick={() => runOnSelection("trash")}
-            />
-            <IconButton icon={ICONS.move} label={t("reader.move")} onClick={moveSelection} />
-          </div>
-        )}
-
         <div className="-mx-3 flex [scrollbar-width:none] gap-2 overflow-x-auto px-3 pb-0.5" role="toolbar">
           {FILTERS.map((item) => (
             <Pill key={item} active={filter === item} onClick={() => setFilter(item)}>
@@ -378,6 +370,55 @@ export function MobileList({
           </ul>
         )}
       </div>
+
+      {selecting && (
+        // Where the tab bar was, outside the scrolled page, so nothing in the list moves. Under an open mail (z-30).
+        <ShellPortal>
+          <div
+            role="group"
+            aria-label={t("mobile.selected", { count: selected.size })}
+            className="absolute inset-x-0 bottom-0 z-20 flex h-[calc(var(--uwu-safe-bottom)+80px)] animate-slide-up flex-col justify-center rounded-t-2xl bg-pink-tint px-2 pb-[var(--uwu-safe-bottom)] text-pink-ink shadow-float"
+          >
+            <div className="flex items-center gap-1">
+              <IconButton
+                icon={ICONS.close}
+                label={t("mobile.selection.clear")}
+                onClick={() => setSelected(new Set())}
+              />
+              <p className="min-w-0 flex-1 truncate text-[15px] font-bold">
+                {t("mobile.selected", { count: selected.size })}
+              </p>
+              {/* A search bar stands in place of the app bar, so the folder's own buttons are here. */}
+              {searchBar && emptiable && (
+                <IconButton
+                  icon={ICONS.delete}
+                  label={emptiable.role === "junk" ? t("folders.emptyJunk") : t("folders.emptyTrash")}
+                  disabled={emptiable.total === 0}
+                  onClick={() => useFolderEdit.getState().open({ kind: "empty", folder: emptiable })}
+                />
+              )}
+              {searchBar && backupsFor && (
+                <IconButton
+                  icon={ICONS.restore}
+                  label={t("backups.open")}
+                  onClick={() => useBackupSearch.getState().open(backupsFor)}
+                />
+              )}
+            </div>
+            <div className="flex items-center justify-around">
+              <IconButton icon={ICONS.unread} label={t("mobile.swipe.read")} onClick={() => runOnSelection("read")} />
+              <IconButton icon={ICONS.favorite} label={t("reader.flag")} onClick={() => runOnSelection("flag")} />
+              <IconButton icon={ICONS.archive} label={t("reader.archive")} onClick={() => runOnSelection("archive")} />
+              <IconButton
+                icon={ICONS.delete}
+                label={info.isTrash ? t("reader.deleteForever") : t("reader.trash")}
+                onClick={() => runOnSelection("trash")}
+              />
+              <IconButton icon={ICONS.move} label={t("reader.move")} onClick={moveSelection} />
+            </div>
+          </div>
+        </ShellPortal>
+      )}
     </Screen>
   );
 }
