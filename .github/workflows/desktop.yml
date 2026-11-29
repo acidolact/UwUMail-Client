@@ -40,9 +40,7 @@ env:
 jobs:
   build:
     name: Build (${{ matrix.name }})
-    # This fork builds Android only, unless the repository variable UWUMAIL_ALL_PLATFORMS is "true".
-    # The jobs that need this one are then skipped with it.
-    if: vars.UWUMAIL_ALL_PLATFORMS == 'true'
+    # Test branch: builds the macOS setup only. Not meant for main.
     strategy:
       fail-fast: false
       matrix:
@@ -52,16 +50,6 @@ jobs:
             os: macos-15
             # Tauri builds both and joins them into one universal app.
             targets: aarch64-apple-darwin,x86_64-apple-darwin
-          # The oldest supported Ubuntu, so the packages run on newer systems too. arm64 is built
-          # natively on GitHub's ARM runner.
-          - name: Linux x64
-            id: linux-x64
-            os: ubuntu-22.04
-            targets: x86_64-unknown-linux-gnu
-          - name: Linux arm64
-            id: linux-arm64
-            os: ubuntu-22.04-arm
-            targets: aarch64-unknown-linux-gnu
     runs-on: ${{ matrix.os }}
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -149,6 +137,7 @@ jobs:
   linux-smoke:
     name: Smoke test (${{ matrix.os }})
     needs: build
+    if: false
     strategy:
       fail-fast: false
       matrix:
