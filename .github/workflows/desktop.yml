@@ -19,6 +19,10 @@ name: Desktop setups
 #
 # Nothing here is signed for the updater: the release workflow signs what it
 # publishes in a job of its own, on a runner that never built anything.
+#
+# This fork: unless the repository variable UWUMAIL_ALL_PLATFORMS is "true", only
+# the macOS setup is built and tried (on both kinds of Mac); Linux and Windows are
+# skipped.
 
 on:
   push:
@@ -39,30 +43,16 @@ env:
 
 jobs:
   build:
-    name: Build (${{ matrix.name }})
-    # This fork builds Android only, unless the repository variable UWUMAIL_ALL_PLATFORMS is "true".
-    # The jobs that need this one are then skipped with it.
-    if: vars.UWUMAIL_ALL_PLATFORMS == 'true'
+    name: Build (${{ matrix.id == 'macos-universal' && 'macOS universal' || matrix.id == 'linux-x64' && 'Linux x64' || 'Linux arm64' }})
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: macOS universal
-            id: macos-universal
-            os: macos-15
-            # Tauri builds both and joins them into one universal app.
-            targets: aarch64-apple-darwin,x86_64-apple-darwin
-          # The oldest supported Ubuntu, so the packages run on newer systems too. arm64 is built
-          # natively on GitHub's ARM runner.
-          - name: Linux x64
-            id: linux-x64
-            os: ubuntu-22.04
-            targets: x86_64-unknown-linux-gnu
-          - name: Linux arm64
-            id: linux-arm64
-            os: ubuntu-22.04-arm
-            targets: aarch64-unknown-linux-gnu
-    runs-on: ${{ matrix.os }}
+        # This fork builds the Mac setup next to Android, and the Linux ones only when the
+        # repository variable UWUMAIL_ALL_PLATFORMS is "true".
+        id: ${{ fromJSON(vars.UWUMAIL_ALL_PLATFORMS == 'true' && '["macos-universal","linux-x64","linux-arm64"]' || '["macos-universal"]') }}
+    # Tauri builds both Mac targets and joins them into one universal app. Linux builds on the
+    # oldest supported Ubuntu, so the packages run on newer systems too, arm64 natively.
+    runs-on: ${{ matrix.id == 'macos-universal' && 'macos-15' || matrix.id == 'linux-x64' && 'ubuntu-22.04' || 'ubuntu-22.04-arm' }}
     outputs:
       version: ${{ steps.version.outputs.version }}
       # One output per build: the others leave theirs empty, which doesn't overwrite it. Keyed by
@@ -86,7 +76,7 @@ jobs:
           cache: pnpm
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:
-          targets: ${{ matrix.targets }}
+          targets: ${{ matrix.id == 'macos-universal' && 'aarch64-apple-darwin,x86_64-apple-darwin' || matrix.id == 'linux-x64' && 'x86_64-unknown-linux-gnu' || 'aarch64-unknown-linux-gnu' }}
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           prefix-key: v2-rust
@@ -149,6 +139,7 @@ jobs:
   linux-smoke:
     name: Smoke test (${{ matrix.os }})
     needs: build
+    if: vars.UWUMAIL_ALL_PLATFORMS == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -302,6 +293,9 @@ jobs:
   digests:
     name: Digests for the release
     needs: [build, linux-smoke, macos-intel-smoke, windows]
+    # Also when the Linux and Windows jobs are skipped (their digests are then empty), but never
+    # after a failed or cancelled one.
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - env:

@@ -14,7 +14,7 @@
 import { chmodSync, constants, copyFileSync, existsSync, lstatSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { APK_ASSET, PLATFORMS, signedName, updateAsset } from "./release-feeds.mjs";
+import { APK_ASSET, MAC_PLATFORMS, PLATFORMS, signedName, updateAsset } from "./release-feeds.mjs";
 
 /** The files each macOS and Linux build packs into its artifact (a tar), under their release names. */
 export const DESKTOP_BUILD_FILES = {
@@ -32,12 +32,17 @@ export const DESKTOP_BUILD_FILES = {
   ],
 };
 
+/** The signatures the signing job leaves for `platforms`. */
+const signatures = (platforms, version) => platforms.map((platform) => `${signedName(platform, version)}.sig`);
+
 /** Every artifact a release takes files from, with the files each one carries. */
 export const releaseArtifacts = (version) => ({
   "desktop-windows-x64": [updateAsset("windows-x86_64")],
   "desktop-windows-arm64": [updateAsset("windows-aarch64")],
   ...DESKTOP_BUILD_FILES,
-  "release-signatures": PLATFORMS.map((platform) => `${signedName(platform, version)}.sig`),
+  "release-signatures": signatures(PLATFORMS, version),
+  // The signatures of a release that has the Mac next to Android, but no Windows or Linux.
+  "release-signatures-macos": signatures(MAC_PLATFORMS, version),
   "release-android": [APK_ASSET],
   "release-ios": ["UwUMail-ios.ipa"],
 });
