@@ -270,7 +270,10 @@ checked in because it carries UwUMail's own Kotlin code.
   `transfer_import`, `transfer_cancel` in `transfer_receive.rs`): the opened
   transfer, passwords among it, stays in the engine. The page hands over the
   scanned texts, the typed code and the chosen positions, and gets the progress,
-  a preview and the result, all without passwords.
+  a preview and the result, all without passwords. The engine forgets an opened
+  transfer 15 minutes after opening it, and the app lock calls `transfer_cancel`
+  when it comes up, which also drops the scanned codes. An import that has begun
+  goes on; a later one answers `not_found`.
 - **UnifiedPush:** with a distributor app installed (ntfy, NextPush, Sunup, …)
   and the switch under Reading on, `Push.kt` registers every JMAP account whose
   server announces a Web Push key as its own UnifiedPush instance. The engine

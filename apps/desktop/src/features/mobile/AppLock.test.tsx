@@ -6,7 +6,13 @@ vi.mock("@/backend/mobile", () => ({
   mobile: { unlock: async () => false },
 }));
 
-const { BehindLock } = await import("./AppLock");
+const transferCancel = vi.fn<() => Promise<void>>();
+
+vi.mock("@/backend/backend", () => ({
+  backend: () => ({ transferCancel }),
+}));
+
+const { AppLock, BehindLock } = await import("./AppLock");
 const { useHotkeys } = await import("@/lib/hotkeys");
 const { useAppLock } = await import("@/state/lock");
 const { useSettings } = await import("@/state/settings");
@@ -53,5 +59,48 @@ describe("behind the app lock", () => {
     render(<Shell archive={archive} />);
     fireEvent.keyDown(window, { key: "e" });
     expect(archive).toHaveBeenCalledOnce();
+  });
+});
+
+describe("a transfer under the app lock", () => {
+  afterEach(cleanup);
+  beforeEach(() => {
+    transferCancel.mockReset().mockResolvedValue();
+    useSettings.setState({ appLock: true });
+    useAppLock.setState({ locked: false, prompting: false, leftAt: null });
+  });
+
+  const lock = (locked: boolean) => act(async () => useAppLock.getState().setLocked(locked));
+
+  it("is forgotten each time the lock comes up", async () => {
+    render(<AppLock />);
+    expect(transferCancel).not.toHaveBeenCalled();
+    await lock(true);
+    expect(transferCancel).toHaveBeenCalledTimes(1);
+    await lock(false);
+    expect(transferCancel).toHaveBeenCalledTimes(1);
+    await lock(true);
+    expect(transferCancel).toHaveBeenCalledTimes(2);
+  });
+
+  it("is forgotten when UwUMail starts locked", async () => {
+    useAppLock.setState({ locked: true });
+    await act(async () => void render(<AppLock />));
+    expect(transferCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays where the lock is switched off", async () => {
+    useSettings.setState({ appLock: false });
+    render(<AppLock />);
+    await lock(true);
+    expect(transferCancel).not.toHaveBeenCalled();
+  });
+
+  it("leaves the lock up when forgetting fails", async () => {
+    transferCancel.mockRejectedValue(new Error("no engine"));
+    const { container } = render(<AppLock />);
+    await lock(true);
+    expect(transferCancel).toHaveBeenCalledTimes(1);
+    expect(container.querySelector("button")).not.toBeNull();
   });
 });

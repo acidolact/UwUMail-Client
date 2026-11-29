@@ -1,11 +1,14 @@
 //! Receiving a QR transfer on this device: scanning, preview and import (see `crate::transfer`).
 //!
-//! The opened content, passwords among it, stays here until it is imported, cancelled or replaced
-//! by the next opening. The app gets types without passwords, and says back only the preview's
-//! number and which mailboxes to add. An import only adds mailboxes whose address is new here and
-//! never touches an existing one. A mailbox without a password isn't saved: the person adds it by
-//! signing in. Signatures aren't saved either, the app cleans their HTML first. Nothing here is
-//! logged.
+//! The opened content, passwords among it, stays here until it is imported, cancelled, replaced by
+//! the next opening or [`OPEN_FOR`] old. The app also cancels when its lock comes up. An import
+//! that has begun holds the content itself and goes on. The app gets types without passwords, and
+//! says back only the preview's number and which mailboxes to add. An import only adds mailboxes
+//! whose address is new here and never touches an existing one. A mailbox without a password isn't
+//! saved: the person adds it by signing in. Signatures aren't saved either, the app cleans their
+//! HTML first. Nothing here is logged.
+
+use std::time::SystemTime;
 
 use serde::Serialize;
 use serde_json::{Map, Value};
@@ -15,6 +18,13 @@ use crate::transfer::{FrameCollector, Progress, TransferAccount, TransferAlias, 
 
 /// Characters of a mailbox's or a signature's name, as elsewhere in the engine.
 const NAME_CHARS: usize = 100;
+
+/// How long an opened transfer waits for its import before it is forgotten.
+const OPEN_FOR: Duration = Duration::from_secs(15 * 60);
+
+/// How often the age of an opened transfer is looked at. One long timer wouldn't do: it stands
+/// still while the device sleeps.
+const LOOK_EVERY: Duration = if cfg!(test) { Duration::from_millis(10) } else { Duration::from_secs(10) };
 
 /// The transfer being scanned and the one waiting to be imported; at most one of each.
 #[derive(Default)]
@@ -27,6 +37,42 @@ struct Opened {
     /// Tells this preview from every other one.
     number: String,
     payload: TransferPayload,
+    /// When it was opened, by the steady clock, which nobody can set back.
+    at: Instant,
+    /// The same by the wall clock, which also counts the time the device slept.
+    wall: SystemTime,
+}
+
+impl Opened {
+    fn new(number: String, payload: TransferPayload) -> Self {
+        Self { number, payload, at: Instant::now(), wall: SystemTime::now() }
+    }
+
+    /// Whether it has waited too long by either clock.
+    fn expired(&self, now: Instant, wall: SystemTime) -> bool {
+        now.saturating_duration_since(self.at) >= OPEN_FOR
+            || wall.duration_since(self.wall).is_ok_and(|age| age >= OPEN_FOR)
+    }
+}
+
+impl Waiting {
+    /// Forgets an opened transfer whose time is up.
+    fn forget_expired(&mut self) {
+        self.opened.take_if(|opened| opened.expired(Instant::now(), SystemTime::now()));
+    }
+}
+
+/// Forgets the opened transfer `number` once its time is up, also when the app never asks again.
+/// Ends when that one is gone: expired, imported, cancelled or replaced.
+async fn forget_in_time(waiting: Arc<AsyncMutex<Waiting>>, number: String) {
+    loop {
+        tokio::time::sleep(LOOK_EVERY).await;
+        let mut waiting = waiting.lock().await;
+        waiting.forget_expired();
+        if waiting.opened.as_ref().is_none_or(|opened| opened.number != number) {
+            return;
+        }
+    }
 }
 
 /// What an import will do, or did, with a mailbox of the transfer.
@@ -266,7 +312,8 @@ impl Engine {
             let payload = waiting.scanned.open(&code)?;
             let preview = engine.transfer_preview(uuid::Uuid::new_v4().to_string(), &payload)?;
             waiting.scanned.clear();
-            waiting.opened = Some(Opened { number: preview.number.clone(), payload });
+            waiting.opened = Some(Opened::new(preview.number.clone(), payload));
+            engine.inner.runtime.spawn(forget_in_time(engine.inner.transfer.clone(), preview.number.clone()));
             Ok(preview)
         })
         .await
@@ -276,7 +323,12 @@ impl Engine {
     /// Adds the chosen mailboxes (positions in the preview's accounts) of the preview `number`.
     /// This takes the opened transfer: it can't be imported twice, and it is wiped afterwards.
     pub async fn import_transfer(&self, number: &str, chosen: Vec<usize>) -> Result<TransferImport, TransferFailure> {
-        let opened = self.inner.transfer.lock().await.opened.take_if(|opened| opened.number == number);
+        let opened = {
+            let mut waiting = self.inner.transfer.lock().await;
+            // The time may be up although `forget_in_time` hasn't looked yet.
+            waiting.forget_expired();
+            waiting.opened.take_if(|opened| opened.number == number)
+        };
         let Some(opened) = opened else {
             return Err(Error::not_found("This transfer is no longer open. Scan the codes again.").into());
         };
@@ -941,5 +993,94 @@ mod tests {
         // And before any sign-in: the server is no longer asked.
         let error = engine.add_account(new).await.unwrap_err();
         assert_eq!(error.message, "This mailbox is already in UwUMail.");
+    }
+
+    /// Makes the opened transfer look `by` older by the wall clock.
+    async fn age(engine: &Engine, by: Duration) {
+        engine.inner.transfer.lock().await.opened.as_mut().unwrap().wall -= by;
+    }
+
+    /// Long enough for several looks at the age.
+    async fn several_looks() {
+        tokio::time::sleep(LOOK_EVERY * 5).await;
+    }
+
+    #[test]
+    fn an_opened_transfer_expires_by_either_clock() {
+        let opened = Opened::new("number".into(), TransferPayload::default());
+        let (at, wall) = (opened.at, opened.wall);
+        let second = Duration::from_secs(1);
+        assert_eq!(OPEN_FOR, Duration::from_secs(900));
+        assert!(!opened.expired(at, wall));
+        assert!(!opened.expired(at + OPEN_FOR - second, wall + OPEN_FOR - second));
+        assert!(opened.expired(at + OPEN_FOR, wall));
+        // The device slept: only the wall clock moved.
+        assert!(opened.expired(at, wall + OPEN_FOR));
+        // The wall clock was set back: the steady one still counts.
+        assert!(!opened.expired(at, wall - OPEN_FOR));
+        assert!(opened.expired(at + OPEN_FOR, wall - OPEN_FOR));
+    }
+
+    #[tokio::test]
+    async fn an_opened_transfer_is_forgotten_in_time_without_being_asked_for() {
+        let (_dir, engine, _secrets) = engine();
+        preview(&engine, &payload(vec![mailbox("miku@example.org")])).await;
+        age(&engine, OPEN_FOR - Duration::from_secs(60)).await;
+        several_looks().await;
+        assert!(engine.inner.transfer.lock().await.opened.is_some());
+
+        age(&engine, Duration::from_secs(60)).await;
+        let forgotten = async {
+            while engine.inner.transfer.lock().await.opened.is_some() {
+                tokio::time::sleep(LOOK_EVERY).await;
+            }
+        };
+        tokio::time::timeout(Duration::from_secs(5), forgotten).await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn an_import_refuses_a_transfer_whose_time_is_up() {
+        let (_dir, engine, secrets) = engine();
+        // Put there by hand: nothing else looks at its age, so the import has to.
+        let mut opened = Opened::new("number".into(), payload(vec![mailbox("miku@example.org")]));
+        opened.wall -= OPEN_FOR;
+        engine.inner.transfer.lock().await.opened = Some(opened);
+
+        let failure = engine.import_transfer("number", vec![0]).await.err().unwrap();
+        assert!(matches!(&failure, TransferFailure::Engine(error) if error.code == ErrorCode::NotFound), "{failure:?}");
+        assert!(engine.inner.transfer.lock().await.opened.is_none());
+        assert!(emails(&engine).is_empty());
+        assert!(secrets.passwords().is_empty());
+    }
+
+    #[tokio::test]
+    async fn an_import_that_has_begun_goes_on_when_the_transfer_is_forgotten() {
+        let (_dir, engine, secrets) = engine();
+        let shown = preview(&engine, &payload(vec![mailbox("miku@example.org")])).await;
+        // Holds the import back after it has taken the transfer.
+        let writing = engine.inner.account_lock.clone().lock_owned().await;
+        let importing = {
+            let engine = engine.clone();
+            tokio::spawn(async move { engine.import_transfer(&shown.number, vec![0]).await })
+        };
+        while engine.inner.transfer.lock().await.opened.is_some() {
+            tokio::task::yield_now().await;
+        }
+        // What the app lock asks for.
+        engine.cancel_transfer().await;
+        drop(writing);
+
+        let done = importing.await.unwrap().unwrap();
+        assert_eq!(states(&done), [TransferState::Added]);
+        assert_eq!(secrets.passwords(), ["secret-miku@example.org"]);
+    }
+
+    #[tokio::test]
+    async fn cancelling_also_forgets_codes_that_are_not_opened_yet() {
+        let (_dir, engine, _secrets) = engine();
+        let code = scan(&engine, &payload(vec![mailbox("miku@example.org")])).await;
+        engine.cancel_transfer().await;
+        let failure = engine.open_transfer(&code).await.err().unwrap();
+        assert!(matches!(failure, TransferFailure::Transfer(TransferError::Incomplete)), "{failure:?}");
     }
 }
