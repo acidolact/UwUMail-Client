@@ -36,9 +36,11 @@ name: Release
 # (the release waits for them, but a newer push to main cancels them). If GitHub can't run it,
 # `pnpm release` (scripts/release.mjs) publishes the Windows x64 setup from a PC.
 #
-# This fork releases Android only: unless the repository variable UWUMAIL_ALL_PLATFORMS is "true",
-# everything above about the desktop and the iPhone is skipped, and "Publish (Android only)" puts
-# out the APK and the Android feeds. The tag's Android run is then all a release waits for.
+# This fork releases Android and macOS: unless the repository variable UWUMAIL_ALL_PLATFORMS is
+# "true", everything above about Windows, Linux, the iPhone and the AUR is skipped. The release then
+# waits for the desktop run of the commit's push to main (the universal Mac setup) and for the tag's
+# Android run, signs the Mac's updates, and "Publish (Android and macOS)" puts out both with their
+# feeds. All or nothing: if either side or the signing fails, nothing is published.
 
 on:
   push:
@@ -78,9 +80,9 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
   desktop:
-    name: Release (Windows, macOS, Linux)
+    name: Release (${{ vars.UWUMAIL_ALL_PLATFORMS == 'true' && 'Windows, macOS, Linux' || 'macOS' }})
     needs: check
-    if: github.ref_type == 'tag' && vars.UWUMAIL_ALL_PLATFORMS == 'true'
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -99,6 +101,7 @@ jobs:
         id: wait
         env:
           GH_TOKEN: ${{ github.token }}
+          ALL_PLATFORMS: ${{ vars.UWUMAIL_ALL_PLATFORMS == 'true' }}
         run: |
           for attempt in $(seq 1 180); do
             run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/desktop.yml/runs?head_sha=$GITHUB_SHA&event=push" \
@@ -115,8 +118,16 @@ jobs:
                 exit 1
               fi
               gh run download "$id" --repo "$GITHUB_REPOSITORY" --name desktop-digests --dir digests
-              if [ "$(grep -cxE 'digest_(macos_universal|linux_x64|linux_arm64|windows_x64|windows_arm64)=[0-9a-f]{64}' digests/desktop-digests.txt)" != 5 ] \
-                || [ "$(sort -u digests/desktop-digests.txt | wc -l)" != 5 ]; then
+              file=digests/desktop-digests.txt
+              if [ "$ALL_PLATFORMS" = true ]; then
+                builds='macos_universal|linux_x64|linux_arm64|windows_x64|windows_arm64' count=5
+              else
+                builds=macos_universal count=1
+              fi
+              # Five different lines: the builds that ran filled theirs, the skipped ones left theirs empty.
+              if [ "$(wc -l < "$file")" -ne 5 ] || [ "$(sort -u "$file" | wc -l)" -ne 5 ] \
+                || [ "$(grep -cxE "digest_($builds)=[0-9a-f]{64}" "$file")" -ne "$count" ] \
+                || [ "$(grep -cxE 'digest_(linux_x64|linux_arm64|windows_x64|windows_arm64)=' "$file")" -ne "$((5 - count))" ]; then
                 echo "::error::Unexpected desktop-digests.txt in run $id"
                 exit 1
               fi
@@ -133,7 +144,7 @@ jobs:
     name: Sign for the updater
     needs: [check, desktop]
     # Only releases are signed, so no signed test build of an unreleased commit lies around.
-    if: github.ref_type == 'tag' && vars.UWUMAIL_ALL_PLATFORMS == 'true'
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
       # To download the setups from the desktop run.
@@ -143,6 +154,9 @@ jobs:
       digest: ${{ steps.digest.outputs.digest }}
     env:
       VERSION: ${{ needs.check.outputs.version }}
+      ALL_PLATFORMS: ${{ vars.UWUMAIL_ALL_PLATFORMS == 'true' }}
+      # Without Windows and Linux, only the Mac's updates are signed and checked.
+      MACOS_FLAG: ${{ vars.UWUMAIL_ALL_PLATFORMS != 'true' && '--macos' || '' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -158,12 +172,14 @@ jobs:
       # Each artifact by its exact name into a folder of its own; scripts/release-files.mjs then takes
       # exactly the files each one is meant to hold, so no build can swap in another one's setup.
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: vars.UWUMAIL_ALL_PLATFORMS == 'true'
         with:
           name: desktop-windows-x64
           path: ${{ runner.temp }}/unpacked/desktop-windows-x64
           run-id: ${{ needs.desktop.outputs.run_id }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: vars.UWUMAIL_ALL_PLATFORMS == 'true'
         with:
           name: desktop-windows-arm64
           path: ${{ runner.temp }}/unpacked/desktop-windows-arm64
@@ -176,12 +192,14 @@ jobs:
           run-id: ${{ needs.desktop.outputs.run_id }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: vars.UWUMAIL_ALL_PLATFORMS == 'true'
         with:
           name: desktop-linux-x64
           path: ${{ runner.temp }}/desktop/desktop-linux-x64
           run-id: ${{ needs.desktop.outputs.run_id }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: vars.UWUMAIL_ALL_PLATFORMS == 'true'
         with:
           name: desktop-linux-arm64
           path: ${{ runner.temp }}/desktop/desktop-linux-arm64
@@ -198,20 +216,29 @@ jobs:
           LINUX_X64: ${{ needs.desktop.outputs.digest_linux_x64 }}
           LINUX_ARM64: ${{ needs.desktop.outputs.digest_linux_arm64 }}
         run: |
-          node scripts/artifact-digest.mjs --check "$WINDOWS_X64" "$RUNNER_TEMP/unpacked/desktop-windows-x64"
-          node scripts/artifact-digest.mjs --check "$WINDOWS_ARM64" "$RUNNER_TEMP/unpacked/desktop-windows-arm64"
           node scripts/artifact-digest.mjs --check "$MACOS_UNIVERSAL" "$RUNNER_TEMP/desktop/desktop-macos-universal"
-          node scripts/artifact-digest.mjs --check "$LINUX_X64" "$RUNNER_TEMP/desktop/desktop-linux-x64"
-          node scripts/artifact-digest.mjs --check "$LINUX_ARM64" "$RUNNER_TEMP/desktop/desktop-linux-arm64"
+          if [ "$ALL_PLATFORMS" = true ]; then
+            node scripts/artifact-digest.mjs --check "$WINDOWS_X64" "$RUNNER_TEMP/unpacked/desktop-windows-x64"
+            node scripts/artifact-digest.mjs --check "$WINDOWS_ARM64" "$RUNNER_TEMP/unpacked/desktop-windows-arm64"
+            node scripts/artifact-digest.mjs --check "$LINUX_X64" "$RUNNER_TEMP/desktop/desktop-linux-x64"
+            node scripts/artifact-digest.mjs --check "$LINUX_ARM64" "$RUNNER_TEMP/desktop/desktop-linux-arm64"
+          fi
       - name: Take each build's own files
         run: |
-          for build in desktop-macos-universal desktop-linux-x64 desktop-linux-arm64; do
+          packed=(desktop-macos-universal)
+          builds=(desktop-macos-universal)
+          if [ "$ALL_PLATFORMS" = true ]; then
+            packed+=(desktop-linux-x64 desktop-linux-arm64)
+            builds+=(desktop-windows-x64 desktop-windows-arm64 desktop-linux-x64 desktop-linux-arm64)
+          fi
+          # Without the Windows downloads nothing has made this folder yet.
+          mkdir -p "$RUNNER_TEMP/unpacked"
+          for build in "${packed[@]}"; do
             mkdir "$RUNNER_TEMP/unpacked/$build"
             tar -xf "$RUNNER_TEMP/desktop/$build/$build.tar" -C "$RUNNER_TEMP/unpacked/$build"
           done
           mkdir files
-          node scripts/release-files.mjs "$RUNNER_TEMP/unpacked" files "$VERSION" \
-            desktop-windows-x64 desktop-windows-arm64 desktop-macos-universal desktop-linux-x64 desktop-linux-arm64
+          node scripts/release-files.mjs "$RUNNER_TEMP/unpacked" files "$VERSION" "${builds[@]}"
           ls -la files
       # Each update file as a copy under the versioned name installed apps expect in the signature
       # (the universal Mac program twice, once per name), which leaves <versioned name>.sig behind.
@@ -221,7 +248,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           mkdir signing
-          node scripts/release-feeds.mjs --names "$VERSION" > "$RUNNER_TEMP/names.txt"
+          node scripts/release-feeds.mjs --names "$VERSION" $MACOS_FLAG > "$RUNNER_TEMP/names.txt"
           while read -r platform asset versioned; do
             echo "▸ $asset for $platform, signed as $versioned"
             cp "files/$asset" "signing/$versioned"
@@ -231,7 +258,7 @@ jobs:
           done < "$RUNNER_TEMP/names.txt"
       # The same check the feeds get: the key the apps carry, and each signature names its file.
       - name: Check the signatures
-        run: node scripts/release-feeds.mjs "$VERSION" "$RUNNER_TEMP/check-feeds" --desktop files
+        run: node scripts/release-feeds.mjs "$VERSION" "$RUNNER_TEMP/check-feeds" --desktop files $MACOS_FLAG
       - name: Digest for publishing
         id: digest
         run: |
@@ -239,7 +266,7 @@ jobs:
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: release-signatures
+          name: ${{ vars.UWUMAIL_ALL_PLATFORMS == 'true' && 'release-signatures' || 'release-signatures-macos' }}
           if-no-files-found: error
           path: files/*.sig
 
@@ -558,10 +585,11 @@ jobs:
           git commit -m "UwUMail $VERSION"
           git push origin HEAD:updates
 
-  # The same as "Publish", with the APK as the only file.
+  # The same as "Publish", for a release of Android and macOS only. The job keeps the id it had when
+  # the APK was its only file.
   publish-android:
-    name: Publish (Android only)
-    needs: [check, android]
+    name: Publish (Android and macOS)
+    needs: [check, desktop, sign, android]
     if: github.ref_type == 'tag' && vars.UWUMAIL_ALL_PLATFORMS != 'true'
     runs-on: ubuntu-latest
     concurrency:
@@ -584,39 +612,82 @@ jobs:
         with:
           name: release-android
           path: ${{ runner.temp }}/unpacked/release-android
-      - name: Check that no job replaced the artifact
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-signatures-macos
+          path: ${{ runner.temp }}/unpacked/release-signatures-macos
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: desktop-macos-universal
+          path: ${{ runner.temp }}/desktop/desktop-macos-universal
+          run-id: ${{ needs.desktop.outputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Check that no job replaced another one's artifact
         env:
+          MACOS_UNIVERSAL: ${{ needs.desktop.outputs.digest_macos_universal }}
+          SIGNATURES: ${{ needs.sign.outputs.digest }}
           ANDROID: ${{ needs.android.outputs.digest }}
-        run: node scripts/artifact-digest.mjs --check "$ANDROID" "$RUNNER_TEMP/unpacked/release-android"
-      - name: Take the artifact's own file
         run: |
+          node scripts/artifact-digest.mjs --check "$MACOS_UNIVERSAL" "$RUNNER_TEMP/desktop/desktop-macos-universal"
+          node scripts/artifact-digest.mjs --check "$SIGNATURES" "$RUNNER_TEMP/unpacked/release-signatures-macos"
+          node scripts/artifact-digest.mjs --check "$ANDROID" "$RUNNER_TEMP/unpacked/release-android"
+      - name: Take each artifact's own files
+        run: |
+          mkdir "$RUNNER_TEMP/unpacked/desktop-macos-universal"
+          tar -xf "$RUNNER_TEMP/desktop/desktop-macos-universal/desktop-macos-universal.tar" \
+            -C "$RUNNER_TEMP/unpacked/desktop-macos-universal"
           mkdir files
-          node scripts/release-files.mjs "$RUNNER_TEMP/unpacked" files "$VERSION" release-android
+          node scripts/release-files.mjs "$RUNNER_TEMP/unpacked" files "$VERSION" \
+            desktop-macos-universal release-signatures-macos release-android
           ls -la files
+      # Once more right before publishing, on top of the digest: the certificate is what counts.
       - name: Check the APK
         run: |
           tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
           "$tools/apksigner" verify --print-certs files/UwUMail-android.apk > "$RUNNER_TEMP/certs.txt"
           grep -qi "certificate SHA-256 digest: $APK_CERTIFICATE_SHA256" "$RUNNER_TEMP/certs.txt" \
             || { echo "::error::The APK isn't signed with UwUMail's certificate"; exit 1; }
+      # Checks both of the Mac's signatures against the key the apps carry, before anything is published.
       - name: Write the update feeds
-        run: node scripts/release-feeds.mjs "$VERSION" "$RUNNER_TEMP/new-feeds" --apk files/UwUMail-android.apk
+        run: |
+          node scripts/release-feeds.mjs "$VERSION" "$RUNNER_TEMP/new-feeds" \
+            --desktop files --macos --apk files/UwUMail-android.apk
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          (cd files && sha256sum UwUMail-android.apk > SHA256SUMS.txt)
+          files=(
+            UwUMail-macos-universal.dmg
+            UwUMail-android.apk
+            # For the in-app updater only.
+            UwUMail-update-macos-universal
+          )
+          # Checksums for everyone who downloads a file by hand.
+          (cd files && sha256sum "${files[@]}" > SHA256SUMS.txt)
           cat files/SHA256SUMS.txt
           node scripts/release-notes.mjs "$VERSION" > "$RUNNER_TEMP/notes.md"
           cat >> "$RUNNER_TEMP/notes.md" <<'EOF'
 
           ## Downloads
 
-          Android: `UwUMail-android.apk`. `SHA256SUMS.txt` lists its checksum.
+          | | |
+          | --- | --- |
+          | macOS (Intel & Apple chip) | `UwUMail-macos-universal.dmg` |
+          | Android | `UwUMail-android.apk` |
+
+          **macOS:** UwUMail has no Apple developer ID, so macOS blocks the setup the first time.
+          Open it once, then *System Settings → Privacy & Security → Open Anyway*. /
+          UwUMail hat keine Apple-Entwickler-ID, macOS blockiert das Setup beim ersten Start. Einmal öffnen,
+          dann *Systemeinstellungen → Datenschutz & Sicherheit → Trotzdem öffnen*.
+
+          The `UwUMail-update-…` file is for the updater inside UwUMail; you don't need it. /
+          Die `UwUMail-update-…`-Datei holt sich UwUMail für seine Updates, du brauchst sie nicht.
+
+          `SHA256SUMS.txt` lists the checksum of every file. / `SHA256SUMS.txt` enthält die Prüfsumme jeder Datei.
           EOF
           flags=(--latest)
           case "$VERSION" in *-*) flags=(--prerelease) ;; esac
-          gh release create "v$VERSION" files/UwUMail-android.apk files/SHA256SUMS.txt \
+          gh release create "v$VERSION" "${files[@]/#/files/}" files/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag --title "UwUMail $VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
