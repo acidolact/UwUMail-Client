@@ -63,9 +63,12 @@ device. Smaller limits found while fixing are listed under "Known limitations".
   without the one-time code, and the app lock, cancelling or a new transfer clears them. A code
   that arrives just as the lock comes up can stay, encrypted, until the next cancel or transfer.
 - **Where a password may also go.** After an import the password of a mailbox also goes over HTTPS
-  to the CalDAV and CardDAV addresses on the site of its servers and, for a mailbox on a UwUMail
-  server, to its JMAP address for sender pictures, as for a mailbox added by hand. The preview says
-  so.
+  to the CalDAV and CardDAV addresses on the sites of its servers. For a mailbox on a UwUMail server
+  it also goes to its JMAP address for sender pictures and for images in mail, that is the remote
+  images in that mailbox's mail and their sizes. An IMAP mailbox signs in for these pictures at the
+  JMAP address kept with it or, without one, at `/.well-known/jmap` on its IMAP server, and the
+  password stays on the site of that address. All this is as for a mailbox added by hand. The
+  preview says so.
 - **Showing the codes.** Linux, iPhone and iPad can't keep a window out of screenshots; the screen
   says so. On a phone without a screen lock the confirmation is a native question, not an unlock.
   While the codes are being prepared (a few seconds) the app lock doesn't interrupt; codes that
