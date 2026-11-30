@@ -18,7 +18,7 @@ use crate::assist::prompts::{self, ComposeRequest, Prompt, SUBJECT_MARK};
 use crate::assist::provider::{self, ProviderKind};
 use crate::assist::validate::{self, EventContext};
 use crate::assist::{Feature, Label, StreamEvent, StreamSink, discover, foreign, server, signals, spam};
-use crate::store::{LabelExample, LabelHeaders, LabelLogRecord, LabelShot};
+use crate::store::{LabelExample, LabelHeaders, LabelLogRecord, LabelRunLabel, LabelRunRecord, LabelShot};
 
 /// At most this much picture text goes along when the assistant reads a mail's appointments.
 const IMAGE_TEXT_CHARS: usize = 8_000;
@@ -34,6 +34,22 @@ const MAX_THREAD_MAILS: usize = 20;
 /// Label log entries are kept this long, and at most this many.
 const LOG_DAYS: i64 = 400;
 const LOG_KEPT: usize = 20_000;
+/// A provider's and a model's name in the journal of passes, at most.
+const RUN_PROVIDER_CHARS: usize = 60;
+const RUN_MODEL_CHARS: usize = 200;
+/// The assistant's error types the journal of passes names; any other is `other`.
+const RUN_ERROR_KINDS: [&str; 10] = [
+    "assistUnavailable",
+    "overQuota",
+    "providerFailed",
+    "notFound",
+    "forbidden",
+    "consentRequired",
+    "invalidArguments",
+    "invalidProperties",
+    "serverFail",
+    "cancelled",
+];
 /// A deleted label comes off at most this many mails, this many at a time, each batch given this
 /// long and all of them together about as long as the last.
 const UNLABEL_AT_MOST: usize = 20_000;
@@ -1722,13 +1738,14 @@ impl Engine {
     /// leave in doubt, held to the facts read from the mail, and at most a main label and a second
     /// one; labels on the mail count against those two, none is taken off. Without a model, or
     /// when it fails after the cheap ways were sure of something, their labels go on alone. Logs
-    /// each label set and answers their ids.
+    /// each label set and answers their ids. `note` is filled on the way for the journal of passes.
     async fn label_message(
         &self,
         message: &Message,
         labels: &[Label],
         run: &mut LabelRun,
         ai: Option<&Target>,
+        note: &mut LabelRunNote,
     ) -> Result<Vec<String>> {
         if labels.iter().all(|label| !label.auto) {
             return Ok(Vec::new());
@@ -1789,13 +1806,16 @@ impl Engine {
                 asked.retain(|id| knowledge.senders.get(id).is_none_or(|count| *count >= 0));
             }
             if !asked.is_empty() {
-                match self.ask_labels(message, labels, &asked, &facts, &candidates, run, target).await {
+                match self.ask_labels(message, labels, &asked, &facts, &candidates, run, target, note).await {
                     Ok((verdicts, used)) => {
                         from_model = uwumail_labels::ai_candidates(&views, &facts, &asked, &verdicts, &candidates);
                         who = Some(used);
                     }
                     Err(error) if sure.is_empty() => return Err(error),
-                    Err(error) => tracing::debug!("The model gave no labels, keeping the sure ones: {error}"),
+                    Err(error) => {
+                        note.error = Some(run_error(&error));
+                        tracing::debug!("The model gave no labels, keeping the sure ones: {error}");
+                    }
                 }
             }
         }
@@ -1805,6 +1825,19 @@ impl Engine {
         }
         let wanted: HashMap<String, bool> = chosen.iter().map(|d| (d.keyword.clone(), true)).collect();
         self.apply_keywords(std::slice::from_ref(&message.id), &wanted).await?;
+        // They are on the mail now: the journal knows them even if the label log fails below.
+        note.labels = chosen
+            .iter()
+            .filter_map(|decision| {
+                let label = usize::try_from(decision.label_id).ok().and_then(|index| labels.get(index))?;
+                Some(LabelRunLabel {
+                    log_id: None,
+                    id: label.id.clone(),
+                    name: Some(label.name.clone()),
+                    source: Some(decision.source.as_str().to_string()),
+                })
+            })
+            .collect();
         let mut set = Vec::new();
         for decision in chosen {
             let Some(label) = usize::try_from(decision.label_id).ok().and_then(|index| labels.get(index)) else {
@@ -1815,7 +1848,7 @@ impl Engine {
             if let Some(object) = params.as_object_mut() {
                 object.insert("confidence".into(), json!((decision.confidence * 100.0).round() / 100.0));
             }
-            self.log_label(
+            let log_id = self.log_label(
                 message,
                 label,
                 decision.source.as_str(),
@@ -1824,6 +1857,9 @@ impl Engine {
                 decision.reason,
                 if ai { who.clone() } else { None },
             )?;
+            if let Some(entry) = note.labels.iter_mut().find(|entry| entry.id == label.id) {
+                entry.log_id = Some(log_id);
+            }
             set.push(label.id.clone());
         }
         Ok(set)
@@ -1843,6 +1879,7 @@ impl Engine {
         candidates: &[uwumail_labels::Decision],
         run: &mut LabelRun,
         target: &Target,
+        note: &mut LabelRunNote,
     ) -> Result<(Vec<uwumail_labels::AiVerdict>, (String, String))> {
         let asked_labels: Vec<(i64, &Label)> =
             asked.iter().filter_map(|id| Some((*id, labels.get(usize::try_from(*id).ok()?)?))).collect();
@@ -1854,6 +1891,8 @@ impl Engine {
                 let mail = MailText::from_stored(message, mail::MAX_MAIL_CHARS);
                 let owned: Vec<Label> = asked_labels.iter().map(|(_, label)| (*label).clone()).collect();
                 let arguments = foreign_suggest_arguments(&mail, &owned, &message.keywords, false, None);
+                // From here on the server's model counts as asked, whatever comes of it.
+                note.via = Some("server");
                 let answer = server::call(client, "AssistLabel/suggest", arguments).await?;
                 let verdicts = answer
                     .get("verdicts")
@@ -1874,7 +1913,11 @@ impl Engine {
                     })
                     .collect();
                 let text = |key: &str| answer.get(key).and_then(Value::as_str).unwrap_or_default().to_string();
-                Ok((verdicts, (text("providerName"), text("model"))))
+                let who = (text("providerName"), text("model"));
+                // The server's own words: cut short for the journal, nothing where it said nothing.
+                note.provider_name = run_name(&who.0, RUN_PROVIDER_CHARS);
+                note.model = run_name(&who.1, RUN_MODEL_CHARS);
+                Ok((verdicts, who))
             }
             Target::Device => {
                 let mail = MailText::from_stored(message, mail::LABEL_MAIL_CHARS);
@@ -1908,8 +1951,14 @@ impl Engine {
                 let prompt = prompts::labels(&mail, &list, &facts.for_prompt(), &hints, &shots);
                 let answer = estimate::Answer::Labels { labels: list.len(), suggest_new: false };
                 let typical = estimate::output_tokens(answer, &prompt);
-                let (answer, effective) =
-                    self.device().ask(self.assist_http()?, Feature::AutoLabels, &prompt, typical, None).await?;
+                let http = self.assist_http()?;
+                // Who is asked is noted before the request, so it stays when that fails.
+                note.via = Some("device");
+                if let Ok(Some(chosen)) = self.device().effective(Feature::AutoLabels) {
+                    note.provider_name = run_name(&chosen.provider.name, RUN_PROVIDER_CHARS);
+                    note.model = run_name(&chosen.model, RUN_MODEL_CHARS);
+                }
+                let (answer, effective) = self.device().ask(http, Feature::AutoLabels, &prompt, typical, None).await?;
                 let Some(parsed) = validate::json_answer(&answer.text) else {
                     return Err(Error::assist("providerFailed", "The model's answer had no labels in the asked form."));
                 };
@@ -1933,11 +1982,12 @@ impl Engine {
         params: &Value,
         reason: String,
         who: Option<(String, String)>,
-    ) -> Result<()> {
+    ) -> Result<String> {
         let _ = self.inner.store.forget_label_log_before(now_secs() - LOG_DAYS * 86_400, LOG_KEPT);
         let (provider_name, model) = who.unzip();
+        let id = format!("l{}", uuid::Uuid::new_v4().simple());
         self.inner.store.insert_label_log(&LabelLogRecord {
-            id: format!("l{}", uuid::Uuid::new_v4().simple()),
+            id: id.clone(),
             account_id: message.account_id.clone(),
             message_id: message.id.clone(),
             label_id: label.id.clone(),
@@ -1951,7 +2001,39 @@ impl Engine {
             model,
             created_at: now_secs(),
             undone: false,
-        })
+        })?;
+        Ok(id)
+    }
+
+    /// Writes one pass of the labels over one mail into the journal. A failure here never stops
+    /// the labels.
+    fn keep_label_run(&self, message: &Message, trigger: &str, skipped: Option<&str>, note: LabelRunNote) {
+        let outcome = if !note.labels.is_empty() {
+            "labelled"
+        } else if note.error.is_some() {
+            "failed"
+        } else {
+            "none"
+        };
+        let now = now_secs();
+        let _ = self.inner.store.forget_label_runs_before(now - LOG_DAYS * 86_400, LOG_KEPT);
+        let run = LabelRunRecord {
+            id: format!("r{}", uuid::Uuid::new_v4().simple()),
+            account_id: message.account_id.clone(),
+            message_id: message.id.clone(),
+            created_at: now,
+            trigger: trigger.into(),
+            outcome: outcome.into(),
+            via: note.via.map(String::from),
+            provider_name: note.provider_name,
+            model: note.model,
+            skipped: skipped.map(String::from),
+            error: note.error,
+            labels: note.labels,
+        };
+        if let Err(error) = self.inner.store.insert_label_run(&run) {
+            tracing::debug!("A pass of the labels couldn't be noted: {error}");
+        }
     }
 
     /// Labels one mail now, with the model when there is one (`AssistLabel/apply`): this device's
@@ -1973,7 +2055,7 @@ impl Engine {
         device.ensure_base_labels(&language)?;
         let labels = device.labels()?;
         let mut run = LabelRun::new(device.non_ai_labels_on().unwrap_or(true));
-        self.label_message(&message, &labels, &mut run, Some(target)).await
+        self.label_message(&message, &labels, &mut run, Some(target), &mut LabelRunNote::default()).await
     }
 
     /// Counts a request of auto-labels to the server that does this device's AI, today's.
@@ -2026,13 +2108,22 @@ impl Engine {
         if labels.iter().all(|label| !label.auto) {
             return;
         }
+        // Why no model is asked although one is switched on, for the journal.
+        let mut skipped = None;
         let mut ai = match ai_on {
             true => match self.foreign_server().await {
                 Ok(Some(client)) => Some(Target::Foreign(client)),
                 Ok(None) if device.effective(Feature::AutoLabels).ok().flatten().is_some() => Some(Target::Device),
                 // Unset without a provider, or the chosen server can't do it now: labels without a
                 // model only.
-                _ => None,
+                Ok(None) => {
+                    skipped = Some("noProvider");
+                    None
+                }
+                Err(_) => {
+                    skipped = Some("serverDown");
+                    None
+                }
             },
             false => None,
         };
@@ -2042,6 +2133,7 @@ impl Engine {
         {
             tracing::debug!("Auto-labels ask no model: {error}");
             ai = None;
+            skipped = Some("consent");
         }
         let Ok(account) = self.inner.store.account(account_id) else { return };
         let Ok(roles) = self.inner.store.message_roles(&message_ids) else { return };
@@ -2060,11 +2152,20 @@ impl Engine {
             if ai.as_ref().is_some_and(|target| !self.ai_labels_left(target)) {
                 tracing::debug!("Auto-labels reached today's limit");
                 ai = None;
+                skipped = Some("limit");
             }
             if ai.is_none() && !non_ai {
-                break;
+                // Nothing can label this mail: the journal says why.
+                self.keep_label_run(&message, "new", skipped, LabelRunNote::default());
+                continue;
             }
-            match self.label_message(&message, &labels, &mut run, ai.as_ref()).await {
+            let mut note = LabelRunNote::default();
+            let result = self.label_message(&message, &labels, &mut run, ai.as_ref(), &mut note).await;
+            if let Err(error) = &result {
+                note.error = Some(run_error(error));
+            }
+            self.keep_label_run(&message, "new", skipped, note);
+            match result {
                 Ok(set) => labelled |= !set.is_empty(),
                 // The server keeps no own keywords: nothing more to do for this mailbox now.
                 Err(error) if error.code == ErrorCode::NotSupported => break,
@@ -2072,6 +2173,7 @@ impl Engine {
                     tracing::debug!("Auto-labels skipped a mail: {error}");
                     if ai.is_some() && error.assist_kind() != Some("providerFailed") {
                         ai = None;
+                        skipped = Some("afterError");
                     }
                 }
             }
@@ -2199,6 +2301,35 @@ impl LabelRun {
         }
         Ok(self.shots.as_deref().unwrap_or_default())
     }
+}
+
+/// What one pass of the labels over one mail did, for the journal. [`Engine::label_message`] fills
+/// it as it goes, so it holds when the pass fails too. Ids, codes and the names of providers,
+/// models and labels only: nothing of the mail, no reason and no message of an error.
+#[derive(Default)]
+struct LabelRunNote {
+    /// The model that was asked: `device` or `server`.
+    via: Option<&'static str>,
+    provider_name: Option<String>,
+    model: Option<String>,
+    error: Option<String>,
+    labels: Vec<LabelRunLabel>,
+}
+
+/// An error as the journal names it: the assistant's type when it is a known one, `other` for any
+/// other of its types (a server may send any text there), else the error's code.
+fn run_error(error: &Error) -> String {
+    let name = match error.assist_kind() {
+        Some(kind) => RUN_ERROR_KINDS.iter().find(|known| **known == kind).map(|known| (*known).to_string()),
+        None => serde_json::to_value(error.code).ok().and_then(|code| code.as_str().map(String::from)),
+    };
+    name.unwrap_or_else(|| "other".into())
+}
+
+/// A provider's or model's name for the journal: one line, cut short, `None` when empty.
+fn run_name(text: &str, max: usize) -> Option<String> {
+    let name = validate::clean(&text.replace('\n', " "), max);
+    (!name.is_empty()).then_some(name)
 }
 
 /// This device's labels as `uwumail_labels` sees them: their index is their id there.
@@ -2537,6 +2668,8 @@ fn parse_capped(raw: &[u8]) -> Option<mail_parser::Message<'_>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    mod label_runs;
 
     #[test]
     fn contact_domains_are_unique_and_sorted() {
@@ -3515,7 +3648,12 @@ Content-Type: text/plain; charset=utf-8\r\n\r\nWir feiern am 12. September um 18
                         .map(|call| {
                             let name = call[0].as_str().unwrap_or_default().to_string();
                             seen.lock().unwrap().push((name.clone(), call[1].clone()));
-                            json!([name, answer(&name, &call[1]), call[2]])
+                            let answered = answer(&name, &call[1]);
+                            // An answer with `methodError` goes out as the method's refusal.
+                            match answered.get("methodError") {
+                                Some(error) => json!(["error", error, call[2]]),
+                                None => json!([name, answered, call[2]]),
+                            }
                         })
                         .collect();
                     json!({ "methodResponses": responses, "sessionState": "s1" })

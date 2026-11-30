@@ -1,6 +1,6 @@
 # UwUMail Privacy Policy
 
-*Last updated: 2026-11-28* · [Deutsche Fassung weiter unten](#datenschutzerklärung-für-uwumail)
+*Last updated: 2026-11-30* · [Deutsche Fassung weiter unten](#datenschutzerklärung-für-uwumail)
 
 UwUMail is an open-source mail, calendar and contacts app for Windows, macOS, Linux, Android, iPhone and iPad,
 developed by Lorin (MinifyX) as a hobby project. This policy covers the UwUMail app. It does not cover the mail
@@ -20,7 +20,12 @@ servers, AI providers or other services you connect to it; their own privacy pol
 - **Mailbox data** in a local database in the app's private data folder: account settings, folders, mail
   (headers, and bodies within the offline period you choose, 90 days by default), contacts, calendars,
   signatures, blocked senders, your labels and the examples you taught them, and AI assistant settings and usage
-  counters. Attachments you open and sender pictures are cached in the same folder.
+  counters. Attachments you open and sender pictures are cached in the same folder. The database also keeps a
+  journal of labelling passes: when, which mailbox and mail (by the app's internal ids), how the pass was started
+  and ended, which labels it set, whether and which provider and model were asked, why none was asked, and a short
+  code if something failed. The journal holds no subject, address, text of a mail, reason for a label, key or error
+  message. Whenever a pass is added, entries older than 400 days and all but the newest 20,000 are removed; removing
+  a mailbox removes its entries.
 - **Passwords, sign-in tokens** (Microsoft, Google) and **AI provider API keys** are kept in the system's secure
   storage: the Keychain on macOS and iOS, Credential Manager on Windows, the Secret Service keyring on Linux, and
   on Android encrypted with a key held in the Android Keystore. They are never written to the database or logs.
@@ -147,7 +152,7 @@ Questions and privacy requests: **<privacy@minifyx.de>**. Public questions can a
 
 # Datenschutzerklärung für UwUMail
 
-*Stand: 28.11.2026*
+*Stand: 30.11.2026*
 
 UwUMail ist eine quelloffene App für Mail, Kalender und Kontakte für Windows, macOS, Linux, Android, iPhone und
 iPad, entwickelt von Lorin (MinifyX) als Hobbyprojekt. Diese Erklärung gilt für die App UwUMail. Sie gilt nicht für
@@ -170,7 +175,13 @@ Datenschutzerklärungen.
   (Kopfzeilen und Inhalte innerhalb des Offline-Zeitraums, den du wählst, standardmäßig 90 Tage), Kontakte,
   Kalender, Signaturen, blockierte Absender, deine Labels und die Beispiele, mit denen du sie angelernt hast, sowie
   Einstellungen und Verbrauchszähler des KI-Assistenten. Geöffnete Anhänge und Absenderbilder werden im selben
-  Ordner zwischengespeichert.
+  Ordner zwischengespeichert. Die Datenbank führt außerdem ein Protokoll der Label-Durchläufe: wann, welches
+  Postfach und welche Mail (über interne Kennungen der App), wie der Durchlauf gestartet wurde und ausging, welche
+  Labels er gesetzt hat, ob und welcher Anbieter und welches Modell gefragt wurden, warum keines gefragt wurde, und
+  einen kurzen Fehlercode, wenn etwas fehlschlug. Das Protokoll enthält keinen Betreff, keine Adresse, keinen Text
+  einer Mail, keine Begründung eines Labels, keinen Schlüssel und keine Fehlermeldung. Mit jedem neuen Durchlauf
+  werden Einträge gelöscht, die älter als 400 Tage sind oder über die neuesten 20.000 hinausgehen; entfernst du ein
+  Postfach, werden seine Einträge gelöscht.
 - **Passwörter, Anmelde-Tokens** (Microsoft, Google) und **API-Schlüssel von KI-Anbietern** liegen im sicheren
   Speicher des Systems: im Schlüsselbund unter macOS und iOS, in der Anmeldeinformationsverwaltung unter Windows,
   im Secret-Service-Schlüsselbund unter Linux und unter Android verschlüsselt mit einem Schlüssel aus dem Android
