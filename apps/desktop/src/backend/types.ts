@@ -153,6 +153,35 @@ export interface ThreadQuery {
   includeFolderIds?: string[];
 }
 
+/** One call counts no more labels than this; ask for more in several calls. */
+export const CHIP_COUNT_LABELS = 200;
+
+/**
+ * What the chips above a list are counted over: the view with the same mailboxes and extra folders
+ * as its list. The chips picked at the moment and the search don't count.
+ */
+export interface ChipQuery {
+  view: MailboxView;
+  /** Count conversations rather than single mails, as the list shows them. */
+  conversations: boolean;
+  /** Only mail from these mailboxes; every mailbox when left out. */
+  accountIds?: string[];
+  /** More folders the unified inbox (and its unread view) takes in besides the inboxes. */
+  includeFolderIds?: string[];
+  /** The label chips to count; only the first CHIP_COUNT_LABELS are. */
+  labels?: LabelRef[];
+}
+
+/** How many rows of a view each chip stands for. */
+export interface ChipCounts {
+  all: number;
+  unread: number;
+  flagged: number;
+  attachments: number;
+  /** One per counted label of the query, in its order. */
+  labels: number[];
+}
+
 /**
  * Where "mark all as read" marks: a view's mail (with the mailboxes and extra folders of its
  * list), or every folder of a mailbox but trash and junk.
