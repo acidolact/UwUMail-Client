@@ -3,12 +3,15 @@
  * scripts; the app listens through the same-origin document (see MessageBody).
  */
 
+import type { FrameColors } from "@/lib/accent";
 import type { Anchor } from "../calendar/state";
 
 /** How a found date looks in the mail: a quiet dotted line, a tint when pointed at or focused. */
-export const DATE_STYLE = `.uwu-date{text-decoration:underline dotted 1.5px;text-decoration-color:#ff4d8d;text-underline-offset:3px;cursor:pointer;border-radius:3px}
-.uwu-date:hover,.uwu-date:focus-visible{background:rgba(255,77,141,.16);outline:none}
-.uwu-date:focus-visible{box-shadow:0 0 0 2px #ff4d8d}`;
+export function dateStyle({ mark, markTint }: FrameColors) {
+  return `.uwu-date{text-decoration:underline dotted 1.5px;text-decoration-color:${mark};text-underline-offset:3px;cursor:pointer;border-radius:3px}
+.uwu-date:hover,.uwu-date:focus-visible{background:${markTint};outline:none}
+.uwu-date:focus-visible{box-shadow:0 0 0 2px ${mark}}`;
+}
 
 /** A found date was clicked or pressed (its mark's index), or somewhere else in the mail (null). */
 export type DateReport = (index: number | null, anchor: Anchor) => void;

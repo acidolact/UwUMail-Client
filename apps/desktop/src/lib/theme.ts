@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { QUERIES, type ResolvedAppearance, useAppearance } from "@uwusuite/design";
+import type { Accent } from "@/lib/accent";
 import { useSettings } from "@/state/settings";
 
 /**
@@ -31,4 +32,12 @@ export function useResolvedTheme(): "light" | "dark" {
   const systemDark = useSystemDark();
   if (setting === "system") return systemDark ? "dark" : "light";
   return setting;
+}
+
+/**
+ * The accent for what can't read the app's variables, such as a mail's frame (lib/accent). There is
+ * no setting for it yet: the app shows the package's pink.
+ */
+export function useAccent(): Accent {
+  return "pink";
 }

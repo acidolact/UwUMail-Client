@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ACCENTS, DEFAULT_ACCENT, isAccent, type Accent } from "./accent";
+import { ACCENTS, DEFAULT_ACCENT, FRAME_COLORS, isAccent, type Accent } from "./accent";
 
 type Variables = Record<string, string>;
 interface Rule {
@@ -108,6 +108,57 @@ function tooWeak(variables: Variables, pairs: readonly (readonly [string, string
 
 const CASES = ACCENTS.flatMap((accent) => LOOKS.map((look) => ({ accent, ...look })));
 const OWN_ACCENTS = ACCENTS.filter((accent) => accent !== "pink");
+
+/** The page and the text of a mail frame (MessageBody's buildDocument). */
+const FRAME = {
+  light: { page: "#ffffff", text: "#1c1420" },
+  dark: { page: "#1c171f", text: "#f8f2f6" },
+} as const;
+const SCHEMES = ["light", "dark"] as const;
+
+describe("accents in a mail frame", () => {
+  it("leave pink as the frame had it", () => {
+    const mark = { mark: "#ff4d8d", markTint: "rgba(255,77,141,.16)" };
+    expect(FRAME_COLORS.pink).toEqual({
+      light: { link: "#c8165f", quote: "#ffd0e2", ...mark },
+      dark: { link: "#ff9dbf", quote: "#4d2338", ...mark },
+    });
+  });
+
+  it.each(OWN_ACCENTS)("%s: take links, quote bar and date marks from accents.css", (accent) => {
+    for (const theme of SCHEMES) {
+      const variables = cascade(accent, { theme, contrast: "normal" });
+      const solid = theme === "light" ? "--uwu-pink-solid" : "--uwu-pink-solid-hover";
+      // Grey links need the grey that stands further apart from the text.
+      const link = accent === "neutral" ? "--uwu-pink" : solid;
+      // A mail darkened for the dark theme keeps the light frame's mark, so that grey is a middle one.
+      const mark = accent === "neutral" && theme === "light" ? "#70737b" : variables["--uwu-pink"]!;
+      const channels = [1, 3, 5].map((at) => parseInt(mark.slice(at, at + 2), 16));
+      expect(FRAME_COLORS[accent][theme]).toEqual({
+        link: variables[link],
+        quote: variables["--uwu-pink-tint-strong"],
+        mark,
+        markTint: `rgba(${channels.join(",")},.16)`,
+      });
+    }
+  });
+
+  it.each(ACCENTS)("%s: links reach AA and date marks 3 to 1", (accent) => {
+    for (const theme of SCHEMES) {
+      const { link, mark } = FRAME_COLORS[accent][theme];
+      expect(ratio(link, FRAME[theme].page)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(mark, FRAME[theme].page)).toBeGreaterThanOrEqual(3);
+      // A light mail darkened for the dark theme still shows the light frame's mark.
+      expect(ratio(mark, FRAME.dark.page)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("keep grey links apart from the text", () => {
+    for (const theme of SCHEMES) {
+      expect(ratio(FRAME_COLORS.neutral[theme].link, FRAME[theme].text)).toBeGreaterThanOrEqual(1.6);
+    }
+  });
+});
 
 describe("accents", () => {
   it("start neutral and know their names", () => {

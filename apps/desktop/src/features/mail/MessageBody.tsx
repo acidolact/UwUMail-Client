@@ -3,6 +3,7 @@ import DOMPurify from "dompurify";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ImageSizeProbe, Message } from "@/backend/types";
 import { useT } from "@/i18n";
+import { FRAME_COLORS, type Accent } from "@/lib/accent";
 import { markMail, type Mark } from "@/lib/dates";
 import type { FontChoice, SenderFonts } from "@/lib/fonts";
 import { escapeHtml, textToHtml } from "@/lib/format";
@@ -12,6 +13,7 @@ import { fontVariables, rewriteElementFonts } from "@/lib/mailFonts";
 import { blockPinchZoom, blocksZoom } from "@/lib/noZoom";
 import { proxyRemoteImages, type ImageProxy } from "@/lib/remoteImages";
 import { SAFE_LINK_MARKER, unwrapSafeLink, unwrapSafeLinkElement, unwrappedText } from "@/lib/safeLinks";
+import { useAccent } from "@/lib/theme";
 import type { MailAppearance } from "@/state/settings";
 import { hideLinkStatus, keepFrameOnMail, watchLinks } from "./linkEvents";
 import { FIT_ID, fitAndZoom } from "./mailZoom";
@@ -19,7 +21,7 @@ import { darkenImages, type RemoteImageLoader } from "./darkImages";
 import { darkenDocument, decide, declaresDarkMode, forceColorSchemeQueries, measure } from "./darkMode";
 import { forwardFrameKeys } from "./readerKeys";
 import { useMailFonts } from "./useMailFonts";
-import { DATE_STYLE, watchDates, type DateReport } from "../dates/frameDates";
+import { dateStyle, watchDates, type DateReport } from "../dates/frameDates";
 import { deferRemotePictures, loadRemotePictures, PICTURE_STYLES, type PictureProgress } from "./remotePictures";
 
 const URL_PATTERN = /\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)"'\]]/g;
@@ -228,9 +230,11 @@ export function buildDocument(
   dateMarks: readonly Mark[] = [],
   deferPictures = false,
   fonts: MailFonts = SYSTEM_FONTS,
+  accent: Accent = "pink",
 ) {
   const isHtml = message.bodyHtml !== null;
   const dark = variant === "dark";
+  const colors = FRAME_COLORS[accent][variant];
   const defer = isHtml && allowRemote && deferPictures;
   // Found dates are wrapped first, in the same markup they were found in.
   const marked =
@@ -258,17 +262,17 @@ export function buildDocument(
   const frame = `${fonts.faces ? `${fonts.faces}\n` : ""}:root{color-scheme:${dark ? "dark" : "light"};${variables}}
 html,body{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;overflow:hidden!important;touch-action:pan-x pan-y}
 #${ROOT_ID}{display:flow-root;overflow-x:auto}
-#${FIT_ID}{display:flow-root;width:fit-content;min-width:100%}${dateMarks.length > 0 ? `\n${DATE_STYLE}` : ""}`;
+#${FIT_ID}{display:flow-root;width:fit-content;min-width:100%}${dateMarks.length > 0 ? `\n${dateStyle(colors)}` : ""}`;
   // HTML mail brings its own design: keep the sender's sizes and weights and only give it paper,
   // some breathing room and a font where it names none (the engine's default would be Times).
   const html = `body{background:${dark ? "#1c171f" : "#ffffff"};color:${dark ? "#f8f2f6" : "#1c1420"};font-family:var(--uwu-font)}
 #${ROOT_ID}{padding:16px}
-a{color:${dark ? "#ff9dbf" : "#c8165f"}}`;
+a{color:${colors.link}}`;
   const text = `body{color:${dark ? "#f8f2f6" : "#1c1420"};background:${dark ? "transparent" : "#ffffff"};font:15px/1.6 var(--uwu-font)}
 #${ROOT_ID}{overflow-wrap:anywhere;${dark ? "" : "padding:16px"}}
-a{color:${dark ? "#ff9dbf" : "#c8165f"}}
+a{color:${colors.link}}
 p{margin:0 0 12px}
-blockquote{margin:8px 0;padding-left:12px;border-left:3px solid ${dark ? "#4d2338" : "#ffd0e2"};color:${dark ? "#b3a8b3" : "#716672"}}`;
+blockquote{margin:8px 0;padding-left:12px;border-left:3px solid ${colors.quote};color:${dark ? "#b3a8b3" : "#716672"}}`;
   // The policy comes first, before anything else in the document: the frame may run scripts (see
   // MessageBody), so this is what keeps the mail from running any of its own.
   return `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${csp}">
@@ -413,14 +417,15 @@ export function MessageBody({
   const [height, setHeight] = useState(120);
   const variant = appearance.kind === "dark" ? "dark" : "light";
   const fonts = useMailFonts();
+  const accent = useAccent();
   const html = useMemo(
-    () => buildDocument(message, allowRemote, variant, inlineImages, imageProxy, dateMarks, true, fonts),
-    [message, allowRemote, variant, inlineImages, imageProxy, dateMarks, fonts],
+    () => buildDocument(message, allowRemote, variant, inlineImages, imageProxy, dateMarks, true, fonts, accent),
+    [message, allowRemote, variant, inlineImages, imageProxy, dateMarks, fonts, accent],
   );
   // Remount the frame whenever the look changes: recoloring happens in the
   // loaded document, so an unchanged srcdoc alone wouldn't undo it. Embedded
   // images arriving count as a change too.
-  const signature = `${message.id}|${appearance.kind}|${allowRemote}|${inlineImages?.size ?? 0}|${darkImages}|${fonts.font}|${fonts.senderFonts}|${fonts.faces.length}`;
+  const signature = `${message.id}|${appearance.kind}|${allowRemote}|${inlineImages?.size ?? 0}|${darkImages}|${fonts.font}|${fonts.senderFonts}|${fonts.faces.length}|${accent}`;
   const needsPass = appearance.kind === "auto" || appearance.kind === "darken";
   const [finished, setFinished] = useState<{ signature: string; dark: boolean } | null>(null);
   const done = finished?.signature === signature ? finished : null;
