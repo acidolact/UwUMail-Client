@@ -59,6 +59,10 @@ export const queryKeys = {
   assistEstimate: ["assistEstimate"] as const,
   /** Ollama and LM Studio found on this computer. */
   assistLocalModels: ["assistLocalModels"] as const,
+  /** The mail auto-labels on this device have yet to finish, and what they lately did. */
+  labelActivity: ["labelActivity"] as const,
+  /** The journal of the labels on this device, a page at a time. */
+  labelRuns: ["labelRuns"] as const,
   /** Per mailbox on a UwUMail server: masked addresses and profile picture. */
   serverAccountFeatures: ["serverAccountFeatures"] as const,
   maskedAddresses: (accountId: string) => ["maskedAddresses", accountId] as const,
@@ -647,6 +651,17 @@ export function useUpdateSettings() {
   }, [updateChecks]);
 }
 
+/**
+ * The labels' activity and journal load again. A query's first load would also answer for an event
+ * that arrives while it runs, with what it may have read before: it is called off first.
+ */
+function reloadLabelRuns(client: QueryClient) {
+  for (const queryKey of [queryKeys.labelActivity, queryKeys.labelRuns]) {
+    void client.cancelQueries({ queryKey, predicate: (query) => query.state.data === undefined });
+    void client.invalidateQueries({ queryKey });
+  }
+}
+
 /** Keeps queries fresh when the engine reports changes. Mount once. */
 export function useBackendEvents() {
   const client = useQueryClient();
@@ -735,6 +750,8 @@ export function useBackendEvents() {
           useUpdates.getState().setReady({ version: event.version, notes: event.notes });
           break;
         case "mail:changed":
+          // The journal of the labels shows each mail's thread and subject, while it is stored.
+          reloadLabelRuns(client);
           void client.invalidateQueries({ queryKey: queryKeys.threads });
           // The open conversation too: a reply or a draft may have joined it. Unchanged data keeps its objects.
           void client.invalidateQueries({ queryKey: queryKeys.thread });
@@ -766,6 +783,8 @@ export function useBackendEvents() {
           void client.invalidateQueries({ queryKey: queryKeys.accounts });
           break;
         case "accounts:changed":
+          // A removed mailbox takes its passes with it.
+          reloadLabelRuns(client);
           void client.invalidateQueries({ queryKey: queryKeys.accounts });
           void client.invalidateQueries({ queryKey: queryKeys.folders });
           void client.invalidateQueries({ queryKey: queryKeys.identities });
@@ -791,7 +810,12 @@ export function useBackendEvents() {
           void client.invalidateQueries({ queryKey: queryKeys.calendars });
           void client.invalidateQueries({ queryKey: queryKeys.calendarEvents });
           break;
+        case "labeling:changed":
+          reloadLabelRuns(client);
+          break;
         case "assist:changed":
+          // An undone or deleted label shows in the journal too.
+          reloadLabelRuns(client);
           for (const key of [
             queryKeys.assistScopes,
             queryKeys.assistFeatures,
