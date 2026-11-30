@@ -18,7 +18,8 @@ mod send_later;
 mod shared;
 mod shipments;
 pub use assist::{
-    CalibrationRecord, LabelExample, LabelHeaders, LabelLogRecord, LabelShot, ProviderRecord, UsageRecord,
+    CalibrationRecord, LabelExample, LabelHeaders, LabelLogRecord, LabelRunLabel, LabelRunRecord, LabelShot,
+    ProviderRecord, UsageRecord,
 };
 pub use send_later::{HELD_FAILED, HELD_UNSURE, LaterSend, TakenSend};
 pub use shared::{AccountLink, shared_by_sign_in};
@@ -234,6 +235,7 @@ WHERE lower(name) = lower(substr(email, instr(email, '@') + 1));
 -- to carry the synced settings.
 ALTER TABLE accounts ADD COLUMN from_transfer INTEGER NOT NULL DEFAULT 0;
 "#,
+    assist::LABEL_RUNS_MIGRATION,
 ];
 
 /// What this device remembers about one calendar.
@@ -2699,6 +2701,64 @@ Content-Disposition: attachment; filename=a.pdf\r\nContent-Transfer-Encoding: ba
         assert!(store.label_senders("leni@x.example").unwrap().is_empty());
         assert_eq!(store.label_senders("tom@x.example").unwrap().get("g1"), Some(&-1));
         assert_eq!(store.label_senders("ana@x.example").unwrap().get("g1"), Some(&1));
+    }
+
+    fn label_run(id: &str, account_id: &str) -> LabelRunRecord {
+        LabelRunRecord {
+            id: id.into(),
+            account_id: account_id.into(),
+            message_id: "m1".into(),
+            created_at: 1,
+            trigger: "new".into(),
+            outcome: "none".into(),
+            via: None,
+            provider_name: None,
+            model: None,
+            skipped: None,
+            error: None,
+            labels: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn the_label_journal_comes_to_a_database_from_before() {
+        let conn = Connection::open_in_memory().unwrap();
+        // The database as it was before the journal, with a mailbox and an entry of the label log.
+        let before = MIGRATIONS.iter().position(|m| *m == assist::LABEL_RUNS_MIGRATION).unwrap();
+        for migration in &MIGRATIONS[..before] {
+            conn.execute_batch(migration).unwrap();
+        }
+        conn.pragma_update(None, "user_version", before as i64).unwrap();
+        conn.execute_batch(
+            "INSERT INTO accounts (id, name, email, display_name, color, auth, username, imap_host,
+                 imap_port, imap_security, smtp_host, smtp_port, smtp_security, created_at)
+             VALUES ('acc', 'Leni', 'leni@example.org', 'Leni', 'pink', 'password', 'leni@example.org',
+                 'imap.example.org', 993, 'tls', 'smtp.example.org', 465, 'tls', 1);
+             INSERT INTO assist_label_log (id, account_id, message_id, label_id, name, keyword, reason, created_at)
+             VALUES ('l1', 'acc', 'm1', 'g1', 'Rechnungen', 'rechnungen', '', 1);",
+        )
+        .unwrap();
+        let store = Store::init(conn).unwrap();
+        assert_eq!(store.accounts().unwrap().len(), 1);
+        assert_eq!(store.label_log(None, 10).unwrap().len(), 1, "the label log from before stays");
+        assert!(store.label_runs(10).unwrap().is_empty());
+        store.insert_label_run(&label_run("r1", "acc")).unwrap();
+        assert_eq!(store.label_runs(10).unwrap(), [label_run("r1", "acc")]);
+        let version: i64 = store.conn().query_row("PRAGMA user_version", [], |row| row.get(0)).unwrap();
+        assert_eq!(version, MIGRATIONS.len() as i64);
+    }
+
+    #[test]
+    fn a_removed_account_takes_its_label_journal_along() {
+        let (store, _, _, _) = store_with_account();
+        let other =
+            AccountRecord { id: "other".into(), email: "mini@other.example".into(), ..store.account("acc").unwrap() };
+        store.insert_account(&other).unwrap();
+        store.insert_label_run(&label_run("r1", "acc")).unwrap();
+        store.insert_label_run(&label_run("r2", "other")).unwrap();
+        assert!(store.insert_label_run(&label_run("r3", "gone")).is_err(), "no mailbox, no entry");
+        store.delete_account("acc").unwrap();
+        assert_eq!(store.label_runs(10).unwrap(), [label_run("r2", "other")]);
     }
 
     #[test]

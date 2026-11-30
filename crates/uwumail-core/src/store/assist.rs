@@ -3,6 +3,7 @@
 //! model set, and what was used per day. Also the own keywords of messages, which labels are.
 
 use rusqlite::{OptionalExtension, params};
+use serde::{Deserialize, Serialize};
 
 use super::Store;
 use crate::assist::Label;
@@ -158,6 +159,29 @@ CREATE TABLE label_shots (
 pub(super) const PREVIOUS_DESCRIPTION_MIGRATION: &str =
     "ALTER TABLE assist_labels ADD COLUMN previous_description TEXT;";
 
+/// The journal of the labels' passes over mail of this device: one row per pass and mail, with who
+/// started it, how it ended, whether and which model was asked, and the labels it set (JSON). Ids,
+/// names of providers, models and labels, and codes only: no subject, no address, nothing of the
+/// mail's text, no reason of a label and no message of an error.
+pub(super) const LABEL_RUNS_MIGRATION: &str = r#"
+CREATE TABLE assist_label_runs (
+    id TEXT PRIMARY KEY,
+    account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    message_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    started_by TEXT NOT NULL,
+    outcome TEXT NOT NULL,
+    via TEXT,
+    provider_name TEXT,
+    model TEXT,
+    skipped TEXT,
+    error TEXT,
+    labels TEXT NOT NULL DEFAULT '[]'
+);
+CREATE INDEX assist_label_runs_by_message ON assist_label_runs (message_id);
+CREATE INDEX assist_label_runs_by_time ON assist_label_runs (created_at DESC);
+"#;
+
 /// Calls kept per provider, model and feature for calibration.
 const CALIBRATION_KEPT: i64 = 50;
 
@@ -231,6 +255,47 @@ pub struct LabelLogRecord {
     pub undone: bool,
 }
 
+/// One pass of the labels over one mail, as the journal keeps it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LabelRunRecord {
+    pub id: String,
+    pub account_id: String,
+    pub message_id: String,
+    pub created_at: i64,
+    /// Who started it: `new` (mail that came in), `now` (asked for) or `again` ("Label again").
+    pub trigger: String,
+    /// `labelled`, `none` (no label set), `checked` (a model judged, nothing was to be set) or
+    /// `failed`.
+    pub outcome: String,
+    /// The model that was asked: `device` or `server`; `None` when none was asked.
+    pub via: Option<String>,
+    pub provider_name: Option<String>,
+    pub model: Option<String>,
+    /// Why no model was asked although one is switched on: `consent`, `limit`, `noProvider`,
+    /// `serverDown` or `afterError`.
+    pub skipped: Option<String>,
+    /// The code of the kind of error, never its message.
+    pub error: Option<String>,
+    pub labels: Vec<LabelRunLabel>,
+}
+
+/// A label a pass set.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LabelRunLabel {
+    /// Its entry in `assist_label_log`, which undoing it goes by; `None` where a server keeps
+    /// that log.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub log_id: Option<String>,
+    pub id: String,
+    /// `None` where a server answered ids only.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// `ai`, `rule`, `sender`, `detector` or `classifier`; `None` where a server answered ids only.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
+}
+
 /// One row of usage: a day (UTC, `YYYY-MM-DD`), a provider and a feature.
 #[derive(Debug, Clone, PartialEq)]
 pub struct UsageRecord {
@@ -280,6 +345,27 @@ fn log_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<LabelLogRecord> {
         source: row.get(11)?,
         code: row.get(12)?,
         params: row.get(13)?,
+    })
+}
+
+const RUN_COLUMNS: &str = "id, account_id, message_id, created_at, started_by, outcome, via, provider_name, model, \
+                           skipped, error, labels";
+
+fn run_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<LabelRunRecord> {
+    let labels: String = row.get(11)?;
+    Ok(LabelRunRecord {
+        id: row.get(0)?,
+        account_id: row.get(1)?,
+        message_id: row.get(2)?,
+        created_at: row.get(3)?,
+        trigger: row.get(4)?,
+        outcome: row.get(5)?,
+        via: row.get(6)?,
+        provider_name: row.get(7)?,
+        model: row.get(8)?,
+        skipped: row.get(9)?,
+        error: row.get(10)?,
+        labels: serde_json::from_str(&labels).unwrap_or_default(),
     })
 }
 
@@ -1058,6 +1144,58 @@ impl Store {
         Ok(old + beyond)
     }
 
+    // ------------------------------------------------------- label journal
+
+    /// Writes one pass into the journal; its mailbox must exist.
+    pub fn insert_label_run(&self, run: &LabelRunRecord) -> Result<()> {
+        let labels = serde_json::to_string(&run.labels)?;
+        self.conn().execute(
+            &format!(
+                "INSERT INTO assist_label_runs ({RUN_COLUMNS})
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)"
+            ),
+            params![
+                run.id,
+                run.account_id,
+                run.message_id,
+                run.created_at,
+                run.trigger,
+                run.outcome,
+                run.via,
+                run.provider_name,
+                run.model,
+                run.skipped,
+                run.error,
+                labels
+            ],
+        )?;
+        Ok(())
+    }
+
+    /// The latest passes (1 to 500), newest first; of the same second, the one written last.
+    pub fn label_runs(&self, limit: u32) -> Result<Vec<LabelRunRecord>> {
+        let conn = self.conn();
+        let limit = limit.clamp(1, 500);
+        let mut stmt = conn.prepare(&format!(
+            "SELECT {RUN_COLUMNS} FROM assist_label_runs ORDER BY created_at DESC, rowid DESC LIMIT {limit}"
+        ))?;
+        let rows = stmt.query_map([], run_row)?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Journal entries older than `before` (unix seconds) go, and all older than the newest `keep`
+    /// (entries of the same second as the last one kept stay too).
+    pub fn forget_label_runs_before(&self, before: i64, keep: usize) -> Result<usize> {
+        let conn = self.conn();
+        let old = conn.execute("DELETE FROM assist_label_runs WHERE created_at < ?1", [before])?;
+        let beyond = conn.execute(
+            "DELETE FROM assist_label_runs WHERE created_at <
+                (SELECT created_at FROM assist_label_runs ORDER BY created_at DESC LIMIT 1 OFFSET ?1)",
+            [i64::try_from(keep.saturating_sub(1)).unwrap_or(i64::MAX)],
+        )?;
+        Ok(old + beyond)
+    }
+
     // --------------------------------------------------------------- usage
 
     /// Counts one request.
@@ -1440,6 +1578,96 @@ mod tests {
         assert_eq!(store.label_shots().unwrap().len(), 1, "a one-time code mail keeps no example");
         store.forget_label_shots().unwrap();
         assert!(store.label_shots().unwrap().is_empty());
+    }
+
+    fn label_run(id: &str, message_id: &str, created_at: i64) -> LabelRunRecord {
+        LabelRunRecord {
+            id: id.into(),
+            account_id: "acc".into(),
+            message_id: message_id.into(),
+            created_at,
+            trigger: "new".into(),
+            outcome: "none".into(),
+            via: None,
+            provider_name: None,
+            model: None,
+            skipped: None,
+            error: None,
+            labels: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn the_label_journal_keeps_each_pass_and_nothing_of_the_mail() {
+        let (store, id) = store();
+        let silent = LabelRunRecord { skipped: Some("consent".into()), ..label_run("r1", &id, 100) };
+        let set = LabelRunRecord {
+            trigger: "now".into(),
+            outcome: "labelled".into(),
+            via: Some("device".into()),
+            provider_name: Some("Mistral".into()),
+            model: Some("mistral-small-latest".into()),
+            error: Some("providerFailed".into()),
+            labels: vec![
+                LabelRunLabel {
+                    log_id: Some("l1".into()),
+                    id: "g1".into(),
+                    name: Some("Rechnungen".into()),
+                    source: Some("rule".into()),
+                },
+                LabelRunLabel { log_id: None, id: "g2".into(), name: None, source: None },
+            ],
+            ..label_run("r2", &id, 200)
+        };
+        store.insert_label_run(&silent).unwrap();
+        store.insert_label_run(&set).unwrap();
+        assert_eq!(store.label_runs(10).unwrap(), [set, silent]);
+        let json: String = store
+            .conn()
+            .query_row("SELECT labels FROM assist_label_runs WHERE id = 'r2'", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(json, r#"[{"logId":"l1","id":"g1","name":"Rechnungen","source":"rule"},{"id":"g2"}]"#);
+        // There is no column a subject, an address, a text or a reason could go into.
+        let conn = store.conn();
+        let mut stmt = conn.prepare("SELECT name FROM pragma_table_info('assist_label_runs') ORDER BY cid").unwrap();
+        let columns: Vec<String> =
+            stmt.query_map([], |row| row.get(0)).unwrap().collect::<rusqlite::Result<_>>().unwrap();
+        assert_eq!(
+            columns,
+            [
+                "id",
+                "account_id",
+                "message_id",
+                "created_at",
+                "started_by",
+                "outcome",
+                "via",
+                "provider_name",
+                "model",
+                "skipped",
+                "error",
+                "labels"
+            ]
+        );
+    }
+
+    #[test]
+    fn the_label_journal_stays_bounded() {
+        let (store, id) = store();
+        for n in 0..6 {
+            store.insert_label_run(&label_run(&format!("r{n}"), &id, 1000 + n)).unwrap();
+        }
+        let ids = |limit: u32| store.label_runs(limit).unwrap().into_iter().map(|run| run.id).collect::<Vec<_>>();
+        assert_eq!(store.forget_label_runs_before(1001, 3).unwrap(), 3);
+        assert_eq!(ids(10), ["r5", "r4", "r3"]);
+        // Of the same second, the one written last comes first.
+        store.insert_label_run(&label_run("r6", &id, 1005)).unwrap();
+        assert_eq!(ids(10), ["r6", "r5", "r4", "r3"]);
+        assert_eq!(ids(2), ["r6", "r5"]);
+        assert_eq!(ids(0), ["r6"], "at least one");
+        // Age alone also lets entries go.
+        assert_eq!(store.forget_label_runs_before(1005, 20).unwrap(), 2);
+        assert_eq!(ids(10), ["r6", "r5"]);
     }
 
     #[test]
