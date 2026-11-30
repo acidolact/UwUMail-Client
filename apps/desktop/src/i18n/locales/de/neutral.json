@@ -2113,12 +2113,62 @@
       "advertising": "Sieht nach Werbung aus: {{words}}"
     },
     "log": {
-      "title": "Zuletzt gesetzt",
-      "description": "Labels, die von selbst dazukamen, und warum. Rückgängig nimmt eins ab und bringt es dem Label bei.",
       "empty": "Noch nichts.",
       "undone": "rückgängig gemacht",
       "open": "Mail öffnen",
       "more": "Mehr zeigen"
+    },
+    "journal": {
+      "title": "Label-Protokoll",
+      "description": "Was die Labels auf diesem Gerät mit welcher Mail gemacht haben, Neuestes zuerst. Betreff und Absender stammen aus der gespeicherten Mail. Rückgängig nimmt ein Label ab und bringt es dem Label bei.",
+      "serverNote": "Labels, die von selbst dazukamen, und warum. Der Server meldet nur gesetzte Labels: Fehlschläge und Durchläufe ohne Label fehlen hier. Rückgängig nimmt eins ab und bringt es dem Label bei.",
+      "failedOnly": "Nur Fehlschläge",
+      "noFailures": "Keine Fehlschläge.",
+      "loading": "Protokoll wird geladen …",
+      "loadError": "Das Protokoll lässt sich gerade nicht laden.",
+      "mailGone": "Mail nicht mehr gespeichert",
+      "unknownLabel": "Unbekanntes Label",
+      "trigger": {
+        "new": "Neue Mail",
+        "now": "Auf Wunsch",
+        "again": "„Neu labeln“"
+      },
+      "outcome": {
+        "labelled": "Labels gesetzt",
+        "none": "Kein Label gesetzt",
+        "checked": "Modell gefragt, es war nichts zu setzen",
+        "failed": "Fehlgeschlagen"
+      },
+      "via": {
+        "device": "Modell angefragt: {{who}}",
+        "deviceUnnamed": "Modell eines Anbieters dieses Geräts angefragt",
+        "server": "Beim UwUMail-Server angefragt: {{who}}",
+        "serverUnnamed": "Beim UwUMail-Server angefragt",
+        "logged": "Modell: {{who}}"
+      },
+      "skipped": {
+        "consent": "Kein Modell gefragt: Das Senden dorthin ist nicht erlaubt.",
+        "limit": "Kein Modell gefragt: Die Tagesgrenze der Label-Anfragen war erreicht.",
+        "noProvider": "Kein Modell gefragt: Für Labels stand kein Modell bereit.",
+        "serverDown": "Kein Modell gefragt: Der gewählte UwUMail-Server konnte das nicht.",
+        "afterError": "Kein Modell gefragt: Bei einer früheren Mail desselben Schwungs gab es einen Fehler."
+      },
+      "errorLine": "Fehler: {{error}}",
+      "error": {
+        "unavailable": "Der Assistent kann das nicht: abgeschaltet, oder kein Modell darf dafür genutzt werden.",
+        "overQuota": "Das Tageslimit des Assistenten war aufgebraucht.",
+        "providerFailed": "Das Modell hat keine brauchbare Antwort gegeben.",
+        "notFound": "Die Mail oder etwas dafür Nötiges wurde nicht gefunden.",
+        "forbidden": "Das ist nicht erlaubt.",
+        "consent": "Das Senden ist noch nicht erlaubt.",
+        "invalid": "Die Anfrage wurde nicht angenommen.",
+        "serverFail": "Beim Server ist ein Fehler aufgetreten.",
+        "cancelled": "Abgebrochen.",
+        "connection": "Server oder Anbieter nicht erreichbar.",
+        "signIn": "Eine neue Anmeldung ist nötig.",
+        "notSupported": "Der Server oder Anbieter unterstützt das nicht.",
+        "other": "Etwas ist schiefgegangen."
+      }
     },
     "chip": {
       "automatic": "Automatisch gesetzt",

@@ -2113,12 +2113,62 @@
       "advertising": "Looks like advertising: {{words}}"
     },
     "log": {
-      "title": "Set lately",
-      "description": "Labels that went on by themselves, and why. Undo takes one off and teaches the label.",
       "empty": "Nothing yet.",
       "undone": "undone",
       "open": "Open mail",
       "more": "Show more"
+    },
+    "journal": {
+      "title": "Label journal",
+      "description": "What the labels on this device did with which mail, newest first. Subject and sender are read from the stored mail. Undo takes a label off and teaches it.",
+      "serverNote": "Labels that went on by themselves, and why. The server only reports labels that were set: failures and passes without a label aren’t shown. Undo takes one off and teaches the label.",
+      "failedOnly": "Failures only",
+      "noFailures": "No failures.",
+      "loading": "Loading the journal…",
+      "loadError": "The journal can’t be loaded right now.",
+      "mailGone": "Mail no longer stored",
+      "unknownLabel": "Unknown label",
+      "trigger": {
+        "new": "New mail",
+        "now": "On request",
+        "again": "“Label again”"
+      },
+      "outcome": {
+        "labelled": "Labels set",
+        "none": "No label set",
+        "checked": "Model asked, nothing was to be set",
+        "failed": "Failed"
+      },
+      "via": {
+        "device": "Asked the model: {{who}}",
+        "deviceUnnamed": "Asked the model of a provider on this device",
+        "server": "Asked the UwUMail server: {{who}}",
+        "serverUnnamed": "Asked the UwUMail server",
+        "logged": "Model: {{who}}"
+      },
+      "skipped": {
+        "consent": "No model asked: sending mail there isn’t allowed.",
+        "limit": "No model asked: the day’s limit of label requests was reached.",
+        "noProvider": "No model asked: none was available for labels.",
+        "serverDown": "No model asked: the chosen UwUMail server couldn’t do it.",
+        "afterError": "No model asked: an earlier mail of the same batch ran into an error."
+      },
+      "errorLine": "Error: {{error}}",
+      "error": {
+        "unavailable": "The assistant can’t do this: it is switched off, or no model may be used for it.",
+        "overQuota": "The assistant’s limit for the day was used up.",
+        "providerFailed": "The model didn’t give a usable answer.",
+        "notFound": "The mail, or something needed for it, wasn’t found.",
+        "forbidden": "This isn’t allowed.",
+        "consent": "Sending isn’t allowed yet.",
+        "invalid": "The request wasn’t accepted.",
+        "serverFail": "The server ran into an error.",
+        "cancelled": "Cancelled.",
+        "connection": "The server or provider couldn’t be reached.",
+        "signIn": "Signing in again is needed.",
+        "notSupported": "The server or provider doesn’t support this.",
+        "other": "Something went wrong."
+      }
     },
     "chip": {
       "automatic": "Set automatically",

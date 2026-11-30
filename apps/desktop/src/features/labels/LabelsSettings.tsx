@@ -1,7 +1,7 @@
 import { Button, Icon, ICONS } from "@uwusuite/design";
 import { useState } from "react";
 import { backend } from "@/backend/backend";
-import type { AssistLabelLogEntry, AssistScope } from "@/backend/types";
+import { type AssistLabelLogEntry, type AssistScope, DEVICE_ASSIST_SCOPE } from "@/backend/types";
 import { useT } from "@/i18n";
 import { formatLongDate } from "@/lib/format";
 import { useAccounts } from "@/lib/queries";
@@ -18,10 +18,12 @@ import {
   useAssistScopes,
   useLabelLogList,
 } from "../assist/useAssist";
+import { LabelJournal } from "./LabelJournal";
 
 /**
  * Settings → Labels: per UwUMail account (its server keeps them) and for this device (the labels
- * of every other mailbox), the labels with what puts them on by themselves, and what did lately.
+ * of every other mailbox), the labels with what puts them on by themselves, and the journal of what
+ * they did.
  * Labels work without any AI provider.
  */
 export function LabelsSettings() {
@@ -55,23 +57,29 @@ export function LabelsSettings() {
               </div>
             )}
             <LabelSettings options={scope.options} />
-            <LabelLog />
+            {scope.kind === "device" ? <LabelJournal /> : <ServerLabelLog />}
           </section>
         </AssistScopeProvider>
       ))}
+      {/* Without a mailbox this device serves, its journal still has the passes asked for by hand. */}
+      {scopes.length > 0 && scopes.every((scope) => scope.kind !== "device") && (
+        <AssistScopeProvider scope={DEVICE_ASSIST_SCOPE}>
+          <LabelJournal hideWhenEmpty />
+        </AssistScopeProvider>
+      )}
     </div>
   );
 }
 
 const SOURCES = ["ai", "rule", "sender", "detector", "classifier", "similar"] as const;
 
-/** The labels put on lately by themselves, newest first: who, why, and undo. */
-function LabelLog() {
+/** The labels a server put on lately by itself, newest first: who, why, and undo. It reports no more. */
+function ServerLabelLog() {
   const { t, i18n } = useT();
   const scope = useAssistScope();
   const { data: labels = [] } = useAssistLabels();
   const [limit, setLimit] = useState(20);
-  const { data: log = [], isPending } = useLabelLogList(limit + 1);
+  const { data: log = [], isPending, isError } = useLabelLogList(limit + 1);
   const [busy, setBusy] = useState<string | null>(null);
   const closeSettings = useUi((s) => s.closeSettings);
   const selectThread = useUi((s) => s.selectThread);
@@ -87,8 +95,15 @@ function LabelLog() {
   };
 
   return (
-    <Section title={t("labels.log.title")} description={t("labels.log.description")}>
-      {!isPending && shown.length === 0 && <p className="text-[13px] text-muted">{t("labels.log.empty")}</p>}
+    <Section title={t("labels.journal.title")} description={t("labels.journal.serverNote")}>
+      {isError && (
+        <p role="alert" className="text-[13px] text-danger-ink">
+          {t("labels.journal.loadError")}
+        </p>
+      )}
+      {!isPending && !isError && shown.length === 0 && (
+        <p className="text-[13px] text-muted">{t("labels.log.empty")}</p>
+      )}
       {shown.length > 0 && (
         <ul className="flex flex-col gap-1.5">
           {shown.map((entry) => {
