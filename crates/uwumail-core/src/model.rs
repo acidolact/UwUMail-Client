@@ -1146,6 +1146,10 @@ pub enum EngineEvent {
         #[serde(skip_serializing_if = "Option::is_none")]
         account_id: Option<String>,
     },
+    /// Which mail waits for auto-labels or is being labelled changed, or a pass asked for by hand
+    /// went into the journal of the labels (see `Engine::assist_label_activity`).
+    #[serde(rename = "labeling:changed")]
+    LabelingChanged {},
     /// Mail sent later was scheduled, changed, stopped or sent (see `send_later`).
     #[serde(rename = "scheduled:changed")]
     ScheduledChanged {},
@@ -1168,6 +1172,7 @@ impl EngineEvent {
             Self::PushChanged { .. } => "push:changed",
             Self::AccountsChanged {} => "accounts:changed",
             Self::AssistChanged { .. } => "assist:changed",
+            Self::LabelingChanged {} => "labeling:changed",
             Self::ScheduledChanged {} => "scheduled:changed",
             Self::SyncFinished { .. } => "sync:finished",
         }

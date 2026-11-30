@@ -1203,6 +1203,35 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
+    /// The failures that still stand: of each mail the latest pass from `since` (unix seconds) on
+    /// that settled something, where that pass failed. A pass settles nothing when it set no label
+    /// because no model was asked. At most `limit`, newest first.
+    pub fn failed_label_runs(&self, since: i64, limit: u32) -> Result<Vec<LabelRunRecord>> {
+        let conn = self.conn();
+        let mut stmt = conn.prepare(&format!(
+            "SELECT {RUN_COLUMNS} FROM (
+                 SELECT {RUN_COLUMNS}, rowid AS place,
+                        row_number() OVER (PARTITION BY message_id ORDER BY created_at DESC, rowid DESC) AS nth
+                 FROM assist_label_runs
+                 WHERE created_at >= ?1 AND (outcome <> 'none' OR skipped IS NULL))
+             WHERE nth = 1 AND outcome = 'failed'
+             ORDER BY created_at DESC, place DESC LIMIT ?2"
+        ))?;
+        let rows = stmt.query_map(params![since, limit], run_row)?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// The latest passes that set a label, at most `limit`, newest first.
+    pub fn labelled_label_runs(&self, limit: u32) -> Result<Vec<LabelRunRecord>> {
+        let conn = self.conn();
+        let mut stmt = conn.prepare(&format!(
+            "SELECT {RUN_COLUMNS} FROM assist_label_runs WHERE outcome = 'labelled'
+             ORDER BY created_at DESC, rowid DESC LIMIT ?1"
+        ))?;
+        let rows = stmt.query_map([limit], run_row)?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
     /// Journal entries older than `before` (unix seconds) go, and all older than the newest `keep`
     /// (entries of the same second as the last one kept stay too).
     pub fn forget_label_runs_before(&self, before: i64, keep: usize) -> Result<usize> {
