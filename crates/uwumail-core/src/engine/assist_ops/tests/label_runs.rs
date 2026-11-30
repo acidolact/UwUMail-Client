@@ -3,6 +3,8 @@
 use super::*;
 use crate::secrets::Secret;
 
+mod manual;
+
 /// Like `fake_model`, with the HTTP status of each answer and its whole body; keeps the requests.
 async fn fake_provider(replies: Vec<(u16, Value)>) -> (String, Arc<Mutex<Vec<String>>>) {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
