@@ -376,6 +376,8 @@
     "listDensity": "Mail-Liste",
     "listDensityDesc": "Kompakt zeigt mehr Mails auf einmal, mit kleinem Bild und zwei Zeilen.",
     "theme": "Design",
+    "accent": "Akzentfarbe",
+    "accentDesc": "Farbe für Schaltflächen, Auswahl und Links. Das Logo und Nyu bleiben pink.",
     "contrast": "Kontrast",
     "contrastDesc": "„Hoch“ zeigt Schrift und Ränder kräftiger. „System“ richtet sich nach deinem Betriebssystem.",
     "motion": "Animationen",
@@ -588,6 +590,13 @@
     "system": "System",
     "light": "Hell",
     "dark": "Dunkel"
+  },
+  "accent": {
+    "neutral": "Neutral",
+    "blue": "Blau",
+    "teal": "Türkis",
+    "violet": "Violett",
+    "pink": "Pink"
   },
   "contrast": {
     "system": "System",

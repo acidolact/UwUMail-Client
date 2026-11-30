@@ -12,6 +12,19 @@ export function isAccent(value: unknown): value is Accent {
 }
 
 /**
+ * The dot beside each choice in Settings -> Appearance, by the app's theme: the accent's
+ * --uwu-pink-solid. The page only has the variables of the accent in use, so the values are written
+ * out here; accent.test.ts compares them with the stylesheets.
+ */
+export const ACCENT_SWATCHES: Record<Accent, Record<"light" | "dark", string>> = {
+  neutral: { light: "#3f434a", dark: "#c9ccd4" },
+  blue: { light: "#2c5c9e", dark: "#8ab4f0" },
+  teal: { light: "#1a636a", dark: "#74c7cf" },
+  violet: { light: "#5a479f", dark: "#b6a6f0" },
+  pink: { light: "#e11d74", dark: "#ff7fac" },
+};
+
+/**
  * The accent in a mail's frame. The frame can't read the app's variables, so the values are written
  * out here; accent.test.ts compares them with styles/accents.css.
  */
