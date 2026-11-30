@@ -886,6 +886,11 @@ export type BackendEvent =
   | { type: "contacts:changed" }
   /** The AI assistant's providers, settings or labels changed, here, on the server or on another device. */
   | { type: "assist:changed"; accountId?: string | null }
+  /**
+   * Which mail waits for auto-labels or is being labelled changed, or a pass asked for by hand went
+   * into the journal of the labels (see `Backend.assistLabelActivity`).
+   */
+  | { type: "labeling:changed" }
   | ({ type: "update:ready" } & UpdateInfo);
 
 /** What the server found out about one remote picture of a mail, see `Backend.imageSizes`. */
@@ -1551,6 +1556,8 @@ export type LabelSource = "ai" | "rule" | "sender" | "detector" | "classifier" |
 export interface AssistLabelLogEntry {
   id: string;
   emailId: string;
+  /** The app's thread of the mail; only a UwUMail server's log names it. */
+  threadId?: string;
   labelId: string;
   name: string;
   keyword: string;
@@ -1566,6 +1573,90 @@ export interface AssistLabelLogEntry {
   /** Who chose it, where the server says (newer servers). */
   providerName: string | null;
   model: string | null;
+}
+
+/** Who started a pass over a mail: new mail, "label recent mail" or "label again". */
+export type LabelRunTrigger = "new" | "now" | "again";
+
+/** How a pass ended: `checked` is a model asked where nothing was to be set. */
+export type LabelRunOutcome = "labelled" | "none" | "checked" | "failed";
+
+/** Whose model was asked: this device's provider, or a server. */
+export type LabelRunVia = "device" | "server";
+
+/** Why no model was asked although one is switched on. */
+export type LabelRunSkip = "consent" | "limit" | "noProvider" | "serverDown" | "afterError";
+
+/** A label a pass set. */
+export interface LabelRunLabel {
+  /** Its entry in the label log, for `undoAssistLabels("device", …)`; null where there is none. */
+  logId: string | null;
+  id: string;
+  /** Null where a server answered ids only; so is `source`. */
+  name: string | null;
+  source: LabelSource | null;
+  undone: boolean;
+}
+
+/** One pass of the labels over one mail, from the journal of this device. */
+export interface LabelRun {
+  id: string;
+  accountId: string;
+  messageId: string;
+  /**
+   * Thread, subject (may be empty) and sender of the mail; null when it is no longer stored, `from`
+   * also when the stored sender can't be read.
+   */
+  threadId: string | null;
+  subject: string | null;
+  from: Address | null;
+  createdAt: string;
+  /** Null for a label set before the journal began, as `via` is then. */
+  trigger: LabelRunTrigger | null;
+  outcome: LabelRunOutcome;
+  /** Null when no model was asked. */
+  via: LabelRunVia | null;
+  providerName: string | null;
+  model: string | null;
+  skipped: LabelRunSkip | null;
+  /** The kind of error, never its message: an assistant's error type, a `BackendErrorCode` or `other`. */
+  error: string | null;
+  labels: LabelRunLabel[];
+}
+
+export interface LabelRunQuery {
+  /** Entries of a page: 100, from 1 to 500. */
+  limit?: number;
+  /** The `next` of an earlier page, for the entries older than that page's. */
+  before?: string | null;
+  failedOnly?: boolean;
+}
+
+/** A page of the journal, newest first. */
+export interface LabelRunPage {
+  entries: LabelRun[];
+  /** For `LabelRunQuery.before`; null when no older entries follow. */
+  next: string | null;
+}
+
+/** A mail auto-labels on this device have yet to finish. */
+export interface LabelPending {
+  messageId: string;
+  threadId: string | null;
+  accountId: string;
+  state: "waiting" | "working";
+}
+
+/**
+ * What a list of mail shows of the labels of this device. A mail can be in more than one of the
+ * lists; the passes come newest first.
+ */
+export interface LabelActivity {
+  pending: LabelPending[];
+  /** Failures of the last 7 days that no later pass settled, at most 200. */
+  failed: LabelRun[];
+  /** The latest passes that set a label, at most 200. */
+  labelled: LabelRun[];
 }
 
 export interface AssistUsageDay {

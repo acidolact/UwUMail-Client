@@ -12,6 +12,7 @@ import { DemoContacts } from "./demo-contacts";
 import { DemoMasked } from "./demo-masked";
 import { blobToDataUrl, companyLogoFrom } from "./pictureBlobs";
 import { DemoInvites } from "./demo-invites";
+import { DemoLabeling } from "./demo-labeling";
 import { DemoSignatures } from "./demo-signatures";
 import { demoImport, demoPreview, demoTransfer } from "./demo-transfer";
 import type { DomainSignatureChange } from "@/lib/domainSignatures";
@@ -45,6 +46,7 @@ import type {
   AssistFeatures,
   AssistLabelInput,
   AssistLabelPatch,
+  LabelRunQuery,
   LabelBase,
   AssistProbeInput,
   AssistProviderInput,
@@ -1784,6 +1786,13 @@ export class DemoBackend implements Backend {
     (mail) => this.assistChanged(null, mail),
     true,
   );
+  /** The demo's auto-labels on this device: what waits, and their journal. */
+  private labeling = new DemoLabeling(
+    lang(),
+    () => this.messages,
+    this.assistDevice,
+    () => this.emit({ type: "labeling:changed" }),
+  );
 
   private assistChanged(accountId: string | null, mail: boolean) {
     this.emit({ type: "assist:changed", accountId });
@@ -2018,7 +2027,23 @@ export class DemoBackend implements Backend {
 
   async assistLabelLog(scope: string, messageIds: string[] | null, limit = 100) {
     await wait(60);
-    return this.assistOf(scope).labelLog(messageIds, limit);
+    const entries = this.assistOf(scope).labelLog(messageIds, limit);
+    if (scope === DEVICE_ASSIST_SCOPE) return entries;
+    // Like the engine: a server's entries also name the app's thread of the mail.
+    return entries.map((entry) => ({
+      ...entry,
+      threadId: this.messages.find((message) => message.id === entry.emailId)?.threadId,
+    }));
+  }
+
+  async assistLabelActivity() {
+    await wait(60);
+    return this.labeling.activity();
+  }
+
+  async assistLabelRuns(query?: LabelRunQuery) {
+    await wait(60);
+    return this.labeling.runs(query);
   }
 
   async undoAssistLabels(scope: string, logIds: string[]) {
@@ -2031,7 +2056,10 @@ export class DemoBackend implements Backend {
     if (!message) throw new AssistError("notFound", "That mail is gone.");
     // Labels are the mailbox's own; the model may be its server's.
     const labels = message.accountId === DEMO_ACCOUNTS[0]!.id ? this.assistServer : this.assistDevice;
-    return labels.suggest(messageId, suggestNew, this.requireConsent(this.assistFor(message.accountId)));
+    const model = this.requireConsent(this.assistFor(message.accountId));
+    const answer = await labels.suggest(messageId, suggestNew, model);
+    this.labeling.judged(messageId, model === this.assistServer ? "server" : "device", answer);
+    return answer;
   }
 
   async applyAssistLabels(messageIds: string[]) {
@@ -2040,10 +2068,25 @@ export class DemoBackend implements Backend {
     );
     const device = messageIds.filter((id) => !server.includes(id));
     if (server.length > 0 || (device.length > 0 && this.serverForOthers())) this.requireConsent(this.assistServer);
-    return {
+    const logged = new Set(this.assistDevice.labelLog(null, 500).map((entry) => entry.id));
+    const labelled = {
       ...(server.length > 0 ? await this.assistServer.apply(server) : {}),
       ...(device.length > 0 ? await this.assistDevice.apply(device) : {}),
     };
+    for (const [id, labelIds] of Object.entries(labelled)) {
+      if (server.includes(id)) {
+        this.labeling.appliedByServer(id, labelIds);
+        continue;
+      }
+      const model = this.assistFor(this.messages.find((message) => message.id === id)!.accountId);
+      this.labeling.appliedHere(
+        id,
+        model === this.assistServer ? "server" : "device",
+        model.getSettings().effective.autoLabels,
+        logged,
+      );
+    }
+    return labelled;
   }
 
   async recentInboxIds(scope: string, limit: number) {
