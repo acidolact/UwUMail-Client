@@ -245,3 +245,100 @@ describe("the settings sync queue", () => {
     expect(server.values).toEqual({ "trustedSenders:@mine.example": true });
   });
 });
+
+describe("a key the server may not know yet", () => {
+  const accent = "appearance.accent";
+
+  /** A queue that has just been refused the accent, by a server that takes the rest. */
+  async function refused() {
+    const server = new FakeServer();
+    server.refuse.add(accent);
+    const device = new FakeDevice({ theme: "light", [accent]: "teal" });
+    const storage = new MemoryStorage();
+    const queue = queueFor(server, device, storage);
+    await queue.start();
+    return { server, device, storage, queue };
+  }
+
+  it("stays here, isn't counted and lets the rest go", async () => {
+    const { server, device, storage, queue } = await refused();
+    expect(server.values).toEqual({ theme: "light" });
+    expect(queue.currentStatus()).toMatchObject({ phase: "ok", pending: 0, refused: 0 });
+    expect(storage.meta?.refused).toEqual([accent]);
+
+    device.values = { ...device.values, theme: "dark" };
+    await queue.localChanged();
+    await queue.flush();
+    await queue.refresh();
+    expect(server.values).toEqual({ theme: "dark" });
+    expect(device.values).toEqual({ theme: "dark", [accent]: "teal" });
+    // Asked once, not with every later write.
+    expect(server.saves.filter((save) => accent in save.patch)).toHaveLength(1);
+  });
+
+  it("leaves other refused keys counted", async () => {
+    const { server, device, queue } = await refused();
+    server.refuse.add("linkDomains:refused.example");
+    device.values = { ...device.values, "linkDomains:refused.example": true };
+    await queue.localChanged();
+    await queue.flush();
+    expect(queue.currentStatus()).toMatchObject({ phase: "ok", refused: 1 });
+  });
+
+  it("goes again after a restart, once the server takes it", async () => {
+    const { server, device, storage, queue } = await refused();
+    queue.stop();
+    server.refuse.clear();
+    await queueFor(server, device, storage).start();
+    expect(server.values).toEqual({ theme: "light", [accent]: "teal" });
+    expect(storage.meta?.refused).toEqual([]);
+  });
+
+  it("is taken as soon as the server holds it", async () => {
+    const { server, device, storage, queue } = await refused();
+    server.refuse.clear();
+    server.write({ [accent]: "violet" });
+    await queue.refresh();
+    expect(device.values[accent]).toBe("violet");
+    expect(storage.meta?.refused).toEqual([]);
+  });
+
+  it("is left out first when the server names no keys", async () => {
+    const server = new FakeServer();
+    const device = new FakeDevice({ theme: "light", tone: "neutral", [accent]: "teal" });
+    const queue = queueFor(server, device, new MemoryStorage(), {
+      transport: {
+        load: () => server.load(),
+        save: async (patch, state) =>
+          accent in patch ? { ok: false, type: "invalidProperties" } : server.save(patch, state),
+      },
+    });
+    await queue.start();
+    expect(server.values).toEqual({ theme: "light", tone: "neutral" });
+    expect(queue.currentStatus()).toMatchObject({ phase: "ok", refused: 0 });
+  });
+
+  it("keeps a freshly updated device from replacing the color picked on another", async () => {
+    const server = new FakeServer();
+    server.write({ theme: "light" });
+    const updated = new FakeDevice({ theme: "light", [accent]: "neutral" });
+    const first = queueFor(server, updated);
+    await first.start();
+    expect(server.values).toEqual({ theme: "light" });
+
+    const chosen = new FakeDevice({ theme: "light", [accent]: "teal" });
+    const second = queueFor(server, chosen);
+    await second.start();
+    expect(server.values[accent]).toBe("teal");
+    await first.refresh();
+    expect(updated.values[accent]).toBe("teal");
+    expect(chosen.values[accent]).toBe("teal");
+
+    // Picked on purpose, neutral travels like any other.
+    updated.values = { ...updated.values, [accent]: "neutral" };
+    await first.localChanged();
+    await first.flush();
+    await second.refresh();
+    expect(chosen.values[accent]).toBe("neutral");
+  });
+});

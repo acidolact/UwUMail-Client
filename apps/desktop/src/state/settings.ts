@@ -88,7 +88,7 @@ export interface Settings {
   listDensity: ListDensity;
   tone: Tone;
   theme: ThemeSetting;
-  /** The color of buttons, selections and links, see lib/accent. This device only. */
+  /** The color of buttons, selections and links, see lib/accent. Follows the account as `appearance.accent`. */
   accent: Accent;
   /** High contrast: follow the system's setting, or override it. This device only. */
   contrast: ContrastSetting;

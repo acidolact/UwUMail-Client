@@ -15,6 +15,7 @@ const template = { name: "Gruss", subject: "Hallo", html: "<p>Liebe Gruesse, {my
 
 /** Another device's settings: everything differs from the defaults and is fine. */
 const other: Partial<Settings> = {
+  accent: "teal",
   accountsOrder: ["mini@uwumail.test", "leni@example.com"],
   assistCurrency: "USD",
   assistRefineEvents: true,
@@ -82,6 +83,12 @@ describe("checking a transfer's settings", () => {
   it.each([null, 7, "nonsense"])("drops %j wherever it comes", (junk) => {
     const received = Object.fromEntries(RECEIVED_FIELDS.map((field) => [field, junk]));
     expect(checkReceivedSettings(received)).toEqual({});
+  });
+
+  it("takes only the app's accents", () => {
+    for (const accent of ["Pink", "rainbow", "#ff0000", "", ["blue"], { accent: "blue" }]) {
+      expect(checkReceivedSettings({ accent })).toEqual({});
+    }
   });
 
   it("drops values of the wrong shape", () => {
@@ -550,6 +557,13 @@ describe("applying a transfer's settings", () => {
   it("keeps this device's order of mailboxes when both together are too many", () => {
     const current = { ...DEFAULT_SETTINGS, accountsOrder: many(200) };
     expect(receivedPatch({ accountsOrder: ["leni@example.com"] }, current).accountsOrder).toEqual(many(200));
+  });
+
+  it.each(["safe", "all"] as const)("brings a color over with the choice %s, never the neutral one", (choice) => {
+    applyReceivedSettings({ accent: "violet" }, choice);
+    expect(useSettings.getState().accent).toBe("violet");
+    applyReceivedSettings({ accent: "neutral" }, choice);
+    expect(useSettings.getState().accent).toBe("violet");
   });
 
   it("leaves alone what a transfer doesn't bring", () => {

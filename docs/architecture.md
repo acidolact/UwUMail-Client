@@ -103,6 +103,14 @@ UwUMail-Webmail:
   offline wait in `localStorage` and go out on the next push, reconnect or retry.
   Keys the server refuses stay on the device.
 
+The accent color (`appearance.accent`) is newer than some servers
+(`NEWER_KEYS`): a server that refuses it still gets the rest, Settings doesn't
+count that refusal, and the queue tries the key again at the next start and takes
+it once the server holds it. A device sends the neutral default only when it was
+picked there, so a freshly updated one replaces nobody's color. The accent is
+part of a settings transfer too (`accent`); there the neutral one leaves the
+receiving device's color as it is.
+
 `state/accountSync.ts` picks the account (Settings → Accounts, "Sync settings";
 first account that can by default, or off), keeps signatures in the local
 database and cleans the ones that come in. Device-only settings (layout,

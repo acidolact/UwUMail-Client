@@ -13,6 +13,7 @@ import {
   diffValues,
   isSignatureKey,
   mergeWithServer,
+  NEWER_KEYS,
   sameValue,
   syncableValues,
   type SettingsPatch,
@@ -51,7 +52,10 @@ export interface SyncMeta {
   state: string | null;
   /** Changes made here that haven't reached the server. */
   pending: SettingsPatch;
-  /** Keys the server refused. They stay on this device until they change here again. */
+  /**
+   * Keys the server refused. They stay on this device until they change here again; one of
+   * `NEWER_KEYS` also gets another chance at the next start and once the server holds it.
+   */
   refused: string[];
   /** Whether the first merge (union of lists) is done. */
   synced: boolean;
@@ -73,7 +77,10 @@ export interface SyncStatus {
   detail?: string;
   /** How many changes are still waiting. */
   pending: number;
-  /** How many keys the server refused (too big, full, not allowed); they stay on this device. */
+  /**
+   * How many keys the server refused (too big, full, not allowed); they stay on this device.
+   * `NEWER_KEYS` don't count.
+   */
   refused: number;
 }
 
@@ -132,7 +139,8 @@ export class SettingsSyncQueue {
     this.retryDelay = this.options.retryMs;
     const stored = options.storage.load();
     if (stored && stored.account === options.account) {
-      this.meta = stored;
+      // A server may have learned a newer key since it refused it.
+      this.meta = { ...stored, refused: stored.refused.filter((key) => !NEWER_KEYS.has(key)) };
     } else {
       const switched = stored !== null && this.options.onAccountSwitch === "server";
       this.meta = { ...emptyMeta(options.account), synced: switched };
@@ -264,6 +272,8 @@ export class SettingsSyncQueue {
     const values = Object.fromEntries(
       Object.entries(syncableValues(server.values)).filter(([key]) => this.inScope(key)),
     );
+    // A newer key the server holds is one it knows by now.
+    this.meta.refused = this.meta.refused.filter((key) => !(NEWER_KEYS.has(key) && key in values));
     const merged = mergeWithServer({
       server: values,
       local,
@@ -301,7 +311,10 @@ export class SettingsSyncQueue {
       }
       if (outcome.type === "invalidProperties") {
         const named = (outcome.properties ?? []).filter((key) => key in batch);
-        this.refuse(named.length > 0 ? named : Object.keys(batch));
+        // Without names, a newer key is the likely reason: it is left out before everything else.
+        const newer = Object.keys(batch).filter((key) => NEWER_KEYS.has(key));
+        const unnamed = newer.length > 0 ? newer : Object.keys(batch);
+        this.refuse(named.length > 0 ? named : unnamed);
         continue;
       }
       if (outcome.type === "tooLarge" || outcome.type === "overQuota") {
@@ -361,7 +374,7 @@ export class SettingsSyncQueue {
       ...change,
       lastSync: this.meta.lastSync,
       pending: Object.keys(this.meta.pending).length,
-      refused: this.meta.refused.length,
+      refused: this.meta.refused.filter((key) => !NEWER_KEYS.has(key)).length,
     };
     this.options.onStatus?.(this.status);
   }

@@ -4,6 +4,7 @@
 // and what lowers a protection or hides something is applied only when the person asked for it.
 
 import type { TransferAccountPreview } from "@/backend/types";
+import { DEFAULT_ACCENT } from "@/lib/accent";
 import { foreignHtml } from "@/lib/safeHtml";
 import {
   ARRANGEMENT,
@@ -129,6 +130,7 @@ const workspaceNames: Check<Settings["workspaceNames"]> = (value) => {
  * setting without a check here is never taken.
  */
 const CHECKS = {
+  accent: synced(KEYED_CHOICES.accent),
   accountsOrder,
   assistCurrency: synced(KEYED_CHOICES.assistCurrency),
   assistRefineEvents: synced(KEYED_CHOICES.assistRefineEvents),
@@ -312,10 +314,13 @@ export function weakenedProtections(
 /**
  * What applying changes: a checked choice replaces this device's; checked list entries, sender
  * appearances and templates are added to its own, which stay as they are. An empty workspace name
- * keeps this device's.
+ * and the neutral accent keep this device's.
  */
 export function receivedPatch(received: unknown, current: Settings): Partial<Settings> {
   const patch = checkReceivedSettings(received);
+  // Every device starts with the neutral accent: arriving, it doesn't replace a color picked here,
+  // which the settings sync would then take away on the other devices too.
+  if (patch.accent === DEFAULT_ACCENT) delete patch.accent;
   for (const field of ["trustedSenders", "linkDomains", "unifiedHidden", "notifyMuted"] as const) {
     const added = patch[field];
     if (added) patch[field] = [...new Set([...current[field], ...added])];
