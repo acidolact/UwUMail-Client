@@ -778,13 +778,32 @@ impl Engine {
         }
         let mut out = Map::new();
         for (account_id, ids) in by_account {
-            match self.send_target(&account_id, Feature::AutoLabels).await? {
+            let target = match self.send_target(&account_id, Feature::AutoLabels).await {
+                Ok(target) => target,
+                Err(error) => {
+                    self.keep_unreached_runs(&account_id, &ids, &error);
+                    return Err(error);
+                }
+            };
+            match target {
                 Target::Server(client) => {
                     let pairs = self.remote_ids(&account_id, &ids)?;
                     let remote: Vec<String> = pairs.iter().map(|(_, r)| r.clone()).collect();
-                    let labeled = server::apply_labels(&client, &remote).await?;
+                    let labeled = match server::apply_labels(&client, &remote).await {
+                        Ok(labeled) => labeled,
+                        Err(error) => {
+                            for (local, _) in &pairs {
+                                let note = LabelRunNote::of_server(None);
+                                self.keep_manual_run(&account_id, local, "now", note, Some(&error));
+                            }
+                            return Err(error);
+                        }
+                    };
                     for (local, remote) in pairs {
-                        if let Some(labels) = labeled.get(&remote) {
+                        let answered = labeled.get(&remote);
+                        let note = LabelRunNote::of_server(answered);
+                        self.keep_manual_run(&account_id, &local, "now", note, None);
+                        if let Some(labels) = answered {
                             out.insert(local, labels.clone());
                         }
                     }
@@ -1952,12 +1971,7 @@ impl Engine {
                 let answer = estimate::Answer::Labels { labels: list.len(), suggest_new: false };
                 let typical = estimate::output_tokens(answer, &prompt);
                 let http = self.assist_http()?;
-                // Who is asked is noted before the request, so it stays when that fails.
-                note.via = Some("device");
-                if let Ok(Some(chosen)) = self.device().effective(Feature::AutoLabels) {
-                    note.provider_name = run_name(&chosen.provider.name, RUN_PROVIDER_CHARS);
-                    note.model = run_name(&chosen.model, RUN_MODEL_CHARS);
-                }
+                self.note_device_asked(note);
                 let (answer, effective) = self.device().ask(http, Feature::AutoLabels, &prompt, typical, None).await?;
                 let Some(parsed) = validate::json_answer(&answer.text) else {
                     return Err(Error::assist("providerFailed", "The model's answer had no labels in the asked form."));
@@ -2007,11 +2021,21 @@ impl Engine {
 
     /// Writes one pass of the labels over one mail into the journal. A failure here never stops
     /// the labels.
-    fn keep_label_run(&self, message: &Message, trigger: &str, skipped: Option<&str>, note: LabelRunNote) {
+    fn keep_label_run(
+        &self,
+        account_id: &str,
+        message_id: &str,
+        trigger: &str,
+        skipped: Option<&str>,
+        note: LabelRunNote,
+    ) {
         let outcome = if !note.labels.is_empty() {
             "labelled"
         } else if note.error.is_some() {
             "failed"
+        } else if trigger == "again" {
+            // "Label again" sets nothing: a model judged, and that was all.
+            "checked"
         } else {
             "none"
         };
@@ -2019,8 +2043,8 @@ impl Engine {
         let _ = self.inner.store.forget_label_runs_before(now - LOG_DAYS * 86_400, LOG_KEPT);
         let run = LabelRunRecord {
             id: format!("r{}", uuid::Uuid::new_v4().simple()),
-            account_id: message.account_id.clone(),
-            message_id: message.id.clone(),
+            account_id: account_id.into(),
+            message_id: message_id.into(),
             created_at: now,
             trigger: trigger.into(),
             outcome: outcome.into(),
@@ -2036,8 +2060,49 @@ impl Engine {
         }
     }
 
+    /// Writes a pass the person started (`now` or `again`) into the journal, with how it ended. A
+    /// refusal for lack of consent is no pass: nothing was sent, the person is asked and the call
+    /// comes again.
+    fn keep_manual_run(
+        &self,
+        account_id: &str,
+        message_id: &str,
+        trigger: &str,
+        mut note: LabelRunNote,
+        error: Option<&Error>,
+    ) {
+        if let Some(error) = error {
+            if error.code == ErrorCode::ConsentRequired {
+                return;
+            }
+            note.error = Some(run_error(error));
+        }
+        self.keep_label_run(account_id, message_id, trigger, None, note);
+    }
+
+    /// A `now` pass that ended before it reached a mailbox's mails, with nobody to ask: each of
+    /// them is noted with that error, the mailbox's own mail excepted.
+    fn keep_unreached_runs(&self, account_id: &str, message_ids: &[String], error: &Error) {
+        let Ok(account) = self.inner.store.account(account_id) else { return };
+        let Ok(messages) = self.inner.store.messages_by_ids(message_ids) else { return };
+        for message in messages.iter().filter(|m| !m.from.email.eq_ignore_ascii_case(&account.email)) {
+            self.keep_manual_run(account_id, &message.id, "now", LabelRunNote::default(), Some(error));
+        }
+    }
+
+    /// Notes that this device's provider is asked now, and which: before the request, so it stays
+    /// when that fails.
+    fn note_device_asked(&self, note: &mut LabelRunNote) {
+        note.via = Some("device");
+        if let Ok(Some(chosen)) = self.device().effective(Feature::AutoLabels) {
+            note.provider_name = run_name(&chosen.provider.name, RUN_PROVIDER_CHARS);
+            note.model = run_name(&chosen.model, RUN_MODEL_CHARS);
+        }
+    }
+
     /// Labels one mail now, with the model when there is one (`AssistLabel/apply`): this device's
-    /// provider, or the server that does its AI. Answers the label ids set.
+    /// provider, or the server that does its AI. Answers the label ids set and notes the pass in
+    /// the journal; the mailbox's own mail gets neither labels nor an entry.
     async fn label_with_ai(&self, message_id: &str, target: &Target) -> Result<Vec<String>> {
         let message = self
             .inner
@@ -2050,12 +2115,20 @@ impl Engine {
         {
             return Ok(Vec::new());
         }
+        let mut note = LabelRunNote::default();
+        let result = self.label_now(&message, target, &mut note).await;
+        self.keep_manual_run(&message.account_id, &message.id, "now", note, result.as_ref().err());
+        result
+    }
+
+    /// The pass of [`Self::label_with_ai`] over a mail that isn't the mailbox's own.
+    async fn label_now(&self, message: &Message, target: &Target, note: &mut LabelRunNote) -> Result<Vec<String>> {
         let device = self.device();
         let language = self.inner.store.assist_setting(LABEL_LANGUAGE)?.unwrap_or_else(|| "en".into());
         device.ensure_base_labels(&language)?;
         let labels = device.labels()?;
         let mut run = LabelRun::new(device.non_ai_labels_on().unwrap_or(true));
-        self.label_message(&message, &labels, &mut run, Some(target), &mut LabelRunNote::default()).await
+        self.label_message(message, &labels, &mut run, Some(target), note).await
     }
 
     /// Counts a request of auto-labels to the server that does this device's AI, today's.
@@ -2156,7 +2229,7 @@ impl Engine {
             }
             if ai.is_none() && !non_ai {
                 // Nothing can label this mail: the journal says why.
-                self.keep_label_run(&message, "new", skipped, LabelRunNote::default());
+                self.keep_label_run(&message.account_id, &message.id, "new", skipped, LabelRunNote::default());
                 continue;
             }
             let mut note = LabelRunNote::default();
@@ -2164,7 +2237,7 @@ impl Engine {
             if let Err(error) = &result {
                 note.error = Some(run_error(error));
             }
-            self.keep_label_run(&message, "new", skipped, note);
+            self.keep_label_run(&message.account_id, &message.id, "new", skipped, note);
             match result {
                 Ok(set) => labelled |= !set.is_empty(),
                 // The server keeps no own keywords: nothing more to do for this mailbox now.
@@ -2186,8 +2259,9 @@ impl Engine {
     // ------------------------------------------------------ label again
 
     /// "Label again": a model judges every label for one mail (also those on it) and, with
-    /// `suggest_new` (default) and when none fits, proposes up to two new labels. Changes nothing.
-    /// The answer is `AssistLabel/suggest`'s with the app's message and label ids.
+    /// `suggest_new` (default) and when none fits, proposes up to two new labels. Changes no label;
+    /// a pass that asked a model, or failed, is noted in the journal. The answer is
+    /// `AssistLabel/suggest`'s with the app's message and label ids.
     pub async fn assist_suggest_labels(
         &self,
         message_id: &str,
@@ -2201,17 +2275,44 @@ impl Engine {
             .messages_by_ids(&[message_id.to_string()])?
             .pop()
             .ok_or_else(|| Error::assist("notFound", "This mail no longer exists."))?;
-        let mut answer = match self.send_target(&message.account_id, Feature::AutoLabels).await? {
+        let account_id = message.account_id.clone();
+        let mut note = LabelRunNote::default();
+        let result = self.suggest_labels(message_id, message, language, suggest_new, &mut note).await;
+        // Without an error and without a model asked there was nothing to judge: no pass.
+        if result.is_err() || note.via.is_some() {
+            self.keep_manual_run(&account_id, message_id, "again", note, result.as_ref().err());
+        }
+        let mut answer = result?;
+        answer["emailId"] = json!(message_id);
+        Ok(answer)
+    }
+
+    /// The answer of [`Self::assist_suggest_labels`] before it names the app's mail; `note` is
+    /// filled on the way for the journal.
+    async fn suggest_labels(
+        &self,
+        message_id: &str,
+        message: Message,
+        language: Option<&str>,
+        suggest_new: bool,
+        note: &mut LabelRunNote,
+    ) -> Result<Value> {
+        Ok(match self.send_target(&message.account_id, Feature::AutoLabels).await? {
             Target::Server(client) => {
                 let (_, remote) = self.remote_id(message_id)?;
                 let arguments = json!({ "emailId": remote, "suggestNew": suggest_new, "language": language });
-                server::call(&client, "AssistLabel/suggest", arguments).await?
+                note.via = Some("server");
+                let answer = server::call(&client, "AssistLabel/suggest", arguments).await?;
+                note.name_server(&answer);
+                answer
             }
             Target::Foreign(client) => {
                 let labels = self.device().labels()?;
                 let mail = self.stored_mail(message_id, mail::MAX_MAIL_CHARS, true).await?;
                 let arguments = foreign_suggest_arguments(&mail, &labels, &message.keywords, suggest_new, language);
+                note.via = Some("server");
                 let answer = server::call(&client, "AssistLabel/suggest", arguments).await?;
+                note.name_server(&answer);
                 foreign_suggestion(answer, &labels, &message.keywords, suggest_new)
             }
             Target::Device => {
@@ -2230,8 +2331,9 @@ impl Engine {
                     estimate::Answer::Labels { labels: labels.len(), suggest_new: new_labels > 0 },
                     &prompt,
                 );
-                let (answer, effective) =
-                    self.device().ask(self.assist_http()?, Feature::AutoLabels, &prompt, typical, None).await?;
+                let http = self.assist_http()?;
+                self.note_device_asked(note);
+                let (answer, effective) = self.device().ask(http, Feature::AutoLabels, &prompt, typical, None).await?;
                 let parsed = validate::json_answer(&answer.text).ok_or_else(|| {
                     Error::assist("providerFailed", "The model's answer had no verdicts in the asked form.")
                 })?;
@@ -2251,9 +2353,7 @@ impl Engine {
                 out.insert("newLabels".into(), serde_json::to_value(proposed)?);
                 Value::Object(out)
             }
-        };
-        answer["emailId"] = json!(message_id);
-        Ok(answer)
+        })
     }
 }
 
@@ -2314,6 +2414,35 @@ struct LabelRunNote {
     model: Option<String>,
     error: Option<String>,
     labels: Vec<LabelRunLabel>,
+}
+
+impl LabelRunNote {
+    /// A pass a mailbox's own server made when asked (`AssistLabel/apply`): it answers label ids
+    /// only. They are its words, so only what is a JMAP id gets in.
+    fn of_server(labeled: Option<&Value>) -> Self {
+        let labels = labeled
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .filter(|id| is_jmap_id(id))
+            .take(local::MAX_LABELS)
+            .map(|id| LabelRunLabel { log_id: None, id: id.into(), name: None, source: None })
+            .collect();
+        Self { via: Some("server"), labels, ..Self::default() }
+    }
+
+    /// Who a server's answer names as asked: its own words, cut short.
+    fn name_server(&mut self, answer: &Value) {
+        let name = |key: &str, max: usize| run_name(answer.get(key).and_then(Value::as_str).unwrap_or_default(), max);
+        self.provider_name = name("providerName", RUN_PROVIDER_CHARS);
+        self.model = name("model", RUN_MODEL_CHARS);
+    }
+}
+
+/// Whether a server's text is a JMAP id (RFC 8620, 1.2): nothing else goes into the journal as one.
+fn is_jmap_id(text: &str) -> bool {
+    (1..=255).contains(&text.len()) && text.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
 }
 
 /// An error as the journal names it: the assistant's type when it is a known one, `other` for any
