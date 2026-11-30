@@ -21,6 +21,9 @@ export function SearchHelp({ onInsert }: { onInsert: (term: string) => void }) {
   return (
     <Menu
       align="end"
+      // Not positioned itself: the popup lines up with the search field around it (MailSearch) and
+      // keeps within its width, so a narrow list column doesn't cut it off.
+      className="pointer-events-auto static! [&>[role=menu]]:max-w-[min(360px,100%)]"
       items={[
         { heading: t("searchHelp.title") },
         ...SEARCH_OPERATORS.map((operator) => ({
