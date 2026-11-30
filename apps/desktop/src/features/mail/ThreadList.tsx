@@ -288,61 +288,14 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
 
         {!searchInTitleBar && <MailSearch />}
 
-        {checked.length > 0 ? (
+        {/* The chips stay in place under the selection bar: they alone give the row its height (a sideways
+            scrollbar adds to it), so ticking mails never moves the list. */}
+        <div className="relative">
           <div
-            className="flex h-9 items-center gap-0.5 rounded-full bg-pink-tint pr-1 pl-1 text-pink-ink"
+            className={clsx("-mx-1 flex gap-2 overflow-x-auto px-1 pb-1", checked.length > 0 && "invisible")}
             role="toolbar"
-            aria-label={t("list.selected", { count: checked.length })}
+            aria-label={t("list.search")}
           >
-            <IconButton icon={ICONS.close} size="sm" label={t("list.clearSelection")} onClick={() => setChecked([])} />
-            <span className="min-w-0 flex-1 truncate px-1 text-[13px] font-bold">
-              {t("list.selected", { count: checked.length })}
-            </span>
-            <IconButton
-              icon={ICONS.archive}
-              size="sm"
-              label={t("reader.archive")}
-              onClick={() => runOnChecked(selection.archive)}
-            />
-            <IconButton
-              icon={ICONS.delete}
-              size="sm"
-              label={info.isTrash ? t("reader.deleteForever") : t("reader.trash")}
-              onClick={() => runOnChecked(selection.trash)}
-            />
-            <IconButton
-              icon={ICONS.unread}
-              size="sm"
-              label={anyUnread ? t("list.markRead") : t("reader.markUnread")}
-              onClick={() => runOnChecked((ids) => selection.read(ids, anyUnread))}
-            />
-            <IconButton
-              icon={ICONS.favorite}
-              size="sm"
-              label={t("reader.flag")}
-              onClick={() => runOnChecked((ids) => selection.flag(ids, !allFlagged))}
-            />
-            <IconButton
-              icon={ICONS.move}
-              size="sm"
-              label={t("reader.move")}
-              onClick={() => runOnChecked(selection.move)}
-            />
-            <IconButton
-              icon={ICONS.label}
-              size="sm"
-              label={t("labels.pick")}
-              onClick={() => useUi.getState().openLabeling({ threadIds: checked })}
-            />
-            <IconButton
-              icon={info.isJunk ? ICONS.notSpam : ICONS.spam}
-              size="sm"
-              label={info.isJunk ? t("reader.notSpam") : t("reader.spam")}
-              onClick={() => runOnChecked((ids) => selection.spam(ids, !info.isJunk))}
-            />
-          </div>
-        ) : (
-          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="toolbar" aria-label={t("list.search")}>
             {FILTERS.map((item) => (
               <Pill key={item} active={filter === item} onClick={() => setFilter(item)}>
                 {t(`filter.${item}`)}
@@ -364,7 +317,66 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
               );
             })}
           </div>
-        )}
+          {checked.length > 0 && (
+            <div
+              className="absolute inset-x-0 top-0 flex h-9 items-center gap-0.5 rounded-full bg-pink-tint pr-1 pl-1 text-pink-ink"
+              role="toolbar"
+              aria-label={t("list.selected", { count: checked.length })}
+            >
+              <IconButton
+                icon={ICONS.close}
+                size="sm"
+                label={t("list.clearSelection")}
+                onClick={() => setChecked([])}
+              />
+              <span className="min-w-0 flex-1 truncate px-1 text-[13px] font-bold">
+                {t("list.selected", { count: checked.length })}
+              </span>
+              <IconButton
+                icon={ICONS.archive}
+                size="sm"
+                label={t("reader.archive")}
+                onClick={() => runOnChecked(selection.archive)}
+              />
+              <IconButton
+                icon={ICONS.delete}
+                size="sm"
+                label={info.isTrash ? t("reader.deleteForever") : t("reader.trash")}
+                onClick={() => runOnChecked(selection.trash)}
+              />
+              <IconButton
+                icon={ICONS.unread}
+                size="sm"
+                label={anyUnread ? t("list.markRead") : t("reader.markUnread")}
+                onClick={() => runOnChecked((ids) => selection.read(ids, anyUnread))}
+              />
+              <IconButton
+                icon={ICONS.favorite}
+                size="sm"
+                label={t("reader.flag")}
+                onClick={() => runOnChecked((ids) => selection.flag(ids, !allFlagged))}
+              />
+              <IconButton
+                icon={ICONS.move}
+                size="sm"
+                label={t("reader.move")}
+                onClick={() => runOnChecked(selection.move)}
+              />
+              <IconButton
+                icon={ICONS.label}
+                size="sm"
+                label={t("labels.pick")}
+                onClick={() => useUi.getState().openLabeling({ threadIds: checked })}
+              />
+              <IconButton
+                icon={info.isJunk ? ICONS.notSpam : ICONS.spam}
+                size="sm"
+                label={info.isJunk ? t("reader.notSpam") : t("reader.spam")}
+                onClick={() => runOnChecked((ids) => selection.spam(ids, !info.isJunk))}
+              />
+            </div>
+          )}
+        </div>
 
         <VerificationCodeBar codes={codes} className="-mx-1 px-1" />
       </header>
