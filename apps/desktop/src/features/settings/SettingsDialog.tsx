@@ -40,6 +40,7 @@ import { accountAddress, hiddenFromUnified } from "@/lib/arrangement";
 import { moveAccount, setHiddenFromUnified, topLevel } from "@/state/arrangement";
 import { searchSharedMailboxes } from "../accounts/SharedMailboxDialogs";
 import { signInAgain, UwumailSignInAgainHint } from "../accounts/SignInAgain";
+import { AccentPicker } from "./AccentPicker";
 import { AccountName } from "./AccountName";
 import { AccountCalendar } from "./AccountCalendar";
 import { AccountContacts } from "./AccountContacts";
@@ -116,6 +117,7 @@ function Appearance() {
           ]}
         />
       </Row>
+      <AccentPicker value={settings.accent} onChange={(accent) => settings.update({ accent })} />
       <Row label={t("settings.contrast")} description={t("settings.contrastDesc")}>
         <Segmented
           label={t("settings.contrast")}

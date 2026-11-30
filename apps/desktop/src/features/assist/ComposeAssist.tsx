@@ -276,7 +276,7 @@ export function ComposeAssistPanel({
         }
         if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) event.stopPropagation();
       }}
-      className="mx-3 mb-2 flex max-h-[48%] min-h-0 shrink-0 animate-fade flex-col overflow-hidden rounded-2xl border border-pink/30 bg-pink-tint/35 shadow-[0_4px_18px_rgb(225_29_116/0.08)]"
+      className="mx-3 mb-2 flex max-h-[48%] min-h-0 shrink-0 animate-fade flex-col overflow-hidden rounded-2xl border border-pink/30 bg-pink-tint/35 shadow-[0_4px_18px_color-mix(in_srgb,var(--uwu-pink-solid)_8%,transparent)]"
     >
       <header className="flex items-center gap-2 px-3.5 pt-2.5 pb-1.5">
         <Icon icon={ICONS.ai} className="shrink-0 text-pink" />
