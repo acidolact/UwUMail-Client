@@ -1681,6 +1681,11 @@
       "applied_other": "{{count}} Mails haben Labels bekommen",
       "appliedNone": "Keine der neuesten Mails passt zu deinen Labels",
       "on": "Labels: {{names}}",
+      "row": {
+        "waiting": "Wartet auf Labels",
+        "working": "Wird gerade gelabelt",
+        "failed": "Labeln fehlgeschlagen"
+      },
       "add": "Label hinzufügen",
       "addShort": "Label",
       "added": "Label „{{name}}“ hinzugefügt",

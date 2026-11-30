@@ -14,6 +14,7 @@ import {
   type AssistAnswer,
   type AssistFeature,
   type AssistLabel,
+  type AssistLabelLogEntry,
   type AssistOptions,
   type AssistScope,
   type AssistStreamHandlers,
@@ -153,6 +154,30 @@ export function useLabelLogList(limit: number, enabled = true) {
   });
 }
 
+/** How much of a server's label log the rows of the mail list read. */
+export const ROW_LABEL_LOG = 200;
+
+/** Rows come and go with every scroll: after a failure, a new one asks again a minute later at the earliest. */
+const restedAfterFailure = (query: { state: { status: string; errorUpdatedAt: number } }) =>
+  query.state.status !== "error" || Date.now() - query.state.errorUpdatedAt >= 60_000;
+
+/**
+ * The newest of a server's label log for the rows of the mail list: one query for all rows of a
+ * server, which a new row asks again once it is a minute old.
+ */
+export function useRowLabelLog<T>(enabled: boolean, select: (entries: AssistLabelLogEntry[]) => T) {
+  const scope = useAssistScope();
+  return useQuery({
+    queryKey: [...queryKeys.assistLabelLog, scope, "latest", ROW_LABEL_LOG],
+    queryFn: () => backend().assistLabelLog(scope, null, ROW_LABEL_LOG),
+    select,
+    enabled,
+    staleTime: 60_000,
+    retryOnMount: restedAfterFailure,
+    refetchOnMount: restedAfterFailure,
+  });
+}
+
 /**
  * The mail auto-labels on this device have yet to finish, and what they lately did. All who use it
  * share one query, fresh until an event of the backend says otherwise (`useBackendEvents`). With
@@ -164,6 +189,9 @@ export function useLabelActivity<T = LabelActivity>(select?: (activity: LabelAct
     queryFn: () => backend().assistLabelActivity(),
     select,
     staleTime: Infinity,
+    // Every row of the mail list uses it: after a failure, an event asks again, or a new row a minute later.
+    retryOnMount: restedAfterFailure,
+    refetchOnMount: restedAfterFailure,
   });
 }
 
