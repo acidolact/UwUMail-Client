@@ -32,7 +32,8 @@ import {
   overlapLines,
 } from "../labels";
 import { assistErrorText, useAssistLabels, useAssistScope, useAssistSettings } from "../useAssist";
-import { Note, Section } from "./common";
+import { Section } from "./common";
+import { LabelingOverview } from "./LabelingOverview";
 
 /** How many of the newest inbox mails "label now" looks at: what `AssistLabel/apply` takes at once. */
 const APPLY_COUNT = 20;
@@ -142,9 +143,7 @@ export function LabelSettings({ options }: { options: AssistOptions }) {
             description={labels.length === 0 ? t("assist.labels.autoNoLabels") : t("assist.labels.autoDesc")}
           />
         )}
-        {auto && settings && !settings.effective.autoLabels && (
-          <Note tone="warning">{t("assist.labels.noProvider")}</Note>
-        )}
+        {settings && <LabelingOverview available={auto} settings={settings} />}
         {auto && labels.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-canvas px-3.5 py-2.5">
             <p className="min-w-[min(100%,14rem)] flex-1 text-[12.5px] text-muted">
