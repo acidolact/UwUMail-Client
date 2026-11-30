@@ -498,6 +498,7 @@ export function toLabelLogEntry(raw: Raw): AssistLabelLogEntry {
   return {
     id: String(raw.id),
     emailId: String(raw.emailId),
+    threadId: asString(raw.threadId) ?? undefined,
     labelId: String(raw.labelId),
     name: asString(raw.name) ?? "",
     keyword: (asString(raw.keyword) ?? "").toLowerCase(),

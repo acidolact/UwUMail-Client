@@ -24,6 +24,9 @@ import type {
   AssistLabelPatch,
   AssistLabelLogEntry,
   AssistLabelSuggestion,
+  LabelActivity,
+  LabelRunPage,
+  LabelRunQuery,
   LabelBase,
   LabelOverlap,
   AssistModels,
@@ -593,6 +596,13 @@ export interface Backend {
   assistLabelLog(scope: string, messageIds: string[] | null, limit?: number): Promise<AssistLabelLogEntry[]>;
   /** Takes labels the model set off again, by log entry. */
   undoAssistLabels(scope: string, logIds: string[]): Promise<void>;
+  /**
+   * The mail auto-labels on this device have yet to finish, and what they lately did. Asks nobody.
+   * The `labeling:changed` event says when to ask again.
+   */
+  assistLabelActivity(): Promise<LabelActivity>;
+  /** The journal of the labels on this device, newest first, a page at a time. Asks nobody. */
+  assistLabelRuns(query?: LabelRunQuery): Promise<LabelRunPage>;
   /**
    * "Label again": the model judges every label for one mail (also those on it) and, when none
    * fits, proposes up to two new ones. Changes nothing; the page applies what the person ticks.

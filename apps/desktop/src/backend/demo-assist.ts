@@ -410,6 +410,23 @@ export class DemoAssist {
     });
   }
 
+  /**
+   * Puts a base label on a mail as the demo's auto-labels did before it started, the model's unless
+   * `how` says otherwise; answers the log entry, null without that mail or label.
+   */
+  seedAutoLabel(
+    emailId: string,
+    base: LabelBase,
+    reason: string,
+    how?: Pick<AssistLabelLogEntry, "source" | "code" | "params">,
+  ): AssistLabelLogEntry | null {
+    const message = this.messages().find((item) => item.id === emailId);
+    const label = this.byBase(base);
+    if (!message || !label) return null;
+    this.label(message, label, reason, how);
+    return structuredClone(this.log[0]!);
+  }
+
   options(): AssistOptions {
     return this.device
       ? { ...structuredClone(OPTIONS), maxProviders: 10, foreignMail: false }

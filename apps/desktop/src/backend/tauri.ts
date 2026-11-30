@@ -64,6 +64,9 @@ import type {
   AssistEventsResult,
   AssistLabelInput,
   AssistLabelPatch,
+  LabelActivity,
+  LabelRunPage,
+  LabelRunQuery,
   LabelBase,
   AssistProviderInput,
   AssistSettingsPatch,
@@ -299,6 +302,7 @@ const EVENT_NAMES = [
   "contacts:changed",
   "update:ready",
   "assist:changed",
+  "labeling:changed",
 ] as const;
 
 export class TauriBackend implements Backend {
@@ -1020,6 +1024,19 @@ export class TauriBackend implements Backend {
 
   async undoAssistLabels(scope: string, logIds: string[]) {
     await call<void>("assist_undo_labels", { scope, logIds });
+  }
+
+  // Both answers are the engine's own shapes, so they need no conversion.
+  assistLabelActivity() {
+    return call<LabelActivity>("assist_label_activity");
+  }
+
+  assistLabelRuns({ limit, before, failedOnly }: LabelRunQuery = {}) {
+    return call<LabelRunPage>("assist_label_runs", {
+      limit: limit ?? null,
+      before: before ?? null,
+      failedOnly: failedOnly ?? false,
+    });
   }
 
   async suggestLabels(messageId: string, language?: string, suggestNew = true) {
