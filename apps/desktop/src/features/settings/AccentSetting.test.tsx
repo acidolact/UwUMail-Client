@@ -4,7 +4,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import type { Message } from "@/backend/types";
 import { i18n } from "@/i18n";
 import { FRAME_COLORS, type Accent } from "@/lib/accent";
-import { SYNCED_FIELDS } from "@/lib/settingsSync";
+import { applyToSettings, settingsToValues, SYNCED_FIELDS } from "@/lib/settingsSync";
 import { useApplyTheme } from "@/lib/theme";
 import { DEFAULT_SETTINGS, useSettings } from "@/state/settings";
 import { MessageBody } from "../mail/MessageBody";
@@ -75,7 +75,9 @@ describe("the accent setting", () => {
     expect(frame().getAttribute("srcdoc")).toContain(`a{color:${FRAME_COLORS.violet.light.link}}`);
   });
 
-  it("stays on this device", () => {
-    expect(SYNCED_FIELDS).not.toContain("accent");
+  it("follows the account as appearance.accent", () => {
+    expect(SYNCED_FIELDS).toContain("accent");
+    expect(settingsToValues({ ...DEFAULT_SETTINGS, accent: "blue" })["appearance.accent"]).toBe("blue");
+    expect(applyToSettings(DEFAULT_SETTINGS, { "appearance.accent": "teal" })).toEqual({ accent: "teal" });
   });
 });

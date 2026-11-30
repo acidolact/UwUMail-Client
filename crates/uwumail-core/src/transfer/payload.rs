@@ -28,6 +28,7 @@ const MAX_URL: usize = 2048;
 /// proxy, updates, background), ones that name accounts or folders by a local id, and unknown
 /// ones. The values are untrusted; the app checks each before using it.
 pub const TRANSFERABLE_SETTINGS: &[&str] = &[
+    "accent",
     "accountsOrder",
     "assistCurrency",
     "assistRefineEvents",

@@ -10,6 +10,7 @@
  * same time never overwrite each other. Removing an entry sets its key to `null`.
  */
 
+import { ACCENTS, DEFAULT_ACCENT } from "@/lib/accent";
 import {
   CURRENCY_CHOICES,
   NYU_ANIMATIONS,
@@ -50,8 +51,15 @@ export const KEYED_CHOICES = {
   detectEvents: "mail.detectEvents",
   nyuAnimations: "nyu.animations",
   attachmentReminder: "compose.attachmentReminder",
+  accent: "appearance.accent",
 } as const;
 export type KeyedChoice = keyof typeof KEYED_CHOICES;
+
+/**
+ * Keys a server may not know yet. One that refuses such a key still takes the rest of the write:
+ * Settings doesn't count it as refused, and the queue tries it again later.
+ */
+export const NEWER_KEYS: ReadonlySet<string> = new Set<string>([KEYED_CHOICES.accent]);
 
 /** Lists that are one key per entry. */
 export const SYNCED_LISTS = ["trustedSenders", "senderAppearance", "linkDomains", "templates"] as const;
@@ -130,6 +138,7 @@ const CHOICES: Record<SyncedChoice | (typeof KEYED_CHOICES)[KeyedChoice], (value
   "mail.detectEvents": isBoolean,
   "nyu.animations": oneOf(...NYU_ANIMATIONS),
   "compose.attachmentReminder": isBoolean,
+  "appearance.accent": oneOf(...ACCENTS),
 };
 
 const ENTRY_MAX = 254;
@@ -610,7 +619,7 @@ export interface MergeResult {
  *
  * - a key changed here and not sent yet wins, and stays pending;
  * - otherwise the server's value wins;
- * - a choice the server doesn't have is sent there;
+ * - a choice the server doesn't have is sent there, except a neutral accent not picked just now;
  * - a list entry the server doesn't have is sent there on the first merge (union), and removed
  *   here later on (another device removed it).
  */
@@ -629,6 +638,9 @@ export function mergeWithServer({ server, local, pending, firstSync, keep }: Mer
     if (there !== null) {
       if (!sameValue(here, there)) apply[key] = there;
     } else if (here !== null) {
+      // Every device starts with the neutral accent, so having it isn't a choice: sent, it would
+      // replace the color picked on another device. Picking it here goes as a pending change.
+      if (key === KEYED_CHOICES.accent && here === DEFAULT_ACCENT) continue;
       if (isChoiceKey(key) || firstSync) stillPending[key] = here;
       else apply[key] = null;
     }
