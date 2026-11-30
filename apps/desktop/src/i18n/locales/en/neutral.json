@@ -376,6 +376,8 @@
     "listDensity": "Mail list",
     "listDensityDesc": "Compact fits more mail on screen, with a small picture and two lines.",
     "theme": "Theme",
+    "accent": "Accent color",
+    "accentDesc": "The color of buttons, selections and links. The logo and Nyu stay pink.",
     "contrast": "Contrast",
     "contrastDesc": "High makes text and outlines stronger. With System, UwUMail follows your operating system.",
     "motion": "Animations",
@@ -588,6 +590,13 @@
     "system": "System",
     "light": "Light",
     "dark": "Dark"
+  },
+  "accent": {
+    "neutral": "Neutral",
+    "blue": "Blue",
+    "teal": "Teal",
+    "violet": "Violet",
+    "pink": "Pink"
   },
   "contrast": {
     "system": "System",

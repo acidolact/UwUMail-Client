@@ -348,3 +348,12 @@ html:root[data-accent="violet"][data-contrast="high"][data-theme="dark"] {
 [data-contrast="high"][data-theme="dark"] .uwu-brand {
   --uwu-pink-solid: #ffa6c9;
 }
+
+/*
+ * Grey link text hardly differs from the text around it, and phones have no pointer: under the
+ * neutral accent, links that otherwise get their underline only when pointed at (text-pink-ink with
+ * hover:underline) keep it all the time.
+ */
+html:root[data-accent="neutral"] .text-pink-ink.hover\:underline {
+  text-decoration-line: underline;
+}

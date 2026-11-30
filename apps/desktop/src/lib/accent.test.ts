@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ACCENTS, DEFAULT_ACCENT, FRAME_COLORS, isAccent, type Accent } from "./accent";
+import { ACCENT_SWATCHES, ACCENTS, DEFAULT_ACCENT, FRAME_COLORS, isAccent, type Accent } from "./accent";
 
 type Variables = Record<string, string>;
 interface Rule {
@@ -157,6 +157,32 @@ describe("accents in a mail frame", () => {
     for (const theme of SCHEMES) {
       expect(ratio(FRAME_COLORS.neutral[theme].link, FRAME[theme].text)).toBeGreaterThanOrEqual(1.6);
     }
+  });
+});
+
+describe("the accent picker's dots", () => {
+  it.each(ACCENTS)("%s: show the accent's solid colour in both themes", (accent) => {
+    for (const theme of SCHEMES) {
+      expect(ACCENT_SWATCHES[accent][theme]).toBe(cascade(accent, { theme, contrast: "normal" })["--uwu-pink-solid"]);
+    }
+  });
+
+  it.each(LOOKS)("$theme, contrast $contrast: every dot shows, also on the chosen one's tint", (look) => {
+    for (const accent of ACCENTS) {
+      const variables = cascade(accent, look);
+      const dot = ACCENT_SWATCHES[accent][look.theme];
+      expect(ratio(dot, variables["--uwu-surface"]!)).toBeGreaterThanOrEqual(3);
+      expect(ratio(dot, variables["--uwu-pink-tint"]!)).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
+
+describe("links under the neutral accent", () => {
+  it("stay underlined, since grey text alone doesn't tell them apart", () => {
+    const css = readFileSync(resolve("src/styles/accents.css"), "utf8");
+    expect(css).toContain(
+      'html:root[data-accent="neutral"] .text-pink-ink.hover\\:underline {\n  text-decoration-line: underline;\n}',
+    );
   });
 });
 
