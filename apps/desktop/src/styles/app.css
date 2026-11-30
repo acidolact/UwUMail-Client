@@ -8,6 +8,7 @@
 @import "@uwusuite/design/tailwind.css";
 @import "@uwusuite/design/font-picker.css";
 @import "./cyrillic.css";
+@import "./accents.css";
 @import "../components/nyu/nyu.css";
 
 /*

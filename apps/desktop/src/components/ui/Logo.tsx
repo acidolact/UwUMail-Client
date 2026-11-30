@@ -42,7 +42,7 @@ export function AppWordmark({ className, hop }: { className?: string; hop?: numb
   return (
     <span className={clsx("inline-flex items-center gap-2", className)}>
       <LogoSymbol className="h-[1em]" hop={hop} />
-      <Wordmark product="Mail" />
+      <Wordmark product="Mail" className="uwu-brand" />
     </span>
   );
 }
