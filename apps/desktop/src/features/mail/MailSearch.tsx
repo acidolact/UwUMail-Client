@@ -53,7 +53,12 @@ export function MailSearch({ compact = false, className }: { compact?: boolean; 
             : "h-10 rounded-full border-transparent bg-canvas pr-[4.5rem] pl-10 text-[13.5px]",
         )}
       />
-      <div className="absolute top-1/2 right-1 flex -translate-y-1/2 items-center">
+      {/*
+       * Lies over the whole field, with no translate or z-index of its own: either would keep the
+       * help's popup under the list's sticky headings and rows. The popup is placed against this box,
+       * so it is never wider than the field.
+       */}
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-end pr-1">
         {compact && !draft && (
           <kbd className="pointer-events-none mr-1 rounded-md border border-hairline px-1.5 font-sans text-[10.5px] font-semibold text-muted">
             {modKey} K
@@ -68,7 +73,13 @@ export function MailSearch({ compact = false, className }: { compact?: boolean; 
           />
         )}
         {draft && (
-          <IconButton icon={ICONS.close} size="sm" label={t("list.clearSearch")} onClick={() => setDraft("")} />
+          <IconButton
+            icon={ICONS.close}
+            size="sm"
+            label={t("list.clearSearch")}
+            onClick={() => setDraft("")}
+            className="pointer-events-auto"
+          />
         )}
       </div>
     </div>
