@@ -7,6 +7,8 @@ import type {
   AccountDomainSignatures,
   LabelCount,
   LabelRef,
+  ChipCounts,
+  ChipQuery,
   BlockedSender,
   Account,
   SharedSearchResult,
@@ -408,6 +410,8 @@ export interface Backend {
   /** Trash and junk only: deletes everything in it for good. Returns how many messages went. */
   emptyFolder(folderId: string): Promise<number>;
   listThreads(query: ThreadQuery): Promise<ThreadPage>;
+  /** How many rows of a view each chip above its list stands for, over the whole view. */
+  chipCounts(query: ChipQuery): Promise<ChipCounts>;
   getThread(threadId: string, conversations: boolean): Promise<ThreadDetail>;
 
   setFlags(messageIds: string[], change: FlagChange): Promise<void>;

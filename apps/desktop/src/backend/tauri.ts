@@ -47,6 +47,8 @@ import type {
   AccountDomainSignatures,
   LabelCount,
   LabelRef,
+  ChipCounts,
+  ChipQuery,
   BlockedSender,
   Account,
   SharedSearchResult,
@@ -698,6 +700,10 @@ export class TauriBackend implements Backend {
 
   listThreads(query: ThreadQuery) {
     return call<ThreadPage>("list_threads", { query });
+  }
+
+  chipCounts(query: ChipQuery) {
+    return call<ChipCounts>("chip_counts", { query });
   }
 
   getThread(threadId: string, conversations: boolean) {

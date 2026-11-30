@@ -1,6 +1,6 @@
 import { AssistError, BackendError, type Backend, type Distribution, type MacIntegration } from "./backend";
 import { DemoAssist } from "./demo-assist";
-import { DEVICE_ASSIST_SCOPE } from "./types";
+import { CHIP_COUNT_LABELS, DEVICE_ASSIST_SCOPE } from "./types";
 import { isDangerous } from "@/lib/attachments";
 import { confirmDangerousFile } from "@/state/dangerousFile";
 import { hasLabel, matchesLabels } from "@/lib/labelFilter";
@@ -34,6 +34,9 @@ import type {
   ShareLevel,
   LabelCount,
   LabelRef,
+  ChipCounts,
+  ChipQuery,
+  ListFilter,
   BlockedSender,
   Account,
   AssistComposeRequest,
@@ -1142,6 +1145,30 @@ export class DemoBackend implements Backend {
     const page = threads.slice(offset, offset + query.limit);
     const next = offset + query.limit;
     return { threads: page, nextCursor: next < threads.length ? String(next) : undefined };
+  }
+
+  async chipCounts(query: ChipQuery): Promise<ChipCounts> {
+    await wait(40);
+    const scope: ThreadQuery = {
+      view: query.view,
+      filter: "all",
+      conversations: query.conversations,
+      accountIds: query.accountIds,
+      includeFolderIds: query.includeFolderIds,
+      limit: 0,
+    };
+    const shown = this.messages.filter((m) => this.inView(m, scope));
+    // As many as listThreads would make rows of them.
+    const rows = (holds: (message: Message) => boolean) =>
+      new Set(shown.filter(holds).map((m) => (query.conversations ? m.threadId : m.id))).size;
+    const filtered = (filter: ListFilter) => rows((m) => this.matchesFilter(m, { ...scope, filter }));
+    return {
+      all: filtered("all"),
+      unread: filtered("unread"),
+      flagged: filtered("flagged"),
+      attachments: filtered("attachments"),
+      labels: (query.labels ?? []).slice(0, CHIP_COUNT_LABELS).map((ref) => rows((m) => hasLabel(m, ref))),
+    };
   }
 
   async getThread(threadId: string, conversations: boolean): Promise<ThreadDetail> {
