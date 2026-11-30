@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Message } from "@/backend/types";
+import { ACCENTS, FRAME_COLORS, type Accent } from "@/lib/accent";
 import { teamsMeetingLink } from "@/lib/outlook";
 import {
   buildDocument,
@@ -241,6 +242,45 @@ describe("remote pictures in the reader", () => {
     const doc = buildPrintDocument(mail, true, new Map(), labels, "today", proxy);
     expect(doc).toContain(`src="${shown("https://cdn.example/hero.jpg")}"`);
     expect(doc).not.toContain("data-uwu-");
+  });
+});
+
+describe("the frame's accent", () => {
+  const mark = { from: 0, to: 5, index: 0, label: "Termin" };
+  const text = { bodyText: "> Hello you" };
+  const html = { bodyHtml: "<p>Hello you</p>" };
+  const build = (patch: Partial<Message>, variant: "light" | "dark", accent?: Accent) =>
+    buildDocument(message(patch), false, variant, new Map(), null, [mark], false, undefined, accent);
+
+  it("is the old pink where no accent is given", () => {
+    const light = build(text, "light");
+    expect(light).toContain("a{color:#c8165f}");
+    expect(light).toContain("border-left:3px solid #ffd0e2;");
+    const dark = build(text, "dark");
+    expect(dark).toContain("a{color:#ff9dbf}");
+    expect(dark).toContain("border-left:3px solid #4d2338;");
+    for (const doc of [light, dark]) {
+      expect(doc).toContain("text-decoration-color:#ff4d8d;");
+      expect(doc).toContain("background:rgba(255,77,141,.16);");
+      expect(doc).toContain("box-shadow:0 0 0 2px #ff4d8d}");
+    }
+    expect(build(html, "light")).toContain("a{color:#c8165f}");
+    expect(build(html, "dark")).toContain("a{color:#ff9dbf}");
+  });
+
+  it.each(ACCENTS)("%s: colours links, the quote bar and found dates in both looks", (accent) => {
+    for (const variant of ["light", "dark"] as const) {
+      const colors = FRAME_COLORS[accent][variant];
+      for (const doc of [build(text, variant, accent), build(html, variant, accent)]) {
+        // Only the colour: the engine's underline stays, so a grey link still reads as one.
+        expect(/^a\{[^}]*\}/m.exec(doc)?.[0]).toBe(`a{color:${colors.link}}`);
+        expect(doc).toContain(`text-decoration-color:${colors.mark};`);
+        expect(doc).toContain(`background:${colors.markTint};`);
+        expect(doc).toContain(`box-shadow:0 0 0 2px ${colors.mark}}`);
+        if (accent !== "pink") expect(doc).not.toMatch(/#c8165f|#ff9dbf|#ffd0e2|#4d2338|#ff4d8d|255,77,141/);
+      }
+      expect(build(text, variant, accent)).toContain(`border-left:3px solid ${colors.quote};`);
+    }
   });
 });
 
