@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { QUERIES, type ResolvedAppearance, useAppearance } from "@uwusuite/design";
 import type { Accent } from "@/lib/accent";
 import { useSettings } from "@/state/settings";
@@ -6,12 +6,17 @@ import { useSettings } from "@/state/settings";
 /**
  * Settings → Darstellung → Design, Kontrast and Animationen, resolved against the system by
  * @uwusuite/design and mirrored onto <html data-theme data-contrast data-motion>, where the styles
- * switch. public/boot.js does the same before the first paint. Call it once, in App.
+ * switch, and the accent color onto data-accent (styles/accents.css). public/boot.js does the same
+ * before the first paint. Call it once, in App.
  */
 export function useApplyTheme(): ResolvedAppearance {
   const theme = useSettings((s) => s.theme);
   const contrast = useSettings((s) => s.contrast);
   const motion = useSettings((s) => s.motion);
+  const accent = useAccent();
+  useEffect(() => {
+    document.documentElement.dataset.accent = accent;
+  }, [accent]);
   return useAppearance({ theme, contrast, motion });
 }
 
@@ -34,10 +39,7 @@ export function useResolvedTheme(): "light" | "dark" {
   return setting;
 }
 
-/**
- * The accent for what can't read the app's variables, such as a mail's frame (lib/accent). There is
- * no setting for it yet: the app shows the package's pink.
- */
+/** The chosen accent, also for what can't read the app's variables, such as a mail's frame (lib/accent). */
 export function useAccent(): Accent {
-  return "pink";
+  return useSettings((s) => s.accent);
 }

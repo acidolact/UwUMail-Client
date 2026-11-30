@@ -82,6 +82,40 @@ describe("contrast setting", () => {
   });
 });
 
+describe("accent setting", () => {
+  afterEach(() => useSettings.setState({ accent: DEFAULT_SETTINGS.accent, theme: DEFAULT_SETTINGS.theme }));
+
+  it("is neutral by default, also for settings saved before there was a choice", async () => {
+    expect(DEFAULT_SETTINGS.accent).toBe("neutral");
+    localStorage.setItem(KEY, JSON.stringify({ state: { theme: "dark" }, version: 1 }));
+    await useSettings.persist.rehydrate();
+    expect(useSettings.getState()).toMatchObject({ theme: "dark", accent: "neutral" });
+  });
+
+  it("is kept on this device and comes back", async () => {
+    useSettings.getState().update({ accent: "pink" });
+    const saved = localStorage.getItem(KEY)!;
+    expect(JSON.parse(saved).state.accent).toBe("pink");
+    useSettings.setState({ accent: "neutral" });
+    localStorage.setItem(KEY, saved);
+    await useSettings.persist.rehydrate();
+    expect(useSettings.getState().accent).toBe("pink");
+  });
+
+  it.each(["rainbow", "Pink", ""])("replaces the unknown value %j with neutral", async (accent) => {
+    useSettings.setState({ accent: "blue" });
+    localStorage.setItem(KEY, JSON.stringify({ state: { accent }, version: 1 }));
+    await useSettings.persist.rehydrate();
+    expect(useSettings.getState().accent).toBe("neutral");
+  });
+
+  it.each([3, null, ["blue"]])("stays neutral for %j", async (accent) => {
+    localStorage.setItem(KEY, JSON.stringify({ state: { accent }, version: 1 }));
+    await useSettings.persist.rehydrate();
+    expect(useSettings.getState().accent).toBe("neutral");
+  });
+});
+
 describe("settings kept on this device", () => {
   afterEach(() => useSettings.setState({ ...DEFAULT_SETTINGS }));
 
