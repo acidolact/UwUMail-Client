@@ -5,6 +5,7 @@ import type { LabelRef, ListFilter, ThreadSummary } from "@/backend/types";
 import type { SceneName } from "@/components/nyu/scenes";
 import { NyuScene } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
+import { chipLabelKey, chipShows, useChipCounts } from "@/lib/chipCounts";
 import {
   flattenThreads,
   useAccounts,
@@ -105,6 +106,15 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
   ];
   // `label:` waits for the labels, rather than briefly finding nothing.
   const query = useThreads(view, filter, searchText, labelFilters, labelNames.length === 0 || labelsLoaded);
+  // Called after the list: the engine counts synchronously, so the rows are asked for first.
+  const counts = useChipCounts(view, chipEntries);
+  // Empty chips hide; "All" and the picked ones stay.
+  const filterChips = FILTERS.filter((item) =>
+    chipShows(counts, counts.filters?.[item], item === "all" || filter === item),
+  );
+  const labelChips = chipEntries.filter((entry) =>
+    chipShows(counts, counts.labels[chipLabelKey(entry)], chipEntry === entry),
+  );
   const loaded = flattenThreads(query.data?.pages);
   const sections = groupedByLabel ? groupByLabel(loaded, labelEntries) : null;
   const codes = useVerificationCodes();
@@ -296,18 +306,19 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
             role="toolbar"
             aria-label={t("list.search")}
           >
-            {FILTERS.map((item) => (
-              <Pill key={item} active={filter === item} onClick={() => setFilter(item)}>
+            {filterChips.map((item) => (
+              <Pill key={item} active={filter === item} count={counts.filters?.[item]} onClick={() => setFilter(item)}>
                 {t(`filter.${item}`)}
               </Pill>
             ))}
-            {chipEntries.length > 0 && <span className="mx-0.5 h-5 w-px shrink-0 self-center bg-line" aria-hidden />}
-            {chipEntries.map((entry) => {
+            {labelChips.length > 0 && <span className="mx-0.5 h-5 w-px shrink-0 self-center bg-line" aria-hidden />}
+            {labelChips.map((entry) => {
               const active = chipEntry === entry;
               return (
                 <Pill
                   key={`${entry.scope}:${entry.label.id}`}
                   active={active}
+                  count={counts.labels[chipLabelKey(entry)]}
                   title={entry.label.description || undefined}
                   onClick={() => setLabelFilter(active ? null : { scope: entry.scope, labelId: entry.label.id })}
                 >
