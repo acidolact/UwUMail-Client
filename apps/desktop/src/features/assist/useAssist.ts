@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import {
   createContext,
   createElement,
@@ -18,6 +18,7 @@ import {
   type AssistScope,
   type AssistStreamHandlers,
   DEVICE_ASSIST_SCOPE,
+  type LabelActivity,
 } from "@/backend/types";
 import { translate } from "@/i18n";
 import { queryKeys } from "@/lib/queries";
@@ -141,13 +142,44 @@ export function useLabelLog(emailId: string, enabled: boolean) {
   });
 }
 
-/** The newest entries of the label log of the current scope. */
-export function useLabelLogList(limit: number) {
+/** The newest entries of the label log of the current scope; a server's scope asks that server. */
+export function useLabelLogList(limit: number, enabled = true) {
   const scope = useAssistScope();
   return useQuery({
     queryKey: [...queryKeys.assistLabelLog, scope, "latest", limit],
     queryFn: () => backend().assistLabelLog(scope, null, limit),
+    enabled,
     staleTime: 30_000,
+  });
+}
+
+/**
+ * The mail auto-labels on this device have yet to finish, and what they lately did. All who use it
+ * share one query, fresh until an event of the backend says otherwise (`useBackendEvents`). With
+ * `select`, a row that reads only `data` renders again only when its own part changes.
+ */
+export function useLabelActivity<T = LabelActivity>(select?: (activity: LabelActivity) => T) {
+  return useQuery({
+    queryKey: queryKeys.labelActivity,
+    queryFn: () => backend().assistLabelActivity(),
+    select,
+    staleTime: Infinity,
+  });
+}
+
+/** How many entries of the journal one page asks for. */
+export const LABEL_RUNS_PAGE = 50;
+
+/**
+ * The journal of the labels on this device, newest first, a page at a time. With `failedOnly` the
+ * failed passes alone, in pages of their own.
+ */
+export function useLabelRuns(failedOnly = false) {
+  return useInfiniteQuery({
+    queryKey: [...queryKeys.labelRuns, failedOnly],
+    initialPageParam: null as string | null,
+    queryFn: ({ pageParam }) => backend().assistLabelRuns({ limit: LABEL_RUNS_PAGE, before: pageParam, failedOnly }),
+    getNextPageParam: (page) => page.next,
   });
 }
 
