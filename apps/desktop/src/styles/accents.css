@@ -1,0 +1,350 @@
+/*
+ * The accent colours of Settings -> Appearance (lib/accent.ts), on <html data-accent="...">. The
+ * names stay @uwusuite/design's --uwu-pink*, so every component of the package and of the app
+ * follows. Pink has no rules here: it is the package's own. src/lib/accent.test.ts computes the
+ * contrast of every pair in all four looks.
+ *
+ * Every accent sets the same variables for light, dark, high contrast light and high contrast
+ * dark. The order of the attributes in the selectors doesn't matter, their number does: high
+ * contrast has to win over dark, and both over the package's tokens.
+ */
+
+html:root[data-accent="neutral"] {
+  --uwu-pink: #5c5f66;
+  --uwu-pink-solid: #3f434a;
+  --uwu-pink-solid-hover: #2d3036;
+  --uwu-on-pink: #ffffff;
+  --uwu-pink-ink: #35383f;
+  --uwu-pink-tint: #ebecef;
+  --uwu-pink-tint-strong: #dcdee3;
+  --uwu-focus: 0 0 0 3px #3f434a;
+  --uwu-shadow-primary: 0 2px 10px rgb(63 67 74 / 0.25);
+  --uwu-shadow-nyu: 0 6px 10px rgb(63 67 74 / 0.12);
+  --uwu-toast-accent: #b9bdc6;
+  --uwu-glass-selected: rgb(28 20 32 / 0.075);
+  --uwu-glass-shade: rgb(20 22 30 / 0.16);
+  --uwu-m3-surface: #f9f9fb;
+  --uwu-m3-container: #eff0f3;
+  --uwu-m3-container-high: #e8e9ed;
+  --uwu-m3-indicator: #dcdee3;
+}
+
+html:root[data-accent="neutral"][data-theme="dark"] {
+  --uwu-pink: #b9bdc6;
+  --uwu-pink-solid: #c9ccd4;
+  --uwu-pink-solid-hover: #dfe1e6;
+  --uwu-on-pink: #17181b;
+  --uwu-pink-ink: #d6d9df;
+  --uwu-pink-tint: #2b2d33;
+  --uwu-pink-tint-strong: #3a3d45;
+  --uwu-focus: 0 0 0 3px #c9ccd4;
+  --uwu-shadow-primary: 0 2px 10px rgb(201 204 212 / 0.2);
+  --uwu-shadow-nyu: 0 6px 10px rgb(201 204 212 / 0.12);
+  --uwu-toast-accent: #35383f;
+  --uwu-glass-selected: rgb(255 255 255 / 0.1);
+  --uwu-glass-shade: rgb(0 0 0 / 0.5);
+  --uwu-m3-surface: #131316;
+  --uwu-m3-container: #1f2024;
+  --uwu-m3-container-high: #2a2b30;
+  --uwu-m3-indicator: #3a3d45;
+}
+
+html:root[data-accent="neutral"][data-contrast="high"] {
+  --uwu-pink: #2e3138;
+  --uwu-pink-solid: #2e3138;
+  --uwu-pink-solid-hover: #1b1d21;
+  --uwu-on-pink: #ffffff;
+  --uwu-pink-ink: #1b1d21;
+  --uwu-pink-tint: #e8e9ec;
+  --uwu-pink-tint-strong: #cfd1d7;
+  --uwu-focus: 0 0 0 3px #000000;
+  --uwu-shadow-primary: 0 2px 10px rgb(46 49 56 / 0.25);
+  --uwu-shadow-nyu: 0 6px 10px rgb(46 49 56 / 0.12);
+  --uwu-toast-accent: #d9dce2;
+  --uwu-glass-selected: #e8e9ec;
+  --uwu-glass-shade: rgb(0 0 0 / 0);
+  --uwu-m3-surface: #ffffff;
+  --uwu-m3-container: #ffffff;
+  --uwu-m3-container-high: #eeeeee;
+  --uwu-m3-indicator: #e8e9ec;
+}
+
+html:root[data-accent="neutral"][data-contrast="high"][data-theme="dark"] {
+  --uwu-pink: #d9dce2;
+  --uwu-pink-solid: #d9dce2;
+  --uwu-pink-solid-hover: #f0f1f4;
+  --uwu-on-pink: #000000;
+  --uwu-pink-ink: #eceef2;
+  --uwu-pink-tint: #2a2d33;
+  --uwu-pink-tint-strong: #3b3f47;
+  --uwu-focus: 0 0 0 3px #ffffff;
+  --uwu-shadow-primary: 0 2px 10px rgb(217 220 226 / 0.2);
+  --uwu-shadow-nyu: 0 6px 10px rgb(217 220 226 / 0.12);
+  --uwu-toast-accent: #2e3138;
+  --uwu-glass-selected: #2a2d33;
+  --uwu-glass-shade: rgb(0 0 0 / 0);
+  --uwu-m3-surface: #000000;
+  --uwu-m3-container: #000000;
+  --uwu-m3-container-high: #1f1f1f;
+  --uwu-m3-indicator: #2a2d33;
+}
+
+html:root[data-accent="blue"] {
+  --uwu-pink: #3b6fb6;
+  --uwu-pink-solid: #2c5c9e;
+  --uwu-pink-solid-hover: #234b83;
+  --uwu-on-pink: #ffffff;
+  --uwu-pink-ink: #234a80;
+  --uwu-pink-tint: #e5eefa;
+  --uwu-pink-tint-strong: #cfdff4;
+  --uwu-focus: 0 0 0 3px #2c5c9e;
+  --uwu-shadow-primary: 0 2px 10px rgb(44 92 158 / 0.25);
+  --uwu-shadow-nyu: 0 6px 10px rgb(44 92 158 / 0.12);
+  --uwu-toast-accent: #8ab4f0;
+  --uwu-glass-selected: rgb(28 20 32 / 0.075);
+  --uwu-glass-shade: rgb(20 22 30 / 0.16);
+  --uwu-m3-surface: #f8fafe;
+  --uwu-m3-container: #ecf1f9;
+  --uwu-m3-container-high: #e4ebf5;
+  --uwu-m3-indicator: #cfdff4;
+}
+
+html:root[data-accent="blue"][data-theme="dark"] {
+  --uwu-pink: #8ab4f0;
+  --uwu-pink-solid: #8ab4f0;
+  --uwu-pink-solid-hover: #a9c8f5;
+  --uwu-on-pink: #101825;
+  --uwu-pink-ink: #aecbf6;
+  --uwu-pink-tint: #1b2a40;
+  --uwu-pink-tint-strong: #253a58;
+  --uwu-focus: 0 0 0 3px #8ab4f0;
+  --uwu-shadow-primary: 0 2px 10px rgb(138 180 240 / 0.2);
+  --uwu-shadow-nyu: 0 6px 10px rgb(138 180 240 / 0.12);
+  --uwu-toast-accent: #234a80;
+  --uwu-glass-selected: rgb(255 255 255 / 0.1);
+  --uwu-glass-shade: rgb(0 0 0 / 0.5);
+  --uwu-m3-surface: #101419;
+  --uwu-m3-container: #1a212b;
+  --uwu-m3-container-high: #232c39;
+  --uwu-m3-indicator: #253a58;
+}
+
+html:root[data-accent="blue"][data-contrast="high"] {
+  --uwu-pink: #0b3d7a;
+  --uwu-pink-solid: #0b3d7a;
+  --uwu-pink-solid-hover: #082f5f;
+  --uwu-on-pink: #ffffff;
+  --uwu-pink-ink: #083366;
+  --uwu-pink-tint: #e3eefc;
+  --uwu-pink-tint-strong: #c3daf7;
+  --uwu-focus: 0 0 0 3px #000000;
+  --uwu-shadow-primary: 0 2px 10px rgb(11 61 122 / 0.25);
+  --uwu-shadow-nyu: 0 6px 10px rgb(11 61 122 / 0.12);
+  --uwu-toast-accent: #a9cbff;
+  --uwu-glass-selected: #e3eefc;
+  --uwu-glass-shade: rgb(0 0 0 / 0);
+  --uwu-m3-surface: #ffffff;
+  --uwu-m3-container: #ffffff;
+  --uwu-m3-container-high: #eeeeee;
+  --uwu-m3-indicator: #e3eefc;
+}
+
+html:root[data-accent="blue"][data-contrast="high"][data-theme="dark"] {
+  --uwu-pink: #a9cbff;
+  --uwu-pink-solid: #a9cbff;
+  --uwu-pink-solid-hover: #c7ddff;
+  --uwu-on-pink: #000000;
+  --uwu-pink-ink: #cfe2ff;
+  --uwu-pink-tint: #0f2a4d;
+  --uwu-pink-tint-strong: #163a68;
+  --uwu-focus: 0 0 0 3px #ffffff;
+  --uwu-shadow-primary: 0 2px 10px rgb(169 203 255 / 0.2);
+  --uwu-shadow-nyu: 0 6px 10px rgb(169 203 255 / 0.12);
+  --uwu-toast-accent: #0b3d7a;
+  --uwu-glass-selected: #0f2a4d;
+  --uwu-glass-shade: rgb(0 0 0 / 0);
+  --uwu-m3-surface: #000000;
+  --uwu-m3-container: #000000;
+  --uwu-m3-container-high: #1f1f1f;
+  --uwu-m3-indicator: #0f2a4d;
+}
+
+html:root[data-accent="teal"] {
+  --uwu-pink: #22787f;
+  --uwu-pink-solid: #1a636a;
+  --uwu-pink-solid-hover: #145157;
+  --uwu-on-pink: #ffffff;
+  --uwu-pink-ink: #15545a;
+  --uwu-pink-tint: #dff0f2;
+  --uwu-pink-tint-strong: #c5e4e7;
+  --uwu-focus: 0 0 0 3px #1a636a;
+  --uwu-shadow-primary: 0 2px 10px rgb(26 99 106 / 0.25);
+  --uwu-shadow-nyu: 0 6px 10px rgb(26 99 106 / 0.12);
+  --uwu-toast-accent: #74c7cf;
+  --uwu-glass-selected: rgb(28 20 32 / 0.075);
+  --uwu-glass-shade: rgb(20 22 30 / 0.16);
+  --uwu-m3-surface: #f6fbfb;
+  --uwu-m3-container: #e9f4f5;
+  --uwu-m3-container-high: #e0eef0;
+  --uwu-m3-indicator: #c5e4e7;
+}
+
+html:root[data-accent="teal"][data-theme="dark"] {
+  --uwu-pink: #74c7cf;
+  --uwu-pink-solid: #74c7cf;
+  --uwu-pink-solid-hover: #96d6dc;
+  --uwu-on-pink: #0c1a1c;
+  --uwu-pink-ink: #9bd9df;
+  --uwu-pink-tint: #15343a;
+  --uwu-pink-tint-strong: #1f474e;
+  --uwu-focus: 0 0 0 3px #74c7cf;
+  --uwu-shadow-primary: 0 2px 10px rgb(116 199 207 / 0.2);
+  --uwu-shadow-nyu: 0 6px 10px rgb(116 199 207 / 0.12);
+  --uwu-toast-accent: #15545a;
+  --uwu-glass-selected: rgb(255 255 255 / 0.1);
+  --uwu-glass-shade: rgb(0 0 0 / 0.5);
+  --uwu-m3-surface: #0f1516;
+  --uwu-m3-container: #192325;
+  --uwu-m3-container-high: #222f32;
+  --uwu-m3-indicator: #1f474e;
+}
+
+html:root[data-accent="teal"][data-contrast="high"] {
+  --uwu-pink: #00474d;
+  --uwu-pink-solid: #00474d;
+  --uwu-pink-solid-hover: #00373c;
+  --uwu-on-pink: #ffffff;
+  --uwu-pink-ink: #003d42;
+  --uwu-pink-tint: #dcf1f3;
+  --uwu-pink-tint-strong: #b8e2e6;
+  --uwu-focus: 0 0 0 3px #000000;
+  --uwu-shadow-primary: 0 2px 10px rgb(0 71 77 / 0.25);
+  --uwu-shadow-nyu: 0 6px 10px rgb(0 71 77 / 0.12);
+  --uwu-toast-accent: #8fe3ea;
+  --uwu-glass-selected: #dcf1f3;
+  --uwu-glass-shade: rgb(0 0 0 / 0);
+  --uwu-m3-surface: #ffffff;
+  --uwu-m3-container: #ffffff;
+  --uwu-m3-container-high: #eeeeee;
+  --uwu-m3-indicator: #dcf1f3;
+}
+
+html:root[data-accent="teal"][data-contrast="high"][data-theme="dark"] {
+  --uwu-pink: #8fe3ea;
+  --uwu-pink-solid: #8fe3ea;
+  --uwu-pink-solid-hover: #b3edf2;
+  --uwu-on-pink: #000000;
+  --uwu-pink-ink: #c0f0f4;
+  --uwu-pink-tint: #06363b;
+  --uwu-pink-tint-strong: #0a4a50;
+  --uwu-focus: 0 0 0 3px #ffffff;
+  --uwu-shadow-primary: 0 2px 10px rgb(143 227 234 / 0.2);
+  --uwu-shadow-nyu: 0 6px 10px rgb(143 227 234 / 0.12);
+  --uwu-toast-accent: #00474d;
+  --uwu-glass-selected: #06363b;
+  --uwu-glass-shade: rgb(0 0 0 / 0);
+  --uwu-m3-surface: #000000;
+  --uwu-m3-container: #000000;
+  --uwu-m3-container-high: #1f1f1f;
+  --uwu-m3-indicator: #06363b;
+}
+
+html:root[data-accent="violet"] {
+  --uwu-pink: #6d58b8;
+  --uwu-pink-solid: #5a479f;
+  --uwu-pink-solid-hover: #4b3a87;
+  --uwu-on-pink: #ffffff;
+  --uwu-pink-ink: #493884;
+  --uwu-pink-tint: #ece8f8;
+  --uwu-pink-tint-strong: #dcd4f1;
+  --uwu-focus: 0 0 0 3px #5a479f;
+  --uwu-shadow-primary: 0 2px 10px rgb(90 71 159 / 0.25);
+  --uwu-shadow-nyu: 0 6px 10px rgb(90 71 159 / 0.12);
+  --uwu-toast-accent: #b6a6f0;
+  --uwu-glass-selected: rgb(28 20 32 / 0.075);
+  --uwu-glass-shade: rgb(20 22 30 / 0.16);
+  --uwu-m3-surface: #faf9fe;
+  --uwu-m3-container: #f1eff9;
+  --uwu-m3-container-high: #eae7f5;
+  --uwu-m3-indicator: #dcd4f1;
+}
+
+html:root[data-accent="violet"][data-theme="dark"] {
+  --uwu-pink: #b6a6f0;
+  --uwu-pink-solid: #b6a6f0;
+  --uwu-pink-solid-hover: #cabef4;
+  --uwu-on-pink: #181226;
+  --uwu-pink-ink: #cbbff5;
+  --uwu-pink-tint: #2a2242;
+  --uwu-pink-tint-strong: #392e59;
+  --uwu-focus: 0 0 0 3px #b6a6f0;
+  --uwu-shadow-primary: 0 2px 10px rgb(182 166 240 / 0.2);
+  --uwu-shadow-nyu: 0 6px 10px rgb(182 166 240 / 0.12);
+  --uwu-toast-accent: #493884;
+  --uwu-glass-selected: rgb(255 255 255 / 0.1);
+  --uwu-glass-shade: rgb(0 0 0 / 0.5);
+  --uwu-m3-surface: #14121a;
+  --uwu-m3-container: #211e2c;
+  --uwu-m3-container-high: #2c283a;
+  --uwu-m3-indicator: #392e59;
+}
+
+html:root[data-accent="violet"][data-contrast="high"] {
+  --uwu-pink: #3b2582;
+  --uwu-pink-solid: #3b2582;
+  --uwu-pink-solid-hover: #2e1c68;
+  --uwu-on-pink: #ffffff;
+  --uwu-pink-ink: #321f70;
+  --uwu-pink-tint: #ebe6fb;
+  --uwu-pink-tint-strong: #d5cbf5;
+  --uwu-focus: 0 0 0 3px #000000;
+  --uwu-shadow-primary: 0 2px 10px rgb(59 37 130 / 0.25);
+  --uwu-shadow-nyu: 0 6px 10px rgb(59 37 130 / 0.12);
+  --uwu-toast-accent: #cbbcff;
+  --uwu-glass-selected: #ebe6fb;
+  --uwu-glass-shade: rgb(0 0 0 / 0);
+  --uwu-m3-surface: #ffffff;
+  --uwu-m3-container: #ffffff;
+  --uwu-m3-container-high: #eeeeee;
+  --uwu-m3-indicator: #ebe6fb;
+}
+
+html:root[data-accent="violet"][data-contrast="high"][data-theme="dark"] {
+  --uwu-pink: #cbbcff;
+  --uwu-pink-solid: #cbbcff;
+  --uwu-pink-solid-hover: #ddd3ff;
+  --uwu-on-pink: #000000;
+  --uwu-pink-ink: #e0d8ff;
+  --uwu-pink-tint: #2a1a5c;
+  --uwu-pink-tint-strong: #38247a;
+  --uwu-focus: 0 0 0 3px #ffffff;
+  --uwu-shadow-primary: 0 2px 10px rgb(203 188 255 / 0.2);
+  --uwu-shadow-nyu: 0 6px 10px rgb(203 188 255 / 0.12);
+  --uwu-toast-accent: #3b2582;
+  --uwu-glass-selected: #2a1a5c;
+  --uwu-glass-shade: rgb(0 0 0 / 0);
+  --uwu-m3-surface: #000000;
+  --uwu-m3-container: #000000;
+  --uwu-m3-container-high: #1f1f1f;
+  --uwu-m3-indicator: #2a1a5c;
+}
+
+/*
+ * The logo is artwork and keeps its pink whatever the accent: the "UwU" of the package's wordmark
+ * is drawn in --uwu-pink-solid, so the wordmark gets the package's own value back.
+ */
+.uwu-brand {
+  --uwu-pink-solid: #e11d74;
+}
+
+[data-theme="dark"] .uwu-brand {
+  --uwu-pink-solid: #ff7fac;
+}
+
+[data-contrast="high"] .uwu-brand {
+  --uwu-pink-solid: #8a0046;
+}
+
+[data-contrast="high"][data-theme="dark"] .uwu-brand {
+  --uwu-pink-solid: #ffa6c9;
+}

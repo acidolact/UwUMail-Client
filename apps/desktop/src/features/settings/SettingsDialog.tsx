@@ -731,7 +731,7 @@ function About() {
       <LogoSymbol className="h-20 w-auto" title="UwUMail" />
       <div>
         <p className="text-[20px]">
-          <Wordmark product="Mail" />
+          <Wordmark product="Mail" className="uwu-brand" />
         </p>
         <p className="text-[13px] text-muted">{t("settings.version", { version: pkg.version })}</p>
       </div>
