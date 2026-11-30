@@ -446,6 +446,12 @@ fn label_counts(engine: State<'_, Engine>, labels: Vec<LabelRef>) -> CommandResu
     engine.label_counts(&labels)
 }
 
+/// How many rows of a view each chip above its list stands for, from the mail on this device.
+#[tauri::command]
+fn chip_counts(engine: State<'_, Engine>, query: ChipQuery) -> CommandResult<ChipCounts> {
+    engine.chip_counts(&query)
+}
+
 /// Searches on the servers too, including mail that was never downloaded.
 #[tauri::command]
 async fn search_server(engine: State<'_, Engine>, query: ThreadQuery) -> CommandResult<ThreadPage> {
@@ -1563,6 +1569,7 @@ pub fn run() {
             assist_probe_models,
             set_keywords,
             label_counts,
+            chip_counts,
             get_attachment,
             open_attachment,
             save_attachment,

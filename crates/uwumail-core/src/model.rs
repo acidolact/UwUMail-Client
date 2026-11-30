@@ -281,6 +281,37 @@ pub struct LabelCount {
     pub unread: u32,
 }
 
+/// What the chips above a list are counted over: the view with the same mailboxes and extra
+/// folders as its list. The chips picked at the moment and the search don't count.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChipQuery {
+    pub view: MailboxView,
+    /// Count conversations rather than single mails, as the list shows them.
+    pub conversations: bool,
+    /// Only mail from these mailboxes; every mailbox when left out.
+    #[serde(default)]
+    pub account_ids: Option<Vec<String>>,
+    /// More folders the unified inbox (and its unread view) takes in besides the inboxes.
+    #[serde(default)]
+    pub include_folder_ids: Vec<String>,
+    /// The label chips to count.
+    #[serde(default)]
+    pub labels: Vec<LabelRef>,
+}
+
+/// How many rows of a view each chip stands for.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChipCounts {
+    pub all: u32,
+    pub unread: u32,
+    pub flagged: u32,
+    pub attachments: u32,
+    /// One per label of the query, in its order.
+    pub labels: Vec<u32>,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ListFilter {
