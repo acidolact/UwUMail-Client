@@ -3,6 +3,7 @@
 //! device. The page talks to one shape either way: the server's JMAP shapes, with the app's own
 //! message, thread and account ids.
 
+use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use serde_json::{Map, Value, json};
@@ -36,6 +37,10 @@ const MAX_THREAD_MAILS: usize = 20;
 /// Label log entries are kept this long, and at most this many.
 const LOG_DAYS: i64 = 400;
 const LOG_KEPT: usize = 20_000;
+/// `assist_label_activity` names failures of this many days, and at most this many passes of each
+/// of its two kinds.
+const FAILED_DAYS: i64 = 7;
+const ACTIVITY_PASSES: u32 = 200;
 /// A provider's and a model's name in the journal of passes, at most.
 const RUN_PROVIDER_CHARS: usize = 60;
 const RUN_MODEL_CHARS: usize = 200;
@@ -71,6 +76,9 @@ pub(super) struct AssistState {
     /// New inbox mail of mailboxes without a server assistant, for auto-labels.
     queue: mpsc::UnboundedSender<LabelJob>,
     queue_rx: Mutex<Option<mpsc::UnboundedReceiver<LabelJob>>>,
+    /// The mail auto-labels still have to finish, by message id: its mailbox, and `waiting` or
+    /// `working`. Kept while the app runs only.
+    pending: Mutex<BTreeMap<String, (String, &'static str)>>,
     /// The prices of this device's providers.
     pub(super) prices: super::price_ops::PriceState,
 }
@@ -83,6 +91,7 @@ impl AssistState {
             http: OnceLock::new(),
             queue,
             queue_rx: Mutex::new(Some(queue_rx)),
+            pending: Mutex::new(BTreeMap::new()),
             prices: super::price_ops::PriceState::new(),
         }
     }
@@ -771,15 +780,48 @@ impl Engine {
         let more = rows.len() > limit;
         rows.truncate(limit);
         let next = rows.last().filter(|_| more).map(|row| format!("{}.{}.{}", row.place.0, row.place.1, row.place.2));
-        let message_ids: Vec<String> = rows.iter().map(|row| row.run.message_id.clone()).collect();
+        let runs: Vec<LabelRunRecord> = rows.into_iter().map(|row| row.run).collect();
+        Ok(json!({ "entries": self.runs_json(&runs)?, "next": next }))
+    }
+
+    /// What the list of mail shows of the labels of this device: the mail auto-labels have yet to
+    /// finish (`pending`, `waiting` or `working`), the mails whose labels failed in the last
+    /// [`FAILED_DAYS`] days and weren't settled since (`failed`), and the latest passes that set a
+    /// label (`labelled`). Passes come newest first, in the shape of [`Self::assist_label_runs`].
+    /// Nobody is asked.
+    pub fn assist_label_activity(&self) -> Result<Value> {
+        // Read before the journal: a pass is written before its mail stops being pending, so a mail
+        // finished in between shows twice rather than nowhere.
+        let pending = self.inner.assist.pending.lock().unwrap().clone();
+        let ids: Vec<String> = pending.keys().cloned().collect();
+        let mails = self.inner.store.message_headings(&ids)?;
+        let pending: Vec<Value> = pending
+            .iter()
+            .map(|(id, (account_id, state))| {
+                json!({
+                    "messageId": id,
+                    "threadId": mails.get(id).map(|mail| &mail.thread_id),
+                    "accountId": account_id,
+                    "state": state,
+                })
+            })
+            .collect();
+        let since = now_secs() - FAILED_DAYS * 86_400;
+        let failed = self.runs_json(&self.inner.store.failed_label_runs(since, ACTIVITY_PASSES)?)?;
+        let labelled = self.runs_json(&self.inner.store.labelled_label_runs(ACTIVITY_PASSES)?)?;
+        Ok(json!({ "pending": pending, "failed": failed, "labelled": labelled }))
+    }
+
+    /// Passes of the journal in the page's shape ([`run_json`]), with what the store knows of their
+    /// mails and of their labels' log entries now.
+    fn runs_json(&self, runs: &[LabelRunRecord]) -> Result<Vec<Value>> {
+        let message_ids: Vec<String> = runs.iter().map(|run| run.message_id.clone()).collect();
         let mails = self.inner.store.message_headings(&message_ids)?;
         let log_ids: Vec<String> =
-            rows.iter().flat_map(|row| &row.run.labels).filter_map(|label| label.log_id.clone()).collect();
+            runs.iter().flat_map(|run| &run.labels).filter_map(|label| label.log_id.clone()).collect();
         let undone: HashMap<String, bool> =
             self.inner.store.label_log_entries(&log_ids)?.into_iter().map(|entry| (entry.id, entry.undone)).collect();
-        let entries: Vec<Value> =
-            rows.iter().map(|row| run_json(&row.run, mails.get(&row.run.message_id), &undone)).collect();
-        Ok(json!({ "entries": entries, "next": next }))
+        Ok(runs.iter().map(|run| run_json(run, mails.get(&run.message_id), &undone)).collect())
     }
 
     pub async fn assist_undo_labels(&self, scope: &str, log_ids: &[String]) -> Result<()> {
@@ -2113,6 +2155,7 @@ impl Engine {
             note.error = Some(run_error(error));
         }
         self.keep_label_run(account_id, message_id, trigger, None, note);
+        self.inner.emit(EngineEvent::LabelingChanged {});
     }
 
     /// A `now` pass that ended before it reached a mailbox's mails, with nobody to ask: each of
@@ -2201,6 +2244,8 @@ impl Engine {
     /// day's limit, the cheap ways and the model in doubt; otherwise, with `nonAiLabels` on (which
     /// needs no provider at all), the cheap ways alone.
     async fn auto_label(&self, account_id: &str, message_ids: Vec<String>) {
+        // However this ends, none of the job's mails stays pending.
+        let _job = LabelJobEnd { inner: &self.inner, message_ids: message_ids.clone() };
         let device = self.device();
         let non_ai = device.non_ai_labels_on().unwrap_or(false);
         let ai_on = device.auto_labels_on().unwrap_or(false);
@@ -2216,6 +2261,8 @@ impl Engine {
         if labels.iter().all(|label| !label.auto) {
             return;
         }
+        // A JMAP mailbox's mail waits from here: now it is clear that this device labels it.
+        self.inner.mark_waiting(account_id, &message_ids);
         // Why no model is asked although one is switched on, for the journal.
         let mut skipped = None;
         let mut ai = match ai_on {
@@ -2265,14 +2312,18 @@ impl Engine {
             if ai.is_none() && !non_ai {
                 // Nothing can label this mail: the journal says why.
                 self.keep_label_run(&message.account_id, &message.id, "new", skipped, LabelRunNote::default());
+                self.inner.forget_pending(std::slice::from_ref(&message.id));
                 continue;
             }
+            self.inner.mark_working(&message.account_id, &message.id);
             let mut note = LabelRunNote::default();
             let result = self.label_message(&message, &labels, &mut run, ai.as_ref(), &mut note).await;
             if let Err(error) = &result {
                 note.error = Some(run_error(error));
             }
             self.keep_label_run(&message.account_id, &message.id, "new", skipped, note);
+            // After the pass is written: whoever reads in between finds the mail pending or noted.
+            self.inner.forget_pending(std::slice::from_ref(&message.id));
             match result {
                 Ok(set) => labelled |= !set.is_empty(),
                 // The server keeps no own keywords: nothing more to do for this mailbox now.
@@ -2807,7 +2858,77 @@ impl Inner {
             return;
         }
         let ids: Vec<String> = message_ids.iter().take(LABELS_AT_ONCE).cloned().collect();
+        // Marked before the job is sent, so it can't be done before its mail waits.
+        if self.waits_once_queued(account_id) {
+            self.mark_waiting(account_id, &ids);
+        }
         let _ = self.assist.queue.send((account_id.to_string(), ids));
+    }
+
+    /// Whether mail of a mailbox waits for auto-labels from the moment it is queued: a switch is on
+    /// and the mailbox isn't a JMAP one. A JMAP server may have an assistant of its own, which only
+    /// [`Engine::auto_label`] finds out; it marks such mail then.
+    fn waits_once_queued(&self, account_id: &str) -> bool {
+        let device = Device { store: &self.store, secrets: &*self.secrets, prices: None };
+        (device.non_ai_labels_on().unwrap_or(false) || device.auto_labels_on().unwrap_or(false))
+            && self.store.account(account_id).is_ok_and(|account| account.protocol != Protocol::Jmap)
+    }
+
+    /// Marks as waiting those of `message_ids` auto-labels will look at: inbox mail the mailbox
+    /// didn't send itself.
+    fn mark_waiting(&self, account_id: &str, message_ids: &[String]) {
+        let Ok(account) = self.store.account(account_id) else { return };
+        let Ok(roles) = self.store.message_roles(message_ids) else { return };
+        let inbox: Vec<String> = roles
+            .into_iter()
+            .filter(|(_, _, role)| role.as_deref() == Some("inbox"))
+            .take(LABELS_AT_ONCE)
+            .map(|(id, _, _)| id)
+            .collect();
+        let Ok(messages) = self.store.messages_by_ids(&inbox) else { return };
+        let mut changed = false;
+        {
+            let mut pending = self.assist.pending.lock().unwrap();
+            for message in messages.iter().filter(|m| !m.from.email.eq_ignore_ascii_case(&account.email)) {
+                let waiting = (account_id.to_string(), "waiting");
+                changed |= pending.insert(message.id.clone(), waiting.clone()) != Some(waiting);
+            }
+        }
+        if changed {
+            self.emit(EngineEvent::LabelingChanged {});
+        }
+    }
+
+    /// Marks a mail as the one being labelled.
+    fn mark_working(&self, account_id: &str, message_id: &str) {
+        self.assist.pending.lock().unwrap().insert(message_id.to_string(), (account_id.to_string(), "working"));
+        self.emit(EngineEvent::LabelingChanged {});
+    }
+
+    /// Takes mails out of the pending ones; tells the page when one was among them.
+    fn forget_pending(&self, message_ids: &[String]) {
+        let mut changed = false;
+        {
+            let mut pending = self.assist.pending.lock().unwrap();
+            for id in message_ids {
+                changed |= pending.remove(id).is_some();
+            }
+        }
+        if changed {
+            self.emit(EngineEvent::LabelingChanged {});
+        }
+    }
+}
+
+/// Takes a job's mails out of the pending ones however [`Engine::auto_label`] ends.
+struct LabelJobEnd<'a> {
+    inner: &'a Inner,
+    message_ids: Vec<String>,
+}
+
+impl Drop for LabelJobEnd<'_> {
+    fn drop(&mut self) {
+        self.inner.forget_pending(&self.message_ids);
     }
 }
 
@@ -2877,6 +2998,7 @@ fn parse_capped(raw: &[u8]) -> Option<mail_parser::Message<'_>> {
 mod tests {
     use super::*;
 
+    mod label_activity;
     mod label_journal;
     mod label_runs;
 

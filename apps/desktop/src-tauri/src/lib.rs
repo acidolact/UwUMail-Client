@@ -787,6 +787,13 @@ async fn assist_label_runs(
     engine.assist_label_runs(limit, before.as_deref(), failed_only.unwrap_or(false))
 }
 
+/// The mail auto-labels have yet to finish on this device, and what they lately did. Reads memory
+/// and the store only.
+#[tauri::command]
+async fn assist_label_activity(engine: State<'_, Engine>) -> CommandResult<Json> {
+    engine.assist_label_activity()
+}
+
 #[tauri::command]
 async fn assist_undo_labels(engine: State<'_, Engine>, scope: String, log_ids: Vec<String>) -> CommandResult<()> {
     engine.assist_undo_labels(&scope, &log_ids).await
@@ -1563,6 +1570,7 @@ pub fn run() {
             assist_delete_label,
             assist_label_log,
             assist_label_runs,
+            assist_label_activity,
             assist_undo_labels,
             assist_apply_labels,
             assist_suggest_labels,
