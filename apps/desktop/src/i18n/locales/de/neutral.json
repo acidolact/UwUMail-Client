@@ -1642,7 +1642,6 @@
       "auto": "Neue Mails automatisch labeln",
       "autoDesc": "Eingehende Mails bekommen das eine Label, das am besten passt, manchmal ein zweites, und keins, wenn das Modell unsicher ist. Dafür liest das Modell die Namen und Beschreibungen deiner Labels und den Anfang jeder Mail.",
       "autoNoLabels": "Leg zuerst ein paar Labels an; dann bekommen eingehende Mails die passenden.",
-      "noProvider": "Gerade darf kein Modell Labels setzen, deshalb wird nichts gelabelt.",
       "new": "Neues Label",
       "newTitle": "Neues Label",
       "editTitle": "„{{name}}“ bearbeiten",
@@ -2020,6 +2019,34 @@
       "listDescription": "Name, Farbe und was jedes Label von selbst an Mails setzt.",
       "autoLabel": "Von selbst setzen",
       "autoLabelDesc": "Aus: Das Label kommt nur an Mails, wenn du es von Hand setzt. Dann setzt es nichts mehr von selbst, weder seine Bedingungen noch die Erkennung, gelernte Absender, ähnliche Mails oder der Assistent."
+    },
+    "how": {
+      "title": "So werden neue Mails jetzt gelabelt",
+      "when": "Wann",
+      "whenDevice": "Wenn UwUMail neue Mails in einen Posteingang holt. Mails, die schon da waren, bleiben, wie sie sind, und pro Postfach werden auf einmal höchstens {{mails}} neue Mails angesehen.",
+      "whenServer": "Dein UwUMail-Server macht das, wenn Mails ankommen, auch wenn diese App geschlossen ist.",
+      "nonAi": "Ohne KI",
+      "nonAiOn": "An: Bedingungen und Erkennung jedes Labels, gelernte Absender und der Klassifikator.",
+      "nonAiOff": "Aus.",
+      "nonAiHint": "Aus: Was diese Wege finden, ist für das Modell nur ein Hinweis.",
+      "model": "Mit Modell",
+      "uwuServer": "der UwUMail-Server von {{server}}",
+      "doubt": "Gefragt wird es nur zu Labels, bei denen die Wege ohne KI unsicher bleiben.",
+      "limit": "Nach {{requests}} Label-Anfragen an einem Tag wird es bis zum nächsten Tag nicht mehr zu neuen Mails gefragt.",
+      "state": {
+        "on": "An: {{who}}.",
+        "off": "Aus. Zu den Labels neuer Mails wird kein Modell von selbst gefragt.",
+        "unavailable": "Nicht verfügbar: Hier darf kein Modell Labels setzen. Anbieter richtest du unter Einstellungen → KI-Assistent ein.",
+        "serverDown": "Der für diese Postfächer gewählte UwUMail-Server kann das gerade nicht, deshalb labelt kein Modell neue Mails.",
+        "needsConsent": "Wird nicht gefragt: Du hast noch nicht erlaubt, Mails an {{name}} ({{host}}) zu senden.",
+        "needsConsentServer": "Wird nicht gefragt: Du hast noch nicht erlaubt, Mails an den UwUMail-Server von {{name}} ({{host}}) zu senden.",
+        "checking": "Es wird geprüft, ob das Modell gefragt werden darf …",
+        "unchecked": "Gerade lässt sich nicht prüfen, ob das Modell gefragt werden darf."
+      },
+      "noLabel": "Gerade wird kein Label von selbst gesetzt: Leg ein Label an oder schalte bei einem „Von selbst setzen“ ein.",
+      "nothing": "Gerade labelt nichts neue Mails von selbst.",
+      "allow": "Erlaubnis prüfen",
+      "change": "Anbieter und Modell wählen"
     },
     "detector": {
       "invoice": "Rechnungen",

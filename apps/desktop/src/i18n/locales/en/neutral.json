@@ -1642,7 +1642,6 @@
       "auto": "Label new mail automatically",
       "autoDesc": "Incoming mail gets the one label that fits best, sometimes a second one, and none when the model isn't sure. For that the model reads your labels' names and descriptions and the start of each mail.",
       "autoNoLabels": "Add a few labels first; then incoming mail gets the ones that fit.",
-      "noProvider": "No model may set labels at the moment, so nothing is labelled.",
       "new": "New label",
       "newTitle": "New label",
       "editTitle": "Edit “{{name}}”",
@@ -2020,6 +2019,34 @@
       "listDescription": "Name, colour and what puts each label on mail by itself.",
       "autoLabel": "Put on by itself",
       "autoLabelDesc": "Off: the label only goes on when you put it on by hand. Nothing sets it by itself then, not its conditions, the detector, learned senders, similar mails or the assistant."
+    },
+    "how": {
+      "title": "How new mail is labelled now",
+      "when": "When",
+      "whenDevice": "When UwUMail fetches new mail into an inbox. Mail that was there before stays as it is, and at most {{mails}} new mails of a mailbox are looked at in one go.",
+      "whenServer": "Your UwUMail server does it when mail arrives, also while this app is closed.",
+      "nonAi": "Without AI",
+      "nonAiOn": "On: each label’s conditions and detector, learned senders and the classifier.",
+      "nonAiOff": "Off.",
+      "nonAiHint": "Off: what these find is only a hint for the model.",
+      "model": "With a model",
+      "uwuServer": "the UwUMail server of {{server}}",
+      "doubt": "It is asked only about labels the ways without AI leave unsure.",
+      "limit": "After {{requests}} label requests in a day it isn’t asked about new mail until the next day.",
+      "state": {
+        "on": "On: {{who}}.",
+        "off": "Off. No model is asked about the labels of new mail by itself.",
+        "unavailable": "Not available: no model may set labels here. Providers are set up under Settings → AI assistant.",
+        "serverDown": "The UwUMail server chosen for these mailboxes can’t do it now, so no model labels new mail.",
+        "needsConsent": "Not asked: you haven’t allowed sending mail to {{name}} ({{host}}) yet.",
+        "needsConsentServer": "Not asked: you haven’t allowed sending mail to the UwUMail server of {{name}} ({{host}}) yet.",
+        "checking": "Checking whether the model may be asked…",
+        "unchecked": "Can’t check right now whether the model may be asked."
+      },
+      "noLabel": "No label is put on by itself at the moment: add a label, or switch “Put on by itself” on for one.",
+      "nothing": "Nothing labels new mail by itself at the moment.",
+      "allow": "Review permission",
+      "change": "Choose provider and model"
     },
     "detector": {
       "invoice": "Invoices",
