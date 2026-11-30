@@ -808,6 +808,11 @@ impl Engine {
         self.inner.store.label_counts(labels)
     }
 
+    /// How many rows of a view each chip above its list stands for.
+    pub fn chip_counts(&self, query: &ChipQuery) -> Result<ChipCounts> {
+        self.inner.store.chip_counts(query)
+    }
+
     /// Keeps mail from the last `days` complete and older mail as previews
     /// (sender, subject, preview; the body loads when opened). `None` keeps
     /// everything. Bodies already stored that are now too old are dropped.

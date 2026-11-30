@@ -1626,6 +1626,46 @@ impl Store {
         Ok(out)
     }
 
+    /// How many rows the list of a view holds under each chip, over the whole view: all of it,
+    /// each list filter and each label (the first 200).
+    pub fn chip_counts(&self, query: &ChipQuery) -> Result<ChipCounts> {
+        let labels = &query.labels[..query.labels.len().min(200)];
+        let mut values: Vec<Value> = Vec::new();
+        let mut clauses = vec![Self::list_view_clause(&query.view, &query.include_folder_ids, &mut values)];
+        match query.account_ids.as_deref() {
+            Some([]) => return Ok(ChipCounts { labels: vec![0; labels.len()], ..ChipCounts::default() }),
+            Some(ids) => clauses.push(format!("m.account_id IN ({})", Self::placeholders(ids, &mut values))),
+            None => {}
+        }
+        let mut conditions: Vec<String> =
+            ["1", "m.seen = 0", "m.flagged = 1", "m.attachments_json != '[]'"].map(String::from).to_vec();
+        for label in labels {
+            conditions.push(Self::label_clause(label, &mut values));
+        }
+        let row_key = if query.conversations { "m.thread_id" } else { "m.id" };
+        let columns: Vec<String> = conditions
+            .iter()
+            .map(|condition| format!("COUNT(DISTINCT CASE WHEN {condition} THEN {row_key} END)"))
+            .collect();
+        let sql = format!(
+            "SELECT {} FROM messages m JOIN folders f ON f.id = m.folder_id WHERE {}",
+            columns.join(", "),
+            clauses.join(" AND ")
+        );
+        let counts: Vec<u32> = self.conn().query_row(&sql, params_from_iter(values.iter()), |row| {
+            (0..columns.len())
+                .map(|index| row.get::<_, i64>(index).map(|count| u32::try_from(count).unwrap_or(u32::MAX)))
+                .collect()
+        })?;
+        Ok(ChipCounts {
+            all: counts[0],
+            unread: counts[1],
+            flagged: counts[2],
+            attachments: counts[3],
+            labels: counts[4..].to_vec(),
+        })
+    }
+
     /// Whether a view is an account's trash folder.
     fn shows_trash(&self, view: &MailboxView) -> Result<bool> {
         let MailboxView::Folder { folder_id, .. } = view else { return Ok(false) };
@@ -2446,6 +2486,116 @@ mod tests {
         assert!(store.list_threads(&query(inbox_view, vec![vec![label.clone()], vec![]])).unwrap().threads.is_empty());
 
         assert_eq!(store.label_counts(std::slice::from_ref(&label)).unwrap(), [LabelCount { total: 2, unread: 2 }]);
+    }
+
+    #[test]
+    fn chip_counts_count_the_rows_of_the_whole_view() {
+        let (store, _, inbox, sent) = store_with_account();
+        let date = "Mon, 14 Sep 2026 09:00:00 +0000";
+        // In the inbox a conversation of two and a single mail; one more in the sent folder.
+        let first = insert(&store, &inbox, 1, &raw("a@x", "Clip", "Leni <leni@x.example>", None, "", date)).unwrap();
+        let answer = raw("b@x", "Re: Clip", "Mia <mia@x.example>", Some("a@x"), "", date);
+        let reply = insert(&store, &inbox, 2, &answer).unwrap();
+        insert(&store, &inbox, 3, &raw("c@x", "Hallo", "Tom <tom@x.example>", None, "", date)).unwrap();
+        insert(&store, &sent, 4, &raw("d@x", "Weg", "Mini <mini@uwumail.example>", None, "", date)).unwrap();
+        let read_and_flagged = FlagChange { seen: Some(true), flagged: Some(true) };
+        store.apply_flag_change(std::slice::from_ref(&first), read_and_flagged).unwrap();
+        for id in [&first, &reply] {
+            store.set_keywords(id, &["rechnungen".into()]).unwrap();
+        }
+        let label =
+            |keyword: &str, account: &str| LabelRef { keyword: keyword.into(), account_ids: vec![account.into()] };
+        let query = |conversations: bool, account_ids: Option<Vec<String>>| ChipQuery {
+            view: MailboxView::Folder { account_id: "acc".into(), folder_id: inbox.clone() },
+            conversations,
+            account_ids,
+            include_folder_ids: Vec::new(),
+            labels: vec![label("rechnungen", "acc"), label("rechnungen", "other"), label("leer", "acc")],
+        };
+
+        assert_eq!(
+            store.chip_counts(&query(true, None)).unwrap(),
+            ChipCounts { all: 2, unread: 2, flagged: 1, attachments: 0, labels: vec![1, 0, 0] }
+        );
+        assert_eq!(
+            store.chip_counts(&query(false, None)).unwrap(),
+            ChipCounts { all: 3, unread: 2, flagged: 1, attachments: 0, labels: vec![2, 0, 0] }
+        );
+        // A workspace without mailboxes counts nothing, as its list shows nothing.
+        assert_eq!(
+            store.chip_counts(&query(true, Some(Vec::new()))).unwrap(),
+            ChipCounts { all: 0, unread: 0, flagged: 0, attachments: 0, labels: vec![0, 0, 0] }
+        );
+        assert_eq!(store.chip_counts(&query(true, Some(vec!["other".into()]))).unwrap().all, 0);
+        assert_eq!(store.chip_counts(&query(true, Some(vec!["acc".into()]))).unwrap().all, 2);
+    }
+
+    #[test]
+    fn chip_counts_agree_with_the_list() {
+        let (store, _, inbox, _) = store_with_account();
+        let sorted = folder(&store, "Newsletters", None, ".");
+        let trash = folder(&store, "Trash", Some(FolderRole::Trash), ".");
+        let date = "Mon, 14 Sep 2026 09:00:00 +0000";
+        let file = b"From: Leni <leni@x.example>\r\nTo: mini@uwumail.example\r\nSubject: Datei\r\n\
+Date: Mon, 14 Sep 2026 09:00:00 +0000\r\nMessage-ID: <f@x>\r\nContent-Type: multipart/mixed; boundary=b\r\n\r\n\
+--b\r\nContent-Type: text/plain\r\n\r\nHi\r\n--b\r\nContent-Type: application/pdf\r\n\
+Content-Disposition: attachment; filename=a.pdf\r\nContent-Transfer-Encoding: base64\r\n\r\nSGk=\r\n--b--\r\n";
+        insert(&store, &inbox, 1, file).unwrap();
+        insert(&store, &sorted, 1, &raw("n@x", "News", "noah@x.example", None, "", date)).unwrap();
+        insert(&store, &trash, 1, &raw("t@x", "Alt", "noah@x.example", None, "", date)).unwrap();
+        let views = [
+            (MailboxView::Unified { role: UnifiedRole::Inbox }, Vec::new()),
+            (MailboxView::Unified { role: UnifiedRole::Inbox }, vec![sorted.clone()]),
+            (MailboxView::Unified { role: UnifiedRole::Unread }, vec![sorted.clone()]),
+            (MailboxView::Folder { account_id: "acc".into(), folder_id: trash.clone() }, Vec::new()),
+        ];
+        for (view, include) in views {
+            let counts = store
+                .chip_counts(&ChipQuery {
+                    view: view.clone(),
+                    conversations: true,
+                    account_ids: None,
+                    include_folder_ids: include.clone(),
+                    labels: Vec::new(),
+                })
+                .unwrap();
+            let rows = |filter: ListFilter| {
+                let query = ThreadQuery {
+                    view: view.clone(),
+                    filter,
+                    search: None,
+                    conversations: true,
+                    account_ids: None,
+                    cursor: None,
+                    limit: 50,
+                    labels: Vec::new(),
+                    include_folder_ids: include.clone(),
+                };
+                store.list_threads(&query).unwrap().threads.len() as u32
+            };
+            assert_eq!(
+                [counts.all, counts.unread, counts.flagged, counts.attachments],
+                [
+                    rows(ListFilter::All),
+                    rows(ListFilter::Unread),
+                    rows(ListFilter::Flagged),
+                    rows(ListFilter::Attachments)
+                ],
+                "{view:?} {include:?}"
+            );
+        }
+
+        // No more than 200 labels are counted.
+        let label = LabelRef { keyword: "x".into(), account_ids: vec!["acc".into()] };
+        let many = ChipQuery {
+            view: MailboxView::Unified { role: UnifiedRole::Inbox },
+            conversations: true,
+            account_ids: None,
+            include_folder_ids: Vec::new(),
+            labels: vec![label; 201],
+        };
+        let counts = store.chip_counts(&many).unwrap();
+        assert_eq!((counts.all, counts.attachments, counts.labels.len()), (1, 1, 200));
     }
 
     #[test]
