@@ -19,6 +19,7 @@ import type { SceneName } from "@/components/nyu/scenes";
 import { NyuScene } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
 import { useBackLayer } from "@/lib/backStack";
+import { chipShows, useChipCounts } from "@/lib/chipCounts";
 import {
   flattenThreads,
   useAccounts,
@@ -113,6 +114,12 @@ export function MobileList({
   const end = useRef<HTMLLIElement>(null);
 
   const query = useThreads(view, filter, search);
+  // Comes after the list's query, so the list is asked for before the chips are counted.
+  const chips = useChipCounts(view);
+  // "All" and the picked filter always show, the others only with mail behind them.
+  const filterChips = FILTERS.filter((item) =>
+    chipShows(chips, chips.filters?.[item], item === "all" || item === filter),
+  );
   // The next page loads as the end of the list comes near.
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
   useEffect(() => {
@@ -283,8 +290,8 @@ export function MobileList({
         )}
       >
         <div className="-mx-3 flex [scrollbar-width:none] gap-2 overflow-x-auto px-3 pb-0.5" role="toolbar">
-          {FILTERS.map((item) => (
-            <Pill key={item} active={filter === item} onClick={() => setFilter(item)}>
+          {filterChips.map((item) => (
+            <Pill key={item} active={filter === item} count={chips.filters?.[item]} onClick={() => setFilter(item)}>
               {t(`filter.${item}`)}
             </Pill>
           ))}
