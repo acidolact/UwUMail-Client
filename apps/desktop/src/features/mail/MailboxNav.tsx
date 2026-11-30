@@ -50,9 +50,12 @@ function NavItem({ icon: Glyph, label, count, active, onClick, title, menu }: Na
       title={title}
       aria-current={active ? "page" : undefined}
       className={clsx(
-        "group flex h-9 w-full min-w-0 items-center gap-3 rounded-xl px-3 text-left text-[13.5px] transition-colors",
-        menu && "flex-1",
+        "group flex h-9 w-full min-w-0 items-center gap-3 rounded-xl pl-3 text-left text-[13.5px] transition-colors",
+        // The right end stays free for "…", which lies over the row.
+        menu ? "flex-1 pr-11" : "pr-3",
         active ? "bg-pink-tint font-semibold text-pink-ink" : "text-ink/85 hover:bg-pink-tint/50",
+        // Pointing at "…" is still pointing at the row.
+        menu && !active && "group-hover:bg-pink-tint/50",
       )}
     >
       <Icon icon={Glyph} size="md" className={clsx("shrink-0", active ? "text-pink" : "text-muted")} />
@@ -70,23 +73,26 @@ function NavItem({ icon: Glyph, label, count, active, onClick, title, menu }: Na
       }}
     >
       {button}
-      <Menu
-        open={menuOpen}
-        onOpenChange={setMenuOpen}
-        align="end"
-        className="mr-1"
-        items={menu.items}
-        trigger={({ toggle, ...aria }) => (
-          <IconButton
-            icon={ICONS.more}
-            size="sm"
-            label={menu.label}
-            onClick={toggle}
-            className={clsx("absolute right-1 size-7!", HOVER_ONLY)}
-            {...aria}
-          />
-        )}
-      />
+      {/* Over the row's whole height, so "…" is centered in it. */}
+      <div className="absolute inset-y-0 right-0 flex items-center">
+        <Menu
+          open={menuOpen}
+          onOpenChange={setMenuOpen}
+          align="end"
+          className="mr-1"
+          items={menu.items}
+          trigger={({ toggle, ...aria }) => (
+            <IconButton
+              icon={ICONS.more}
+              size="sm"
+              label={menu.label}
+              onClick={toggle}
+              className={clsx("size-7!", HOVER_ONLY)}
+              {...aria}
+            />
+          )}
+        />
+      </div>
     </div>
   );
 }
