@@ -8,6 +8,7 @@ import type { useThreadActions } from "@/lib/queries";
 import type { ListDensity } from "@/state/settings";
 import { isReadOnly } from "@/state/sharedMailboxes";
 import { ThreadLabelChips } from "../assist/LabelChips";
+import { ThreadLabelStatus } from "../assist/LabelStatus";
 import type { VerificationCode } from "../verification/types";
 import { SubjectCodeChip } from "../verification/VerificationCodeBar";
 import { formatSnoozeTime } from "./snooze";
@@ -197,6 +198,7 @@ export function ThreadRow({
           <span className="flex min-w-0 items-center gap-1.5 text-[13px]">
             {code && <SubjectCodeChip code={code} />}
             <ThreadLabelChips accountId={thread.accountIds[0]} keywords={thread.keywords} />
+            <ThreadLabelStatus thread={thread} onClick={onSelect} />
             <span className="min-w-0 truncate">
               <span className={clsx(unread ? "font-semibold text-ink" : "text-ink/80")}>{subject}</span>
               <span className="text-muted"> · {thread.snippet}</span>
@@ -207,6 +209,7 @@ export function ThreadRow({
             <span className="flex min-w-0 items-center gap-1.5">
               {code && <SubjectCodeChip code={code} />}
               <ThreadLabelChips accountId={thread.accountIds[0]} keywords={thread.keywords} />
+              <ThreadLabelStatus thread={thread} onClick={onSelect} />
               <span
                 className={clsx("min-w-0 truncate text-[13.5px]", unread ? "font-semibold text-ink" : "text-ink/80")}
               >

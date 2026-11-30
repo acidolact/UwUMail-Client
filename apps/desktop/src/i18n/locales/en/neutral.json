@@ -1681,6 +1681,11 @@
       "applied_other": "{{count}} mails got labels",
       "appliedNone": "None of the recent mails fit your labels",
       "on": "Labels: {{names}}",
+      "row": {
+        "waiting": "Waiting to be labelled",
+        "working": "Being labelled",
+        "failed": "Labelling failed"
+      },
       "add": "Add a label",
       "addShort": "Label",
       "added": "Label “{{name}}” added",
