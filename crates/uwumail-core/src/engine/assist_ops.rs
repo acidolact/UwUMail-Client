@@ -18,7 +18,9 @@ use crate::assist::prompts::{self, ComposeRequest, Prompt, SUBJECT_MARK};
 use crate::assist::provider::{self, ProviderKind};
 use crate::assist::validate::{self, EventContext};
 use crate::assist::{Feature, Label, StreamEvent, StreamSink, discover, foreign, server, signals, spam};
-use crate::store::{LabelExample, LabelHeaders, LabelLogRecord, LabelRunLabel, LabelRunRecord, LabelShot};
+use crate::store::{
+    LabelExample, LabelHeaders, LabelLogRecord, LabelRunLabel, LabelRunRecord, LabelShot, MessageHeading,
+};
 
 /// At most this much picture text goes along when the assistant reads a mail's appointments.
 const IMAGE_TEXT_CHARS: usize = 8_000;
@@ -728,12 +730,16 @@ impl Engine {
                 let wanted: Vec<String> =
                     entries.iter().filter_map(|e| e.get("emailId").and_then(Value::as_str).map(String::from)).collect();
                 let local = self.inner.store.ids_by_remote(scope, &wanted)?;
+                let ids: Vec<String> = local.values().cloned().collect();
+                let mails = self.inner.store.message_headings(&ids)?;
                 Ok(Value::Array(
                     entries
                         .into_iter()
                         .filter_map(|mut entry| {
                             let remote = entry.get("emailId").and_then(Value::as_str)?;
                             let id = local.get(remote)?.clone();
+                            // The app's thread of the mail, by which the list finds its row.
+                            entry["threadId"] = json!(mails.get(&id).map(|mail| &mail.thread_id));
                             entry["emailId"] = Value::String(id);
                             Some(entry)
                         })
@@ -745,6 +751,35 @@ impl Engine {
                 Ok(Value::Array(entries.iter().map(log_json).collect()))
             }
         }
+    }
+
+    /// The journal of the labels on this device, newest first: the passes over mail, and the labels
+    /// of the label log that no pass names. At most `limit` entries (100; 1 to 500), with `before`
+    /// (the `next` of an earlier answer) those that follow that answer's; with `failed_only` the
+    /// failed passes alone. Subject and sender are read from the stored mail now, the journal keeps
+    /// neither. Nobody is asked.
+    pub fn assist_label_runs(&self, limit: Option<u32>, before: Option<&str>, failed_only: bool) -> Result<Value> {
+        let limit = limit.unwrap_or(100).clamp(1, 500) as usize;
+        let after = match before {
+            Some(text) => {
+                Some(journal_place(text).ok_or_else(|| Error::invalid("This isn't a place in the journal."))?)
+            }
+            None => None,
+        };
+        // One more than asked for tells whether older entries follow.
+        let mut rows = self.inner.store.label_journal(after, limit + 1, failed_only)?;
+        let more = rows.len() > limit;
+        rows.truncate(limit);
+        let next = rows.last().filter(|_| more).map(|row| format!("{}.{}.{}", row.place.0, row.place.1, row.place.2));
+        let message_ids: Vec<String> = rows.iter().map(|row| row.run.message_id.clone()).collect();
+        let mails = self.inner.store.message_headings(&message_ids)?;
+        let log_ids: Vec<String> =
+            rows.iter().flat_map(|row| &row.run.labels).filter_map(|label| label.log_id.clone()).collect();
+        let undone: HashMap<String, bool> =
+            self.inner.store.label_log_entries(&log_ids)?.into_iter().map(|entry| (entry.id, entry.undone)).collect();
+        let entries: Vec<Value> =
+            rows.iter().map(|row| run_json(&row.run, mails.get(&row.run.message_id), &undone)).collect();
+        Ok(json!({ "entries": entries, "next": next }))
     }
 
     pub async fn assist_undo_labels(&self, scope: &str, log_ids: &[String]) -> Result<()> {
@@ -2720,6 +2755,50 @@ fn log_json(entry: &LabelLogRecord) -> Value {
     })
 }
 
+/// A place in the journal as [`Engine::assist_label_runs`] writes it: three numbers with dots.
+fn journal_place(text: &str) -> Option<(i64, i64, i64)> {
+    let mut numbers = text.split('.').map(|number| number.parse::<i64>().ok());
+    let place = (numbers.next()??, numbers.next()??, numbers.next()??);
+    numbers.next().is_none().then_some(place)
+}
+
+/// A pass of the journal in the page's shape, with the mail's thread, subject and sender while it
+/// is stored. A label's `logId` is named only while the label log has that entry (`undone` knows
+/// those), as undoing goes by it.
+fn run_json(run: &LabelRunRecord, mail: Option<&MessageHeading>, undone: &HashMap<String, bool>) -> Value {
+    let labels: Vec<Value> = run
+        .labels
+        .iter()
+        .map(|label| {
+            let logged = label.log_id.as_ref().and_then(|id| Some((id, *undone.get(id)?)));
+            json!({
+                "logId": logged.map(|(id, _)| id),
+                "id": label.id,
+                "name": label.name,
+                "source": label.source,
+                "undone": logged.is_some_and(|(_, undone)| undone),
+            })
+        })
+        .collect();
+    json!({
+        "id": run.id,
+        "accountId": run.account_id,
+        "messageId": run.message_id,
+        "threadId": mail.map(|mail| &mail.thread_id),
+        "subject": mail.map(|mail| &mail.subject),
+        "from": mail.and_then(|mail| mail.from.as_ref()),
+        "createdAt": crate::mime::iso8601(run.created_at),
+        "trigger": (!run.trigger.is_empty()).then_some(&run.trigger),
+        "outcome": run.outcome,
+        "via": run.via,
+        "providerName": run.provider_name,
+        "model": run.model,
+        "skipped": run.skipped,
+        "error": run.error,
+        "labels": labels,
+    })
+}
+
 impl Inner {
     /// Hands new inbox mail to auto-labels (they run apart from the sync, and only for mailboxes
     /// without a server assistant with the person's switch on).
@@ -2798,6 +2877,7 @@ fn parse_capped(raw: &[u8]) -> Option<mail_parser::Message<'_>> {
 mod tests {
     use super::*;
 
+    mod label_journal;
     mod label_runs;
 
     #[test]

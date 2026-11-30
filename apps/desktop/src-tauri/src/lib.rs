@@ -776,6 +776,17 @@ async fn assist_label_log(
     engine.assist_label_log(&scope, message_ids, limit).await
 }
 
+/// The journal of the labels on this device, a page at a time. Reads the store only.
+#[tauri::command]
+async fn assist_label_runs(
+    engine: State<'_, Engine>,
+    limit: Option<u32>,
+    before: Option<String>,
+    failed_only: Option<bool>,
+) -> CommandResult<Json> {
+    engine.assist_label_runs(limit, before.as_deref(), failed_only.unwrap_or(false))
+}
+
 #[tauri::command]
 async fn assist_undo_labels(engine: State<'_, Engine>, scope: String, log_ids: Vec<String>) -> CommandResult<()> {
     engine.assist_undo_labels(&scope, &log_ids).await
@@ -1551,6 +1562,7 @@ pub fn run() {
             assist_update_label,
             assist_delete_label,
             assist_label_log,
+            assist_label_runs,
             assist_undo_labels,
             assist_apply_labels,
             assist_suggest_labels,
