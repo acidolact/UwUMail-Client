@@ -18,8 +18,8 @@ mod send_later;
 mod shared;
 mod shipments;
 pub use assist::{
-    CalibrationRecord, LabelExample, LabelHeaders, LabelLogRecord, LabelRunLabel, LabelRunRecord, LabelShot,
-    ProviderRecord, UsageRecord,
+    CalibrationRecord, LabelExample, LabelHeaders, LabelJournalRow, LabelLogRecord, LabelRunLabel, LabelRunRecord,
+    LabelShot, MessageHeading, ProviderRecord, UsageRecord,
 };
 pub use send_later::{HELD_FAILED, HELD_UNSURE, LaterSend, TakenSend};
 pub use shared::{AccountLink, shared_by_sign_in};

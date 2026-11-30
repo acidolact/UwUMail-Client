@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use super::Store;
 use crate::assist::Label;
 use crate::error::Result;
+use crate::model::Address;
 
 /// The migration of this feature, appended to `MIGRATIONS`.
 pub(super) const MIGRATION: &str = r#"
@@ -294,6 +295,25 @@ pub struct LabelRunLabel {
     /// `ai`, `rule`, `sender`, `detector` or `classifier`; `None` where a server answered ids only.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
+}
+
+/// What the journal shows of a stored mail, read when it is asked for.
+#[derive(Debug, Clone)]
+pub struct MessageHeading {
+    pub thread_id: String,
+    pub subject: String,
+    /// `None` when the stored sender can't be read.
+    pub from: Option<Address>,
+}
+
+/// A row of the journal as it is listed.
+#[derive(Debug, Clone)]
+pub struct LabelJournalRow {
+    /// Where it stands in the list: its time, 1 for a pass and 0 for an entry of the label log, and
+    /// its row in that table. The rows after it in the list have smaller places.
+    pub place: (i64, i64, i64),
+    /// A pass as it was written; for an entry of the label log a pass with an empty `trigger`.
+    pub run: LabelRunRecord,
 }
 
 /// One row of usage: a day (UTC, `YYYY-MM-DD`), a provider and a feature.
@@ -1194,6 +1214,64 @@ impl Store {
             [i64::try_from(keep.saturating_sub(1)).unwrap_or(i64::MAX)],
         )?;
         Ok(old + beyond)
+    }
+
+    /// The journal as it is read, newest first, at most `limit` rows that come after the place
+    /// `after`: every pass, and each entry of the label log that no pass names (set before the
+    /// journal began, or its pass is gone) as a pass of its own with that one label. With
+    /// `failed_only` the failed passes alone.
+    pub fn label_journal(
+        &self,
+        after: Option<(i64, i64, i64)>,
+        limit: usize,
+        failed_only: bool,
+    ) -> Result<Vec<LabelJournalRow>> {
+        let (time, kind, place) = after.unwrap_or((i64::MAX, i64::MAX, i64::MAX));
+        let limit = i64::try_from(limit).unwrap_or(i64::MAX);
+        let conn = self.conn();
+        // The columns of both halves are `RUN_COLUMNS`, in its order, then the two of the place.
+        let mut stmt = conn.prepare(&format!(
+            "SELECT {RUN_COLUMNS}, kind, place FROM (
+                 SELECT {RUN_COLUMNS}, 1 AS kind, rowid AS place FROM assist_label_runs
+                 WHERE ?1 = 0 OR outcome = 'failed'
+                 UNION ALL
+                 SELECT id, account_id, message_id, created_at, '', 'labelled', NULL, provider_name, model,
+                        NULL, NULL,
+                        json_array(json_object('logId', id, 'id', label_id, 'name', name, 'source', source)),
+                        0, rowid
+                 FROM assist_label_log
+                 WHERE ?1 = 0 AND id NOT IN (
+                     -- Read once for the whole query: the entries the passes name.
+                     SELECT json_extract(named.value, '$.logId')
+                     FROM assist_label_runs AS pass, json_each(pass.labels) AS named
+                     WHERE json_extract(named.value, '$.logId') IS NOT NULL))
+             WHERE (created_at, kind, place) < (?2, ?3, ?4)
+             ORDER BY created_at DESC, kind DESC, place DESC LIMIT ?5"
+        ))?;
+        let rows = stmt.query_map(params![failed_only, time, kind, place, limit], |row| {
+            Ok(LabelJournalRow { place: (row.get(3)?, row.get(12)?, row.get(13)?), run: run_row(row)? })
+        })?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Thread, subject and sender of those of these messages that are stored, by message id.
+    pub fn message_headings(&self, ids: &[String]) -> Result<std::collections::HashMap<String, MessageHeading>> {
+        let conn = self.conn();
+        let mut stmt = conn.prepare("SELECT thread_id, subject, from_json FROM messages WHERE id = ?1")?;
+        let mut found = std::collections::HashMap::new();
+        for id in ids {
+            let heading = stmt.query_row([id], |row| {
+                Ok(MessageHeading {
+                    thread_id: row.get(0)?,
+                    subject: row.get(1)?,
+                    from: serde_json::from_str(&row.get::<_, String>(2)?).ok(),
+                })
+            });
+            if let Some(heading) = heading.optional()? {
+                found.insert(id.clone(), heading);
+            }
+        }
+        Ok(found)
     }
 
     // --------------------------------------------------------------- usage
