@@ -400,6 +400,7 @@ export function AccountSetup({ preset, onDone, footer, onDirtyChange }: AccountS
           <Button
             size="sm"
             variant="ghost"
+            disabled={busy !== null}
             onClick={() => setSettings(null)}
             className="-ml-3 self-start sm:ml-0 sm:self-auto"
           >
@@ -437,6 +438,7 @@ export function AccountSetup({ preset, onDone, footer, onDirtyChange }: AccountS
             label={t("account.protocol")}
             value={protocol}
             onChange={setProtocol}
+            disabled={busy !== null}
             options={[
               { value: "jmap", label: t("account.protocolJmap") },
               { value: "imap", label: t("account.protocolImap") },
@@ -487,6 +489,7 @@ export function AccountSetup({ preset, onDone, footer, onDirtyChange }: AccountS
               )}
               <button
                 type="button"
+                disabled={busy !== null}
                 onClick={switchToPassword}
                 className="self-start text-[12.5px] text-muted underline underline-offset-2 hover:text-ink"
               >
@@ -504,6 +507,7 @@ export function AccountSetup({ preset, onDone, footer, onDirtyChange }: AccountS
           <AppPasswordNameField value={appPassword.name} onChange={appPassword.setName} />
           <button
             type="button"
+            disabled={busy !== null}
             onClick={() => {
               setUseUwumailLogin(false);
               setError(null);
@@ -538,6 +542,7 @@ export function AccountSetup({ preset, onDone, footer, onDirtyChange }: AccountS
           {uwumailPossible ? (
             <button
               type="button"
+              disabled={busy !== null}
               onClick={() => {
                 setUseUwumailLogin(true);
                 setError(null);
@@ -549,6 +554,7 @@ export function AccountSetup({ preset, onDone, footer, onDirtyChange }: AccountS
           ) : isIcloud ? null : (
             <button
               type="button"
+              disabled={busy !== null}
               onClick={switchToMicrosoft}
               className="self-start text-[12.5px] text-muted underline underline-offset-2 hover:text-ink"
             >

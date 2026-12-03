@@ -267,3 +267,84 @@ describe("AccountSetup with a UwUMail server", () => {
     expect(screen.queryByText(/MX-Eintrag/)).toBeNull();
   });
 });
+
+describe("AccountSetup while connecting", () => {
+  beforeAll(async () => {
+    await i18n.changeLanguage("de");
+  });
+
+  /** Completes the pending addAccount call, set by each test. */
+  let finish: (account: Account) => void = () => {};
+
+  beforeEach(() => {
+    discoverSettings.mockReset().mockResolvedValue(guessed);
+    addAccount.mockReset().mockImplementation(
+      () =>
+        new Promise<Account>((resolve) => {
+          finish = resolve;
+        }),
+    );
+  });
+
+  afterEach(cleanup);
+
+  const isDisabled = (name: string) => (screen.getByRole("button", { name }) as HTMLButtonElement).disabled;
+  const isRadioDisabled = (name: string) => (screen.getByRole("radio", { name }) as HTMLButtonElement).disabled;
+
+  it("locks the address and the Microsoft switch while a password is being checked", async () => {
+    setup();
+    await discover();
+    expect(isDisabled("Andere Adresse verwenden")).toBe(false);
+    expect(isDisabled("Postfach bei Microsoft 365? Mit Microsoft anmelden")).toBe(false);
+
+    fireEvent.change(screen.getByLabelText("Passwort"), { target: { value: "secret" } });
+    click("Verbinden");
+    await waitFor(() => expect(addAccount).toHaveBeenCalledTimes(1));
+
+    expect(isDisabled("Andere Adresse verwenden")).toBe(true);
+    expect(isDisabled("Postfach bei Microsoft 365? Mit Microsoft anmelden")).toBe(true);
+
+    finish(added);
+    await waitFor(() => expect(isDisabled("Andere Adresse verwenden")).toBe(false));
+  });
+
+  it("locks the switch back to a password while the Microsoft sign-in waits", async () => {
+    setup();
+    await discover();
+    click("Postfach bei Microsoft 365? Mit Microsoft anmelden");
+    click("Weiter mit Microsoft");
+    await waitFor(() => expect(addAccount).toHaveBeenCalledTimes(1));
+
+    expect(isDisabled("Andere Adresse verwenden")).toBe(true);
+    expect(isDisabled("Stattdessen mit Passwort anmelden")).toBe(true);
+
+    finish(added);
+    await waitFor(() => expect(isDisabled("Stattdessen mit Passwort anmelden")).toBe(false));
+  });
+
+  it("locks the sign-in choice and the protocol while the UwUMail sign-in waits", async () => {
+    discoverSettings.mockResolvedValue({
+      ...guessed,
+      jmap: "https://mail.example-company.de/.well-known/jmap",
+      uwumailLogin: true,
+    });
+    setup();
+    fireEvent.change(screen.getByLabelText("E-Mail-Adresse"), { target: { value: guessed.email } });
+    click("Weiter");
+    await screen.findByLabelText("Name des App-Passworts");
+    expect(isDisabled("Stattdessen App-Passwort eingeben")).toBe(false);
+    expect(isRadioDisabled("IMAP & SMTP")).toBe(false);
+
+    fireEvent.change(screen.getByLabelText("Name des App-Passworts"), { target: { value: "Test" } });
+    click("Mit UwUMail anmelden");
+    await waitFor(() => expect(addAccount).toHaveBeenCalledTimes(1));
+
+    expect(isDisabled("Andere Adresse verwenden")).toBe(true);
+    expect(isDisabled("Stattdessen App-Passwort eingeben")).toBe(true);
+    expect(isRadioDisabled("IMAP & SMTP")).toBe(true);
+    expect(isRadioDisabled("JMAP (empfohlen)")).toBe(true);
+
+    finish(added);
+    await waitFor(() => expect(isDisabled("Stattdessen App-Passwort eingeben")).toBe(false));
+  });
+});
