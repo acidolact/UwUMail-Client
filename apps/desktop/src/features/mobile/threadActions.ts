@@ -1,7 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { backend } from "@/backend/backend";
 import type { ThreadSummary } from "@/backend/types";
-import { queryKeys, trashThreads, useMessageActions } from "@/lib/queries";
+import { translate } from "@/i18n";
+import { moveThreads, queryKeys, trashThreads, useMessageActions } from "@/lib/queries";
 import { useSettings } from "@/state/settings";
 import type { SwipeAction } from "@/state/settings";
 import { requestSnooze } from "../mail/snooze";
@@ -32,6 +33,28 @@ export function useThreadActions() {
       const rows = threads.map((thread) => thread.id);
       return trashThreads(client, rows, () => messagesOf(threads));
     }
+    // Archiving and junk take the rows away at once too, with undo.
+    if (action === "archive") {
+      const rows = threads.map((thread) => thread.id);
+      return moveThreads(
+        client,
+        rows,
+        () => messagesOf(threads),
+        (ids) => backend().archive(ids),
+        translate("toast.archived"),
+        "archived",
+      );
+    }
+    if (action === "spam") {
+      const rows = threads.map((thread) => thread.id);
+      return moveThreads(
+        client,
+        rows,
+        () => messagesOf(threads),
+        (ids) => backend().markSpam(ids, !inJunk),
+        translate(inJunk ? "toast.markedNotSpam" : "toast.markedSpam"),
+      );
+    }
     const messages = await messagesOf(threads);
     const ids = messages.map((message) => message.id);
     switch (action) {
@@ -49,10 +72,6 @@ export function useThreadActions() {
         const allFlagged = threads.every((thread) => thread.flagged);
         return actions.setFlags(ids, { flagged: !allFlagged });
       }
-      case "archive":
-        return actions.archive(ids);
-      case "spam":
-        return actions.spam(ids, !inJunk);
       case "snooze":
         return requestSnooze(messages);
     }

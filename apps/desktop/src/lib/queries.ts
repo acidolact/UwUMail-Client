@@ -494,6 +494,40 @@ export function trashThreads(client: QueryClient, threadIds: string[], load: () 
   return deleteMail(client, threadIds, load, () => leaveThreads(threadIds));
 }
 
+/**
+ * Moves whole conversations picked in a list (archive, spam), with undo. Their rows leave the
+ * screen at once, even before the mail is looked up, and come back when that fails. `move` gets
+ * the ids of the messages and moves them. Resolves whether the mail went.
+ */
+export async function moveThreads(
+  client: QueryClient,
+  threadIds: string[],
+  load: () => Promise<Message[]>,
+  move: (messageIds: string[]) => Promise<MovedMessage[]>,
+  success: string,
+  cameo?: CameoName,
+) {
+  const refresh = () => invalidateMail(client);
+  leaveThreads(threadIds);
+  const show = hideThreads(threadIds);
+  try {
+    const messages = await load();
+    const moved = await move(messages.map((message) => message.id));
+    // Undoing brings the rows back into kept results too.
+    const comeBack = markGone(threadIds);
+    announceMove(moved, success, refresh, comeBack);
+    if (cameo) playNyu(cameo);
+    await forgetThreads(client, threadIds);
+    return true;
+  } catch (error) {
+    toast(error instanceof Error ? error.message : String(error), "error");
+    return false;
+  } finally {
+    show();
+    await refresh();
+  }
+}
+
 /** The rows among `threadIds` that a loaded list shows with mail of this mailbox only. */
 function rowsOnlyOf(client: QueryClient, threadIds: string[], accountId: string) {
   const rows = client

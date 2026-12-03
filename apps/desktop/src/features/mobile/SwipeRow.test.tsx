@@ -134,6 +134,31 @@ describe("SwipeRow", () => {
     expect(onSwipe).toHaveBeenCalledWith("archive");
   });
 
+  it("keeps the row away after a swipe and runs the action when the slide ends", () => {
+    const row = show();
+    fireEvent.pointerDown(row, touch(500));
+    fireEvent.pointerMove(row, touch(300));
+    fireEvent.pointerUp(row, touch(300));
+    expect(row.style.transform).toBe("translateX(-100%)");
+    wait(199);
+    expect(onSwipe).not.toHaveBeenCalled();
+    wait(1);
+    expect(onSwipe).toHaveBeenCalledTimes(1);
+    wait(1000);
+    expect(row.style.transform).toBe("translateX(-100%)");
+  });
+
+  it("slides the row back when the action did not go through", async () => {
+    onSwipe.mockResolvedValueOnce(false);
+    const row = show();
+    fireEvent.pointerDown(row, touch(500));
+    fireEvent.pointerMove(row, touch(300));
+    fireEvent.pointerUp(row, touch(300));
+    await act(async () => void vi.advanceTimersByTime(200));
+    expect(onSwipe).toHaveBeenCalledTimes(1);
+    expect(row.style.transform).toBe("translateX(0px)");
+  });
+
   it("cancels the system context menu", () => {
     const row = show();
     expect(fireEvent.contextMenu(row)).toBe(false);
