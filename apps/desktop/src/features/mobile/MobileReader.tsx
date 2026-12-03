@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Message } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
+import { useBackLayer } from "@/lib/backStack";
 import { closeThread, useAccounts, useFolders, useMessageActions, useThread } from "@/lib/queries";
 import { isReadOnly } from "@/state/sharedMailboxes";
 import { useUi } from "@/state/ui";
@@ -45,6 +46,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
   const { data: folders = [] } = useFolders();
   const actions = useMessageActions();
   const [menuOpen, setMenuOpen] = useState(false);
+  useBackLayer(menuOpen, () => setMenuOpen(false));
   const [barHidden, setBarHidden] = useState(false);
   const lastScroll = useRef(0);
   const messages = data?.messages;

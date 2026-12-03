@@ -185,7 +185,7 @@ export function TransferEntry({ enabled = TRANSFER_ENABLED }: { enabled?: boolea
       <Button icon={ICONS.qrCode} className="self-start" onClick={() => setOpen(true)}>
         {t("transfer.open")}
       </Button>
-      <Dialog open={open} onClose={close} title={t("transfer.title")} width="md">
+      <Dialog open={open} onClose={close} backLayer={false} title={t("transfer.title")} width="md">
         <TransferScreen />
       </Dialog>
     </Row>

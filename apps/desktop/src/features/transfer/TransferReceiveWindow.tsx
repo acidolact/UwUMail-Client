@@ -85,7 +85,7 @@ export function TransferReceiveWindow() {
   };
 
   return (
-    <Dialog open={open} onClose={dismiss} title={t("transfer.receive.title")} width="md">
+    <Dialog open={open} onClose={dismiss} backLayer={false} title={t("transfer.receive.title")} width="md">
       <TransferReception onFinished={finish} />
     </Dialog>
   );
