@@ -1,6 +1,10 @@
 {
   "list": {
     "loading": "Ich hole deine Mails (｡･ω･｡)",
+    "error": {
+      "title": "Hoppla, die Mails sind verlorengegangen (・_・;)",
+      "body": "Prüf deine Verbindung und stups mich noch einmal an."
+    },
     "empty": {
       "inbox": {
         "title": "Posteingang leer! Zeit für einen Tee (っ˘ω˘ς)",

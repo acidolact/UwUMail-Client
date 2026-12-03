@@ -34,6 +34,12 @@
     "refresh": "Nach neuen Mails sehen",
     "loadMore": "Mehr laden",
     "loading": "Mails werden geladen",
+    "error": {
+      "title": "Mails konnten nicht geladen werden",
+      "body": "Prüfe deine Verbindung und versuche es noch einmal.",
+      "retry": "Erneut versuchen",
+      "refresh": "Neue Mails konnten nicht abgerufen werden"
+    },
     "unread": "Ungelesen",
     "markRead": "Als gelesen markieren",
     "empty": {

@@ -1,6 +1,10 @@
 {
   "list": {
     "loading": "Fetching your mail (｡･ω･｡)",
+    "error": {
+      "title": "Oops, your mail got lost (・_・;)",
+      "body": "Check your connection and poke me again."
+    },
     "empty": {
       "inbox": {
         "title": "Inbox zero! Time for tea (っ˘ω˘ς)",

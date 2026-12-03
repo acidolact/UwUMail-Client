@@ -34,6 +34,12 @@
     "refresh": "Check for new mail",
     "loadMore": "Load more",
     "loading": "Loading messages",
+    "error": {
+      "title": "Couldn't load your mail",
+      "body": "Check your connection and try again.",
+      "retry": "Try again",
+      "refresh": "Couldn't check for new mail"
+    },
     "unread": "Unread",
     "markRead": "Mark as read",
     "empty": {

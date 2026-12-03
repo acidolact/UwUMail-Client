@@ -20,6 +20,7 @@ import { useBackupSearch, useBackupsFor } from "../backups/BackupSearch";
 import { groupByDay } from "@/lib/dayGroups";
 import { groupByLabel, labelGroups, labelRef, splitLabelSearch, type LabelEntry } from "@/lib/labelFilter";
 import { useSettings } from "@/state/settings";
+import { toast } from "@/state/toasts";
 import { useUi } from "@/state/ui";
 import { openDraftThread } from "../compose/openDraft";
 import { LabelDot } from "../labels/LabelNav";
@@ -123,6 +124,14 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
   useEffect(() => {
     setVisibleThreadIds(ids ? ids.split("|") : []);
   }, [ids, setVisibleThreadIds]);
+
+  // Rows of the view that was shown before stay up while the new one loads: dimmed and out of reach.
+  const stale = query.isPlaceholderData;
+  // A refresh that failed with the list on screen: the rows stay and the person is told.
+  const refreshFailed = query.isRefetchError && !query.isFetchNextPageError;
+  useEffect(() => {
+    if (refreshFailed) toast(t("list.error.refresh"), "error");
+  }, [refreshFailed, query.errorUpdatedAt, t]);
 
   const listRef = useRef<HTMLDivElement>(null);
   // Keeps the row the keyboard moved to in sight.
@@ -395,14 +404,30 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
       <div
         ref={listRef}
         data-thread-list
+        aria-busy={stale}
+        inert={stale}
         className={clsx(
           "flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-4",
+          stale && "pointer-events-none opacity-50",
           density === "compact" ? "gap-px" : "gap-1",
           variant === "pro" && "border-t border-hairline pt-2",
         )}
       >
-        {query.isPending ? (
+        {query.isPending || (stale && threads.length === 0) ? (
           <p className="px-6 py-10 text-center text-[13px] text-muted">{t("list.loading")}</p>
+        ) : query.isError && threads.length === 0 ? (
+          <EmptyState
+            art={<NyuScene name="loadError" />}
+            compact={variant === "pro"}
+            title={t("list.error.title")}
+            body={t("list.error.body")}
+            action={
+              <Button icon={ICONS.refresh} busy={query.isRefetching} onClick={() => void query.refetch()}>
+                {t("list.error.retry")}
+              </Button>
+            }
+            className="h-full"
+          />
         ) : threads.length === 0 ? (
           <EmptyState
             art={<NyuScene name={EMPTY_SCENES[empty]} />}
