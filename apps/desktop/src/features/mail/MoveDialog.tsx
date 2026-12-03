@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Icon, ICONS } from "@uwusuite/design";
+import { Button, Icon, ICONS } from "@uwusuite/design";
 import { useMemo, useState } from "react";
 import type { Folder } from "@/backend/types";
 import { Dialog } from "@/components/ui/Dialog";
@@ -26,7 +26,7 @@ export function MoveDialog() {
 
 function MoveChoices({ request, onDone }: { request: MoveRequest; onDone: () => void }) {
   const { t } = useT();
-  const { data: folders = [] } = useFolders();
+  const { data: folders = [], isPending, isError, refetch } = useFolders();
   const actions = useMessageActions();
   const [search, setSearch] = useState("");
   const accountId = request.accountIds.length === 1 ? request.accountIds[0] : null;
@@ -36,6 +36,8 @@ function MoveChoices({ request, onDone }: { request: MoveRequest; onDone: () => 
     () => (accountId ? flatten(buildFolderTree(folders.filter((folder) => folder.accountId === accountId))) : []),
     [folders, accountId],
   );
+  // A failed refresh keeps the folders already shown; only folders never loaded are an error.
+  const failed = isError && folders.length === 0;
   const query = search.trim().toLowerCase();
   const shown = nodes.filter(
     (node) =>
@@ -75,7 +77,20 @@ function MoveChoices({ request, onDone }: { request: MoveRequest; onDone: () => 
         />
       </div>
       <ul className="flex max-h-[min(420px,60vh)] flex-col gap-0.5 overflow-y-auto">
-        {shown.length === 0 ? (
+        {isPending ? (
+          <li role="status" className="px-3 py-6 text-center text-[13px] text-muted">
+            {t("move.loading")}
+          </li>
+        ) : failed ? (
+          <li className="flex flex-col items-center gap-2 px-3 py-6 text-center">
+            <p role="alert" className="text-[13px] text-muted">
+              {t("move.loadFailed")}
+            </p>
+            <Button size="sm" variant="ghost" onClick={() => void refetch()}>
+              {t("common.retry")}
+            </Button>
+          </li>
+        ) : shown.length === 0 ? (
           <li className="px-3 py-6 text-center text-[13px] text-muted">{t("move.empty")}</li>
         ) : (
           shown.map((node) => {

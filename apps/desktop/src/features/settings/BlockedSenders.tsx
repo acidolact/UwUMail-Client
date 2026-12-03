@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Icon, IconButton, ICONS } from "@uwusuite/design";
+import { Button, Icon, IconButton, ICONS } from "@uwusuite/design";
 import { backend } from "@/backend/backend";
 import type { BlockedSender } from "@/backend/types";
 import { useT } from "@/i18n";
@@ -15,7 +15,14 @@ export function BlockedSenders() {
   const { t } = useT();
   const client = useQueryClient();
   const { data: accounts = [] } = useAccounts();
-  const { data: blocked = [] } = useQuery({ queryKey: BLOCKED_SENDERS_KEY, queryFn: () => backend().blockedSenders() });
+  const {
+    data: blocked = [],
+    isPending,
+    isError,
+    refetch,
+  } = useQuery({ queryKey: BLOCKED_SENDERS_KEY, queryFn: () => backend().blockedSenders() });
+  // A failed refresh keeps the list the user already sees; only a list never loaded is an error.
+  const failed = isError && blocked.length === 0;
   const where = (sender: BlockedSender) => {
     if (!sender.accountId) return t("settings.blockedInApp");
     const email = accounts.find((account) => account.id === sender.accountId)?.email ?? "";
@@ -30,7 +37,20 @@ export function BlockedSenders() {
 
   return (
     <Row label={t("settings.blockedSenders")} description={t("settings.blockedSendersDesc")}>
-      {blocked.length === 0 ? (
+      {isPending ? (
+        <p role="status" className="rounded-2xl border border-dashed border-line px-4 py-3 text-[13px] text-muted">
+          {t("settings.blockedSendersLoading")}
+        </p>
+      ) : failed ? (
+        <div className="flex flex-col items-start gap-2 rounded-2xl border border-dashed border-line px-4 py-3">
+          <p role="alert" className="text-[13px] text-muted">
+            {t("settings.blockedSendersLoadFailed")}
+          </p>
+          <Button size="sm" variant="ghost" onClick={() => void refetch()}>
+            {t("common.retry")}
+          </Button>
+        </div>
+      ) : blocked.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-line px-4 py-3 text-[13px] text-muted">
           {t("settings.blockedSendersEmpty")}
         </p>

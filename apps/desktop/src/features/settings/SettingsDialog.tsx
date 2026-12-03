@@ -45,6 +45,7 @@ import { AccountName } from "./AccountName";
 import { AccountCalendar } from "./AccountCalendar";
 import { AccountContacts } from "./AccountContacts";
 import { BlockedSenders } from "./BlockedSenders";
+import { ClearSenderPictures } from "./ClearSenderPictures";
 import { LinkSettings } from "./LinkSettings";
 import { SettingsSyncRow } from "./SettingsSync";
 import { TransferReceiveEntry } from "../transfer/TransferReceiveWindow";
@@ -299,7 +300,6 @@ function Reading() {
   const { t } = useT();
   const settings = useSettings();
   const phone = useIsPhone();
-  const client = useQueryClient();
   // Shared with the UnifiedPush setting: whether UwUMail still keeps its lasting notification.
   const { data: pushStatus } = useQuery({
     queryKey: PUSH_STATUS_KEY,
@@ -371,21 +371,7 @@ function Reading() {
           label={t("settings.senderPictures")}
           description={t("settings.senderPicturesDesc")}
         />
-        <Button
-          size="sm"
-          variant="ghost"
-          className="self-start"
-          onClick={() => {
-            void backend()
-              .clearSenderPictures()
-              .then(() => {
-                client.removeQueries({ queryKey: ["senderPicture"] });
-                toast(t("settings.senderPicturesCleared"), "success");
-              });
-          }}
-        >
-          {t("settings.clearSenderPictures")}
-        </Button>
+        <ClearSenderPictures />
       </div>
       <div className="border-b border-hairline py-4">
         <Toggle
