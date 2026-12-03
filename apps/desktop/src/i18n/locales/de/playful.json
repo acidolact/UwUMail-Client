@@ -224,6 +224,9 @@
     "failedTitle": "Hm, das hat nicht geklappt (・_・;)",
     "tryMail": "Nyu kann dich stattdessen per Mail abmelden. Dafür schickt Nyu eine Mail von dir an {{address}}."
   },
+  "discardDraft": {
+    "title": "Diesen Entwurf für immer wegwerfen? (｡•́︿•̀｡)"
+  },
   "deleteForever": {
     "title_one": "Diese Mail für immer löschen? (｡•́︿•̀｡)",
     "title_other": "{{count}} Mails für immer löschen? (｡•́︿•̀｡)",

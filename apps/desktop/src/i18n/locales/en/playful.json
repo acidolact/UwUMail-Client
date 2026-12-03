@@ -224,6 +224,9 @@
     "failedTitle": "Hmm, that didn't work (・_・;)",
     "tryMail": "Nyu can unsubscribe you by mail instead and sends a mail from you to {{address}} for that."
   },
+  "discardDraft": {
+    "title": "Toss this draft for good? (｡•́︿•̀｡)"
+  },
   "deleteForever": {
     "title_one": "Say goodbye to this one forever? (｡•́︿•̀｡)",
     "title_other": "Say goodbye to {{count}} messages forever? (｡•́︿•̀｡)",
