@@ -12,7 +12,7 @@ import { useAssistScopes } from "../assist/useAssist";
  * (the active workspace) count. The queries are the settings' own, so both stay in step.
  */
 export function useLabelDirectory(): { entries: LabelEntry[]; loaded: boolean } {
-  const { data: scopes = [], isSuccess } = useAssistScopes();
+  const { data: scopes = [], isSuccess, isError } = useAssistScopes();
   const { accounts } = useVisibleAccounts();
   const visible = new Set(accounts.map((account) => account.id));
   const shown = scopes
@@ -32,7 +32,7 @@ export function useLabelDirectory(): { entries: LabelEntry[]; loaded: boolean } 
       label,
     })),
   );
-  return { entries, loaded: isSuccess && results.every((result) => !result.isPending) };
+  return { entries, loaded: (isSuccess || isError) && results.every((result) => !result.isPending) };
 }
 
 /** The labels a mailbox's mail can carry. */
