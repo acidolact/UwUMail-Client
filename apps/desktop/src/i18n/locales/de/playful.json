@@ -136,6 +136,8 @@
     "unifiedPushWaiting": "{{app}} und dein Mailserver sagen gerade Hallo …",
     "unifiedPushAll": "{{app}} bringt alle deine Mails, Nyu darf schlafen und die dauerhafte Mitteilung ist weg ✧",
     "unifiedPushGone": "Deine Push-App ist weg (・_・;) Ich bleibe wieder selbst verbunden.",
+    "unifiedPushError": "Das hat Nyu nicht umgeschaltet (・_・;) {{reason}}",
+    "unifiedPushErrorPlain": "Das hat Nyu nicht umgeschaltet (・_・;)",
     "senderAdded": "{{email}} ist startklar (｀・ω・´)ゞ",
     "signatureSaved": "Signatur sitzt ✧",
     "signatureTooBig": "Uff, so viel passt nicht in eine Signatur (・_・;) Nimm ein kleineres Bild.",
@@ -163,6 +165,8 @@
   },
   "attachment": {
     "loading": "Ich pack den Anhang aus…",
+    "previewFailed": "Ich konnte nicht reinschauen (´･_･`) {{reason}}",
+    "previewFailedPlain": "Ich konnte nicht reinschauen (´･_･`)",
     "dangerTitle": "Vorsicht! Die Datei könnte Programme starten (・_・;)",
     "noPreview": "Da kann ich nicht reinschauen (・・ )?",
     "dangerous": {

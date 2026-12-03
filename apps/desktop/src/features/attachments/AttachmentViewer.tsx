@@ -36,6 +36,12 @@ export function AttachmentViewer({ attachments, index, sender, onIndexChange }: 
   );
 }
 
+/** The text of a failure, or an empty string when it has none. */
+function reasonOf(error: unknown): string {
+  if (error instanceof Error) return error.message.trim();
+  return typeof error === "string" ? error.trim() : "";
+}
+
 function ViewerBody({ attachments, index, sender, onIndexChange }: AttachmentViewerProps & { index: number }) {
   const { t, i18n } = useT();
   const attachment = attachments[index]!;
@@ -45,9 +51,11 @@ function ViewerBody({ attachments, index, sender, onIndexChange }: AttachmentVie
   const blocked =
     (nativeAndroid && isAppPackage(attachment.filename)) || (nativeIos && isIosInstallable(attachment.filename));
   const needsFile = kind !== "other";
-  const { data: file, error, isPending } = useAttachment(needsFile ? attachment.id : null);
+  const { data: file, error, isPending, isFetching, refetch } = useAttachment(needsFile ? attachment.id : null);
   const [busy, setBusy] = useState<"open" | "save" | null>(null);
   const count = attachments.length;
+  const reason = reasonOf(error);
+  const failure = reason ? t("attachment.previewFailed", { reason }) : t("attachment.previewFailedPlain");
 
   const go = (step: 1 | -1) => onIndexChange((index + step + count) % count);
 
@@ -126,9 +134,12 @@ function ViewerBody({ attachments, index, sender, onIndexChange }: AttachmentVie
         ) : isPending ? (
           <p className="grid h-full place-items-center text-[13px] text-muted">{t("attachment.loading")}</p>
         ) : error || !file ? (
-          <p className="grid h-full place-items-center px-6 text-center text-[13px] text-danger-ink">
-            {t("attachment.failed", { reason: error instanceof Error ? error.message : "" })}
-          </p>
+          <div role="alert" className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
+            <p className="text-[13px] text-danger-ink">{failure}</p>
+            <Button size="sm" variant="ghost" busy={isFetching} onClick={() => void refetch()}>
+              {t("common.retry")}
+            </Button>
+          </div>
         ) : (
           <AttachmentPreview file={file} kind={kind} />
         )}

@@ -2,8 +2,15 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { mobile, type PushStatus } from "@/backend/mobile";
 import { Select, Toggle } from "@uwusuite/design";
 import { useT } from "@/i18n";
+import { toast } from "@/state/toasts";
 
 export const PUSH_STATUS_KEY = ["pushStatus"];
+
+/** The text of a failure, or an empty string when it has none. */
+function reasonOf(error: unknown): string {
+  if (error instanceof Error) return error.message.trim();
+  return typeof error === "string" ? error.trim() : "";
+}
 
 /** What the settings say about the accounts, or nothing while there is nothing to say. */
 function progress(status: PushStatus, t: ReturnType<typeof useT>["t"]): string | null {
@@ -37,9 +44,15 @@ export function UnifiedPush() {
   if (!status || (status.distributors.length === 0 && !status.enabled)) return null;
 
   const change = async (enabled: boolean, distributor: string | null) => {
-    const next = await mobile.setUnifiedPush(enabled, distributor).catch(() => null);
-    if (next) client.setQueryData(PUSH_STATUS_KEY, next);
-    else void client.invalidateQueries({ queryKey: PUSH_STATUS_KEY });
+    try {
+      const next = await mobile.setUnifiedPush(enabled, distributor);
+      if (next) client.setQueryData(PUSH_STATUS_KEY, next);
+      else void client.invalidateQueries({ queryKey: PUSH_STATUS_KEY });
+    } catch (error) {
+      const reason = reasonOf(error);
+      toast(reason ? t("settings.unifiedPushError", { reason }) : t("settings.unifiedPushErrorPlain"), "error");
+      void client.invalidateQueries({ queryKey: PUSH_STATUS_KEY });
+    }
   };
   const message = status.enabled ? progress(status, t) : null;
 

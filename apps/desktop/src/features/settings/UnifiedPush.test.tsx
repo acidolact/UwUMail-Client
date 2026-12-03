@@ -5,6 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import type { PushStatus } from "@/backend/mobile";
 import { i18n } from "@/i18n";
 import { useSettings } from "@/state/settings";
+import { useToasts } from "@/state/toasts";
 import { UnifiedPush } from "./UnifiedPush";
 
 let status: PushStatus;
@@ -44,6 +45,7 @@ describe("the UnifiedPush setting", () => {
   });
   beforeEach(() => {
     vi.clearAllMocks();
+    useToasts.setState({ toasts: [] });
     status = base();
     fake.pushStatus.mockImplementation(async () => status);
     fake.setUnifiedPush.mockImplementation(async (enabled: boolean, distributor: string | null) => {
@@ -118,5 +120,25 @@ describe("the UnifiedPush setting", () => {
     };
     renderSetting();
     expect(await screen.findByText(/All mailboxes get new mail through ntfy/)).toBeTruthy();
+  });
+
+  it("tells why switching on failed and stays off", async () => {
+    fake.setUnifiedPush.mockRejectedValueOnce(new Error("no distributor answered"));
+    renderSetting();
+    fireEvent.click(await screen.findByRole("switch", { name: /Instant mail through UnifiedPush/ }));
+    await waitFor(() => expect(useToasts.getState().toasts).toHaveLength(1));
+    const [shown] = useToasts.getState().toasts;
+    expect(shown!.tone).toBe("error");
+    expect(shown!.message).toBe("Couldn't change instant mail. no distributor answered");
+    await waitFor(() => expect(fake.pushStatus).toHaveBeenCalledTimes(2));
+    expect(status.enabled).toBe(false);
+  });
+
+  it("uses a plain sentence when the failure has no reason", async () => {
+    fake.setUnifiedPush.mockRejectedValueOnce("");
+    renderSetting();
+    fireEvent.click(await screen.findByRole("switch", { name: /Instant mail through UnifiedPush/ }));
+    await waitFor(() => expect(useToasts.getState().toasts).toHaveLength(1));
+    expect(useToasts.getState().toasts[0]!.message).toBe("Couldn't change instant mail.");
   });
 });
