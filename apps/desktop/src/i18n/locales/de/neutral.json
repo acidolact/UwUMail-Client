@@ -420,6 +420,7 @@
     "senderPicturesDesc": "Zeigt Bilder von Leuten und Logos von Firmen statt Initialen. Hast du ein Konto auf einem UwUMail-Server, fragt der Server statt dieses Geräts; sonst fragt UwUMail höchstens einmal im Monat bei der Website einer Firma an, nie pro Mail. Ausgeschaltet siehst du trotzdem die Fotos deiner Kontakte und die Bilder der Leute auf deinem UwUMail-Server.",
     "clearSenderPictures": "Gespeicherte Bilder löschen",
     "senderPicturesCleared": "Gespeicherte Bilder gelöscht",
+    "senderPicturesClearFailed": "Die gespeicherten Bilder konnten nicht gelöscht werden. Versuch es noch einmal.",
     "detectEvents": "Termine in Mails erkennen",
     "detectEventsDesc": "Angaben wie „Fr., 17.10. um 19:30 Uhr“ oder „6.–9. Okt.“ werden unterstrichen und für deinen Kalender angeboten, auch aus dem Text in Bildern (gelesen von deinem UwUMail-Server oder der Texterkennung des Geräts). Das passiert nach festen Regeln, ohne KI; der KI-Assistent liest eine Mail nur, wenn du ihn darum bittest.",
     "proxy": "Proxy für Bilder",
@@ -525,6 +526,8 @@
     "blockedOnServer": "Auf dem UwUMail-Server · {{email}}",
     "blockedInApp": "In dieser App",
     "blockedSendersEmpty": "Niemand ist blockiert.",
+    "blockedSendersLoading": "Liste wird geladen …",
+    "blockedSendersLoadFailed": "Die Liste der blockierten Absender konnte nicht geladen werden.",
     "unblockSender": "{{entry}} freigeben",
     "linkConfirm": "Vor dem Öffnen von Links fragen",
     "linkConfirmDesc": "Zeigt vorher, wohin ein Link aus einer Mail führt. Getarnte Links fragen immer.",
@@ -854,6 +857,8 @@
     "title": "Verschieben nach …",
     "search": "Ordner suchen",
     "empty": "Kein passender Ordner",
+    "loading": "Ordner werden geladen …",
+    "loadFailed": "Die Ordner konnten nicht geladen werden.",
     "mixedAccounts": "Mails aus verschiedenen Postfächern können nur einzeln verschoben werden."
   },
   "unsubscribe": {

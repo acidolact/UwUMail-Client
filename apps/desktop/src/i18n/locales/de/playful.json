@@ -117,6 +117,8 @@
     "motionDesc": "Soll Nyu blinzeln, hüpfen und herumfliegen? „Wie System“ hält sich an dein Betriebssystem.",
     "nyuAnimationsDesc": "Soll ich deiner Mail hinterherwinken, beim Archivieren die Kiste zumachen und grübeln, während die KI arbeitet? „Reduziert“: Ich halte still wie auf einem Foto.",
     "senderPicturesCleared": "Bilder weggefegt ✧",
+    "senderPicturesClearFailed": "Hoppla, die Bilder bleiben liegen (´･_･`) Nochmal versuchen?",
+    "blockedSendersLoadFailed": "Die Liste der blockierten Absender konnte ich nicht holen (´･_･`)",
     "trustedSendersEmpty": "Noch keiner auf meiner Liste (・・ )? Absender fügst du direkt im Bilder-Hinweis einer Mail hinzu.",
     "protocolSwitched": "{{email}} spricht jetzt {{protocol}} ✧",
     "runInBackgroundDesc": "Beim Schließen macht Nyu neben der Uhr ein Nickerchen und passt weiter auf neue Mails auf. Beenden über das Symbol dort.",
@@ -216,6 +218,9 @@
       "spam": "Spam!",
       "notSpam": "Doch kein Spam"
     }
+  },
+  "move": {
+    "loadFailed": "Deine Ordner konnte ich nicht holen (´･_･`)"
   },
   "unsubscribe": {
     "title": "Tschüss {{name}}?",
