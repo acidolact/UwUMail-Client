@@ -138,7 +138,6 @@ export function MobileShell() {
   const selectThread = useUi((s) => s.selectThread);
   const settingsOpen = useUi((s) => s.settingsOpen);
   const closeSettings = useUi((s) => s.closeSettings);
-  const addAccountOpen = useUi((s) => s.addAccountOpen);
   const available = useAvailableSections();
   const { data: accounts = [] } = useAccounts();
   const [onSettingsTab, setOnSettingsTab] = useState(false);
@@ -153,7 +152,6 @@ export function MobileShell() {
   const tab: Tab = settingsOpen !== null || onSettingsTab ? "settings" : section;
 
   useBackLayer(selectedThreadId !== null, () => selectThread(null));
-  useBackLayer(addAccountOpen, () => useUi.getState().setAddAccountOpen(false));
   useBackLayer(accountsOpen, () => setAccountsOpen(false));
   useBackLayer(tab === "mail" && listOpen && selectedThreadId === null && !searching, () => setListOpen(false));
 

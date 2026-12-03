@@ -1,5 +1,5 @@
 import "@/test/dom";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The shell reads the platform once, when it is loaded: each platform loads its own copy.
@@ -95,6 +95,20 @@ describe("writing a mail on Android", () => {
     const accounts = app.show();
     await waitFor(() => expect(accounts()).toEqual([]));
     expect(labels()).toEqual(["Mail", "Settings"]);
+  });
+
+  it("leaves the layer of the add-mailbox dialog to the dialog", async () => {
+    app.show();
+    await waitFor(() => expect(tabs()).toHaveLength(5));
+    app.useUi.setState({ addAccountOpen: true });
+    await waitFor(() => expect((window.history.state as { uwuLayer?: boolean } | null)?.uwuLayer).toBe(true));
+    await act(async () => {
+      window.history.replaceState(null, "");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    // The one step back went to the mail list's layer: only the dialog itself closes the dialog.
+    expect(app.useUi.getState().addAccountOpen).toBe(true);
+    app.useUi.setState({ addAccountOpen: false });
   });
 });
 
