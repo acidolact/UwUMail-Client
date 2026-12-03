@@ -135,6 +135,13 @@ export function MobileList({
     return () => observer.disconnect();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
   const local = flattenThreads(query.data?.pages);
+  // Rows of the view that was shown before stay up while the new one loads: dimmed and out of reach.
+  const stale = query.isPlaceholderData;
+  // A refresh that failed with the list on screen: the rows stay and the person is told.
+  const refreshFailed = query.isRefetchError && !query.isFetchNextPageError;
+  useEffect(() => {
+    if (refreshFailed) toast(t("list.error.refresh"), "error");
+  }, [refreshFailed, query.errorUpdatedAt, t]);
   const searchKey = JSON.stringify([view, filter, search, conversations, accountIds, includeFolderIds]);
   // Unlike the local rows these are kept here, so what is being or has been deleted is left out here.
   const fromServer = useStillThere(server?.key === searchKey ? server : null);
@@ -299,9 +306,21 @@ export function MobileList({
         <VerificationCodeBar codes={codes} className="-mx-3 px-3" />
       </div>
 
-      <div className="pb-32">
-        {query.isPending ? (
+      <div className={clsx("pb-32", stale && "pointer-events-none opacity-50")} aria-busy={stale} inert={stale}>
+        {query.isPending || (stale && noMail) ? (
           <p className="px-6 py-10 text-center text-[13px] text-muted">{t("list.loading")}</p>
+        ) : query.isError && noMail ? (
+          <EmptyState
+            art={<NyuScene name="loadError" />}
+            title={t("list.error.title")}
+            body={t("list.error.body")}
+            action={
+              <Button icon={ICONS.refresh} busy={query.isRefetching} onClick={() => void query.refetch()}>
+                {t("list.error.retry")}
+              </Button>
+            }
+            className="min-h-full"
+          />
         ) : noMail ? (
           <EmptyState
             art={<NyuScene name={EMPTY_SCENES[empty]} />}
