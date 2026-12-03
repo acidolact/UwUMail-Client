@@ -173,6 +173,9 @@
     "forwardHeader": "Weitergeleitete Nachricht",
     "removeRecipient": "{{email}} entfernen",
     "removeAttachment": "{{name}} entfernen",
+    "attachFailed": "{{name}} konnte nicht gelesen werden und wurde nicht angehängt.",
+    "attachTooBig": "Die Anhänge dürfen zusammen höchstens {{limit}} groß sein.",
+    "forwardFilesMissing": "Die Dateien der ursprünglichen Mail fehlen. Drücke noch einmal auf Senden, um ohne sie zu senden.",
     "draftSaving": "Speichert …",
     "draftSaved": "Entwurf gespeichert · {{time}}",
     "draftLocal": "Nur auf diesem Gerät gespeichert",
@@ -220,6 +223,7 @@
     "draftSaved": "Entwurf gespeichert",
     "draftLocal": "Der Entwurf ist nur auf diesem Gerät gespeichert. UwUMail versucht es später erneut.",
     "draftDiscarded": "Entwurf verworfen",
+    "draftDeleteFailed": "Der Entwurf konnte nicht vom Server gelöscht werden. {{reason}}",
     "draftOpenFailed": "Der Entwurf konnte nicht geöffnet werden. {{reason}}",
     "forwardFilesFailed": "Die Dateien der ursprünglichen Mail konnten nicht angehängt werden. {{reason}}",
     "draftGone": "In dieser Unterhaltung liegt kein Entwurf mehr.",
@@ -869,6 +873,11 @@
     "noOtherWay": "Diese Mail bietet keinen anderen Weg. Versuch es später noch mal.",
     "sendMail": "Mail senden",
     "openPage": "Seite öffnen"
+  },
+  "discardDraft": {
+    "title": "Diesen Entwurf verwerfen?",
+    "body": "Er wird auch vom Server gelöscht und lässt sich nicht zurückholen.",
+    "confirm": "Entwurf verwerfen"
   },
   "deleteForever": {
     "title_one": "Diese Mail endgültig löschen?",
