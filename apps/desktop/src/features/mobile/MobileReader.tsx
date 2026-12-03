@@ -255,7 +255,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
 
       <nav
         className={clsx(
-          "fixed inset-x-0 bottom-0 z-10 flex border-t border-hairline bg-surface/95 px-1 pt-1 pb-1.5 backdrop-blur transition-transform duration-200",
+          "fixed inset-x-0 bottom-0 z-10 flex border-t border-hairline bg-surface px-1 pt-1 pb-[max(0.375rem,var(--uwu-safe-bottom))] transition-transform duration-200",
           barHidden && "translate-y-full",
         )}
         aria-label={t("mobile.actions")}
