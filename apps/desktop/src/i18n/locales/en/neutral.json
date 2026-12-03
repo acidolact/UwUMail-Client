@@ -426,6 +426,7 @@
     "senderPicturesDesc": "Shows people’s pictures and companies’ logos instead of initials. With an account on a UwUMail server, the server asks instead of this device; otherwise UwUMail asks a company’s website at most once a month, never per mail. Switched off, you still see your contacts’ photos and the pictures of people on your UwUMail server.",
     "clearSenderPictures": "Delete saved pictures",
     "senderPicturesCleared": "Saved pictures deleted",
+    "senderPicturesClearFailed": "Couldn’t delete the saved pictures. Try again.",
     "detectEvents": "Find appointments in mail",
     "detectEventsDesc": "Dates like “Fri, Oct 17 at 7:30pm” or “Oct 6–9” are underlined and offered for your calendar, also from the text in pictures (read by your UwUMail server or this device's text recognition). This happens by rules, without any AI; the AI assistant only reads a mail when you ask it to.",
     "proxy": "Proxy for pictures",
@@ -531,6 +532,8 @@
     "blockedOnServer": "On the UwUMail server · {{email}}",
     "blockedInApp": "In this app",
     "blockedSendersEmpty": "Nobody is blocked.",
+    "blockedSendersLoading": "Loading the list …",
+    "blockedSendersLoadFailed": "Couldn’t load the list of blocked senders.",
     "unblockSender": "Unblock {{entry}}",
     "linkConfirm": "Ask before opening links",
     "linkConfirmDesc": "Shows where a link from a mail goes first. Disguised links always ask.",
@@ -860,6 +863,8 @@
     "title": "Move to …",
     "search": "Search folders",
     "empty": "No matching folder",
+    "loading": "Loading folders …",
+    "loadFailed": "Couldn’t load the folders.",
     "mixedAccounts": "Mail from different mailboxes can only be moved one mailbox at a time."
   },
   "unsubscribe": {
