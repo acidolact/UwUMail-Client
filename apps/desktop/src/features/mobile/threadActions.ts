@@ -1,10 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { backend } from "@/backend/backend";
-import type { ThreadSummary } from "@/backend/types";
+import type { Message, ThreadSummary } from "@/backend/types";
 import { translate } from "@/i18n";
 import { moveThreads, queryKeys, trashThreads, useMessageActions } from "@/lib/queries";
 import { useSettings } from "@/state/settings";
 import type { SwipeAction } from "@/state/settings";
+import { toast } from "@/state/toasts";
 import { requestSnooze } from "../mail/snooze";
 
 /** Swipe and selection actions work on whole conversations, so they first look up the messages. */
@@ -26,7 +27,7 @@ export function useThreadActions() {
     return details.flatMap((detail) => detail.messages);
   };
 
-  /** `inJunk`: the threads lie in junk, so "spam" takes them back out. */
+  /** `inJunk`: the threads lie in junk, so "spam" takes them back out. Resolves whether the action went. */
   const run = async (action: Exclude<SwipeAction, "none">, threads: ThreadSummary[], inJunk = false) => {
     // Deleting takes the rows away at once, before the mail is looked up.
     if (action === "trash") {
@@ -55,7 +56,13 @@ export function useThreadActions() {
         translate(inJunk ? "toast.markedNotSpam" : "toast.markedSpam"),
       );
     }
-    const messages = await messagesOf(threads);
+    let messages: Message[];
+    try {
+      messages = await messagesOf(threads);
+    } catch (error) {
+      toast(error instanceof Error ? error.message : String(error), "error");
+      return false;
+    }
     const ids = messages.map((message) => message.id);
     switch (action) {
       case "read": {
@@ -73,7 +80,8 @@ export function useThreadActions() {
         return actions.setFlags(ids, { flagged: !allFlagged });
       }
       case "snooze":
-        return requestSnooze(messages);
+        requestSnooze(messages);
+        return true;
     }
   };
 

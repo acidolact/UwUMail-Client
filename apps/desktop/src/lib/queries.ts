@@ -588,8 +588,10 @@ export function useMessageActions() {
     try {
       await action();
       if (success) toast(success, "success");
+      return true;
     } catch (error) {
       toast(error instanceof Error ? error.message : String(error), "error");
+      return false;
     } finally {
       await invalidate();
     }
@@ -600,8 +602,10 @@ export function useMessageActions() {
     try {
       announceMove(await move(), success, invalidate);
       if (cameo) playNyu(cameo);
+      return true;
     } catch (error) {
       toast(error instanceof Error ? error.message : String(error), "error");
+      return false;
     } finally {
       await invalidate();
     }

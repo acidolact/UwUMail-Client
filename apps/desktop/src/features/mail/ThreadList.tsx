@@ -145,39 +145,46 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
   const checkedThreads = threads.filter((thread) => checked.includes(thread.id));
   const anyUnread = checkedThreads.some((thread) => thread.unreadCount > 0);
   const allFlagged = checkedThreads.length > 0 && checkedThreads.every((thread) => thread.flagged);
-  const runOnChecked = (action: (threadIds: string[]) => Promise<unknown>) => {
+  // The ticks of these rows go; the ones ticked meanwhile stay.
+  const clearTicks = (ids: string[]) => setChecked(useUi.getState().checkedThreadIds.filter((id) => !ids.includes(id)));
+  // The ticks go once the action went through. `clearAfter` false: the action clears them itself.
+  const runOnChecked = (action: (threadIds: string[]) => Promise<unknown>, clearAfter = true) => {
     const ids = checked;
-    setChecked([]);
-    void action(ids);
+    void action(ids).then((ok) => {
+      if (clearAfter && ok !== false) clearTicks(ids);
+    });
   };
   // A right-click on a row: its actions, for the ticked rows when it is one of them.
   const [rowMenu, setRowMenu] = useState<{ x: number; y: number; threadIds: string[] } | null>(null);
   const rowMenuItems = (threadIds: string[]): MenuItem[] => {
     const rows = threads.filter((thread) => threadIds.includes(thread.id));
     const unread = rows.some((thread) => thread.unreadCount > 0);
-    const done = () => setChecked([]);
+    const done = () => clearTicks(threadIds);
+    const doneIf = (ok: boolean) => {
+      if (ok) done();
+    };
     return [
       ...(labelEntries.length > 0 || labelsLoaded
         ? [{ label: t("labels.pick"), onSelect: () => useUi.getState().openLabeling({ threadIds }) }]
         : []),
-      { label: t("reader.archive"), onSelect: () => void selection.archive(threadIds).then(done) },
+      { label: t("reader.archive"), onSelect: () => void selection.archive(threadIds).then(doneIf) },
       {
         label: unread ? t("list.markRead") : t("reader.markUnread"),
-        onSelect: () => void selection.read(threadIds, unread).then(done),
+        onSelect: () => void selection.read(threadIds, unread).then(doneIf),
       },
       { label: t("reader.move"), onSelect: () => void selection.move(threadIds, done) },
       { label: t("snooze.action"), onSelect: () => void selection.snooze(threadIds, done) },
       ...(info.isSnoozed
-        ? [{ label: t("snooze.unsnooze"), onSelect: () => void selection.unsnooze(threadIds).then(done) }]
+        ? [{ label: t("snooze.unsnooze"), onSelect: () => void selection.unsnooze(threadIds).then(doneIf) }]
         : []),
       {
         label: info.isJunk ? t("reader.notSpam") : t("reader.spam"),
-        onSelect: () => void selection.spam(threadIds, !info.isJunk).then(done),
+        onSelect: () => void selection.spam(threadIds, !info.isJunk).then(doneIf),
       },
       {
         label: info.isTrash ? t("reader.deleteForever") : t("reader.trash"),
         danger: true,
-        onSelect: () => void selection.trash(threadIds).then(done),
+        onSelect: () => void selection.trash(threadIds).then(doneIf),
       },
     ];
   };
@@ -380,7 +387,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
                 icon={ICONS.move}
                 size="sm"
                 label={t("reader.move")}
-                onClick={() => runOnChecked(selection.move)}
+                onClick={() => runOnChecked((ids) => selection.move(ids, () => clearTicks(ids)), false)}
               />
               <IconButton
                 icon={ICONS.label}

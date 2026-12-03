@@ -110,7 +110,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
   const ids = all.map((m) => m.id);
   const flagged = data.thread.flagged;
   const hiddenCount = all.filter((m) => !expanded.has(m.id)).length;
-  const leaveAfter = (work: Promise<void>) => void work.then(back);
+  const leaveAfter = (work: Promise<unknown>) => void work.then(back);
   const inJunk = all.every((m) => folders.find((f) => f.id === m.folderId)?.role === "junk");
   // A read-only shared mailbox's mail only reads: no flag, move, spam, archive or trash.
   const readOnly = isReadOnly(accounts, latest.accountId);

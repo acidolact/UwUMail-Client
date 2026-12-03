@@ -67,17 +67,33 @@ export function useSelectionActions() {
     return details.flatMap((detail) => detail.messages);
   };
 
+  /**
+   * Runs one action on conversations. When their mail can't be looked up, the person is told and
+   * nothing else happens. Resolves whether it all went, so the caller keeps the ticks when it didn't.
+   */
+  const attempt = async (job: () => Promise<unknown>) => {
+    try {
+      return (await job()) !== false;
+    } catch (error) {
+      toast(error instanceof Error ? error.message : String(error), "error");
+      return false;
+    }
+  };
+
   return {
     messagesOf,
-    archive: async (threadIds: string[]) => actions.archive(ids(await messagesOf(threadIds))),
+    archive: (threadIds: string[]) => attempt(async () => actions.archive(ids(await messagesOf(threadIds)))),
     trash: (threadIds: string[]) => trashThreads(client, threadIds, () => messagesOf(threadIds)),
-    spam: async (threadIds: string[], spam: boolean) => actions.spam(ids(await messagesOf(threadIds)), spam),
-    read: async (threadIds: string[], seen: boolean) => actions.setFlags(ids(await messagesOf(threadIds)), { seen }),
-    flag: async (threadIds: string[], flagged: boolean) =>
-      actions.setFlags(ids(await messagesOf(threadIds)), { flagged }),
-    move: async (threadIds: string[], onMoved?: () => void) => requestMove(await messagesOf(threadIds), onMoved),
-    snooze: async (threadIds: string[], onSnoozed?: () => void) =>
-      requestSnooze(await messagesOf(threadIds), onSnoozed),
-    unsnooze: async (threadIds: string[]) => snoozing.unsnooze(await messagesOf(threadIds), threadIds),
+    spam: (threadIds: string[], spam: boolean) =>
+      attempt(async () => actions.spam(ids(await messagesOf(threadIds)), spam)),
+    read: (threadIds: string[], seen: boolean) =>
+      attempt(async () => actions.setFlags(ids(await messagesOf(threadIds)), { seen })),
+    flag: (threadIds: string[], flagged: boolean) =>
+      attempt(async () => actions.setFlags(ids(await messagesOf(threadIds)), { flagged })),
+    move: (threadIds: string[], onMoved?: () => void) =>
+      attempt(async () => requestMove(await messagesOf(threadIds), onMoved)),
+    snooze: (threadIds: string[], onSnoozed?: () => void) =>
+      attempt(async () => requestSnooze(await messagesOf(threadIds), onSnoozed)),
+    unsnooze: (threadIds: string[]) => attempt(async () => snoozing.unsnooze(await messagesOf(threadIds), threadIds)),
   };
 }
