@@ -353,7 +353,7 @@ export function MobileList({
                     unread={thread.unreadCount > 0}
                     selecting={selecting}
                     inJunk={info.isJunk}
-                    onSwipe={(action) => void threadActions.run(action, [thread], info.isJunk)}
+                    onSwipe={(action) => threadActions.run(action, [thread], info.isJunk)}
                     onLongPress={() => toggle(thread.id)}
                   >
                     <div className="relative">

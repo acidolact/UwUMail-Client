@@ -13,6 +13,8 @@ export const EDGE_ZONE = 28;
 const LONG_PRESS_MS = 450;
 /** How long a click after a swipe or a long press is thrown away, when the WebView sends one. */
 const SWALLOW_MS = 350;
+/** How long the row slides out: the transition's `duration-200`. The action runs when it ends. */
+const SLIDE_MS = 200;
 
 const LOOKS: Record<Exclude<SwipeAction, "none">, { icon: IconProps["icon"]; className: string }> = {
   read: { icon: ICONS.unread, className: "bg-account-violet" },
@@ -35,7 +37,8 @@ interface SwipeRowProps {
   unread: boolean;
   /** The thread lies in junk, so "spam" moves it back out. */
   inJunk?: boolean;
-  onSwipe: (action: Exclude<SwipeAction, "none">) => void;
+  /** A result of `false` (or a rejection) means the action did not go through: the row slides back. */
+  onSwipe: (action: Exclude<SwipeAction, "none">) => unknown;
   onLongPress: () => void;
   /** In selection mode taps select and nothing swipes. */
   selecting: boolean;
@@ -213,14 +216,22 @@ export function SwipeRow({
             const action = current.dx > 0 ? right : left;
             if (current.armed && action !== "none") {
               const direction = current.dx > 0 ? "right" : "left";
-              // "Read" and "flag" keep the row in place; the others slide it away.
-              if (action === "archive" || action === "spam" || action === "trash") setLeaving(direction);
+              // "Read" and "flag" keep the row in place; the others slide it away and stay away:
+              // the row goes with the list, and comes back only when the action did not go through.
+              const slides = action === "archive" || action === "spam" || action === "trash";
+              if (slides) setLeaving(direction);
               window.setTimeout(
                 () => {
-                  onSwipe(action);
-                  setLeaving(null);
+                  const done = onSwipe(action);
+                  if (!slides) return;
+                  void Promise.resolve(done).then(
+                    (result) => {
+                      if (result === false) setLeaving(null);
+                    },
+                    () => setLeaving(null),
+                  );
                 },
-                action === "archive" || action === "spam" || action === "trash" ? 180 : 0,
+                slides ? SLIDE_MS : 0,
               );
             }
           }
