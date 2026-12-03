@@ -33,6 +33,7 @@ import { ComposeAssistButton, ComposeAssistPanel } from "../assist/ComposeAssist
 import { needsAttachmentReminder } from "./attachmentReminder";
 import { useForwardedFiles } from "./forwardFiles";
 import { AttachmentReminderDialog } from "./AttachmentReminderDialog";
+import { DiscardDraftDialog } from "./DiscardDraftDialog";
 import { SaveTemplateDialog, TemplatesMenu } from "./TemplatesMenu";
 import { fillText, templateHtml, templateValues } from "@/lib/templates";
 import type { MailTemplate } from "@/state/settings";
@@ -43,6 +44,8 @@ import { useComposeAssist } from "../assist/useComposeAssist";
 const DRAFT_SAVE_DELAY = 2500;
 /** While someone keeps typing, it still goes at least this often. */
 const DRAFT_SAVE_MAX_WAIT = 15_000;
+/** All files of one mail together; more is refused when adding (they are held in memory as base64). */
+const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
 
 type SaveState = { kind: "idle" } | { kind: "saving" } | { kind: "saved"; at: string } | { kind: "local" };
 
@@ -101,7 +104,15 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
   const [showCc, setShowCc] = useState(initial.cc.length > 0 || initial.bcc.length > 0);
   const [large, setLarge] = useState(false);
   const [attachments, setAttachments] = useState<OutgoingAttachment[]>(request.attachments ?? []);
-  const loadingFiles = useForwardedFiles(request, (files) => setAttachments((current) => [...files, ...current]));
+  const forwarded = useForwardedFiles(request, (files) => setAttachments((current) => [...files, ...current]));
+  const loadingFiles = forwarded.loading;
+  /** How many picks of files are still being read; sending waits for them. */
+  const [reading, setReading] = useState(0);
+  /** Bytes of the files being read now, which count towards the limit before they are in the list. */
+  const pendingBytes = useRef(0);
+  /** After the first Send with the forwarded files missing: the warning was shown, the next one sends. */
+  const forwardWarned = useRef(false);
+  const [confirmingDiscard, setConfirmingDiscard] = useState(false);
   const [sending, setSending] = useState(false);
   const [pickingTime, setPickingTime] = useState(false);
   /** Sending waits for an answer: the text speaks of an attachment, and there is none. */
@@ -349,9 +360,18 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
       if (key && account)
         await backend()
           .deleteDraft(account, key)
-          .catch(() => {});
+          .catch((reason: unknown) => {
+            const message = reason instanceof Error ? reason.message : String(reason);
+            toast(t("toast.draftDeleteFailed", { reason: message }), "error");
+          });
     });
     if (hadDraft) toast(t("toast.draftDiscarded"));
+  };
+
+  /** Asks first when there is something to lose: a draft saved on the server or changes since. */
+  const askDiscard = () => {
+    if (draftKey.current === undefined && !dirty.current) discard();
+    else setConfirmingDiscard(true);
   };
 
   useEffect(() => {
@@ -453,9 +473,15 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
 
   /** Sends now (after the undo window), or at `sendAt`: on the UwUMail server or from this device's outbox. */
   const send = async (sendAt?: string, remindedAlready = false) => {
-    if (loadingFiles) return;
+    if (loadingFiles || reading > 0) return;
     if (recipientProblem) {
       setError(recipientProblem);
+      return;
+    }
+    // The original mail's files didn't load: say so once, a second Send goes without them.
+    if (forwarded.failed && !forwardWarned.current) {
+      forwardWarned.current = true;
+      setError(t("compose.forwardFilesMissing"));
       return;
     }
     // Before the undo window too: undoing is for second thoughts, this is for a forgotten file.
@@ -529,6 +555,17 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
     t(request.mode === "forward" ? "compose.forward" : request.mode === "new" ? "compose.new" : "compose.reply");
   const account = accounts.find((a) => a.id === accountId);
 
+  const discardDialog = (
+    <DiscardDraftDialog
+      open={confirmingDiscard}
+      onClose={() => setConfirmingDiscard(false)}
+      onConfirm={() => {
+        setConfirmingDiscard(false);
+        discard();
+      }}
+    />
+  );
+
   if (minimized && phone) {
     const names = [...draft.to, ...draft.cc, ...draft.bcc].map((a) => a.name || a.email).join(", ");
     return (
@@ -543,13 +580,14 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         </button>
         <button
           type="button"
-          onClick={discard}
+          onClick={askDiscard}
           aria-label={t("compose.discard")}
           title={t("compose.discard")}
           className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-current/10"
         >
           <Icon icon={ICONS.close} />
         </button>
+        {discardDialog}
       </div>
     );
   }
@@ -579,7 +617,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         }
         if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === "d") {
           event.preventDefault();
-          discard();
+          askDiscard();
         }
         if (event.key === "Escape") setMinimized(true);
       }}
@@ -881,7 +919,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         <Button
           variant="primary"
           icon={ICONS.send}
-          busy={sending || loadingFiles}
+          busy={sending || loadingFiles || reading > 0}
           onClick={() => void send()}
           title={shortcutHint(t("compose.send"), "CmdOrCtrl+Enter", i18n.language)}
         >
@@ -891,7 +929,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
           icon={ICONS.sendLater}
           size="sm"
           label={t("compose.later.open")}
-          disabled={sending || loadingFiles || !sendLaterInfo}
+          disabled={sending || loadingFiles || reading > 0 || !sendLaterInfo}
           onClick={() => {
             if (recipientProblem) {
               setError(recipientProblem);
@@ -920,6 +958,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
             html={() => editor.current?.innerHTML ?? body.current}
             onClose={() => setSavingTemplate(false)}
           />
+          {discardDialog}
         </div>
         {sendLaterInfo && (
           // Keys in the dialog are its own: Escape must not shrink the composer behind it.
@@ -1028,21 +1067,45 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
           onChange={async (event) => {
             const files = [...(event.target.files ?? [])];
             event.target.value = "";
-            const added = await Promise.all(
-              files.map(async (file) => ({
-                filename: file.name,
-                mimeType: file.type || "application/octet-stream",
-                size: file.size,
-                source: { kind: "base64" as const, data: await readAsBase64(file) },
-              })),
-            );
-            changed();
-            setAttachments((current) => [...current, ...added]);
+            if (files.length === 0) return;
+            const adding = files.reduce((sum, file) => sum + file.size, 0);
+            const used = latest.current.attachments.reduce((sum, a) => sum + a.size, 0) + pendingBytes.current;
+            if (used + adding > MAX_ATTACHMENT_BYTES) {
+              toast(t("compose.attachTooBig", { limit: formatSize(MAX_ATTACHMENT_BYTES, i18n.language) }), "error");
+              return;
+            }
+            pendingBytes.current += adding;
+            setReading((count) => count + 1);
+            try {
+              const read = await Promise.all(
+                files.map(async (file): Promise<OutgoingAttachment | null> => {
+                  try {
+                    return {
+                      filename: file.name,
+                      mimeType: file.type || "application/octet-stream",
+                      size: file.size,
+                      source: { kind: "base64" as const, data: await readAsBase64(file) },
+                    };
+                  } catch {
+                    toast(t("compose.attachFailed", { name: file.name }), "error");
+                    return null;
+                  }
+                }),
+              );
+              const added = read.filter((file): file is OutgoingAttachment => file !== null);
+              if (added.length > 0) {
+                changed();
+                setAttachments((current) => [...current, ...added]);
+              }
+            } finally {
+              pendingBytes.current -= adding;
+              setReading((count) => count - 1);
+            }
           }}
         />
         <span className="flex-1" />
         <DraftStatus state={saveState} />
-        <IconButton icon={ICONS.delete} size="sm" label={t("compose.discard")} onClick={discard} />
+        <IconButton icon={ICONS.delete} size="sm" label={t("compose.discard")} onClick={askDiscard} />
       </footer>
     </section>
   );
