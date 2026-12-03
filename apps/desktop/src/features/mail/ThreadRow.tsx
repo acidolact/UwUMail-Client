@@ -118,7 +118,7 @@ export function ThreadRow({
       className={clsx(
         "group relative flex text-left transition-colors",
         compact ? "gap-2.5 rounded-xl py-2 pr-3 pl-1.5" : "gap-3 rounded-2xl py-3 pr-3 pl-1.5",
-        selected || checked ? "bg-pink-tint" : "hover:bg-pink-tint/45",
+        selected || checked ? "bg-pink-tint" : "hover:bg-pink-tint/45 active:bg-pink-tint",
         checked && "ring-1 ring-pink/40",
       )}
     >

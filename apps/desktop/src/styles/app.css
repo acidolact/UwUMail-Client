@@ -22,6 +22,23 @@ body {
 }
 
 /*
+ * The package turns the tap flash and the long-press callout off only inside .uwu-mshell. Dialogs,
+ * sheets and toasts sit outside it, so the whole page gets the same.
+ */
+html,
+body {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+/* A phone has no hover: a pressed button dims so the tap shows. */
+@media (hover: none) {
+  .uwu-mshell button:not(:disabled):active {
+    opacity: 0.7;
+  }
+}
+
+/*
  * While the camera scans a transfer (features/transfer/TransferReceive.tsx) it plays behind the web
  * view: nothing paints but the scan view, neither a layer under it nor a dialog's backdrop. The app
  * lock takes the class off, so its cover stays solid.

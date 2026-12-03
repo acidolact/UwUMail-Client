@@ -116,6 +116,14 @@ describe("buildDocument", () => {
     expect(html).toContain("mc");
   });
 
+  it("switches off the tap flash and the callout inside the frame", () => {
+    const doc = buildDocument(message({ bodyHtml: "<p>Hi</p>" }), false, "light");
+    expect(doc).toContain("-webkit-tap-highlight-color:transparent");
+    expect(doc).toContain("-webkit-touch-callout:none");
+    const text = buildDocument(message({ bodyText: "Hi" }), false, "light");
+    expect(text).toContain("-webkit-tap-highlight-color:transparent");
+  });
+
   it("does not force app typography onto HTML mail", () => {
     const doc = buildDocument(message({ bodyHtml: "<p>Hi</p>" }), false, "light");
     expect(doc).not.toContain("overflow-wrap:anywhere");

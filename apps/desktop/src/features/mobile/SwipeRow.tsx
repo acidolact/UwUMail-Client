@@ -11,6 +11,8 @@ const THRESHOLD = 0.3;
 /** Touches this close to the left edge open the drawer instead. */
 export const EDGE_ZONE = 28;
 const LONG_PRESS_MS = 450;
+/** How long a click after a swipe or a long press is thrown away, when the WebView sends one. */
+const SWALLOW_MS = 350;
 
 const LOOKS: Record<Exclude<SwipeAction, "none">, { icon: IconProps["icon"]; className: string }> = {
   read: { icon: ICONS.unread, className: "bg-account-violet" },
@@ -46,6 +48,8 @@ type Gesture = {
   width: number;
   mode: "undecided" | "swipe" | "scroll";
   armed: boolean;
+  /** Distance from the start to the last point of the finger. */
+  dx: number;
 };
 
 export function SwipeRow({
@@ -66,6 +70,23 @@ export function SwipeRow({
   const gesture = useRef<Gesture | null>(null);
   const pressTimer = useRef<number | null>(null);
   const swallowClick = useRef(false);
+  const swallowTimer = useRef<number | null>(null);
+
+  const clearSwallow = () => {
+    if (swallowTimer.current !== null) window.clearTimeout(swallowTimer.current);
+    swallowTimer.current = null;
+    swallowClick.current = false;
+  };
+
+  /** Throws the next click away, but only for a moment: some WebViews send none. */
+  const swallowNextClick = () => {
+    if (swallowTimer.current !== null) window.clearTimeout(swallowTimer.current);
+    swallowClick.current = true;
+    swallowTimer.current = window.setTimeout(() => {
+      swallowTimer.current = null;
+      swallowClick.current = false;
+    }, SWALLOW_MS);
+  };
 
   const stopPress = () => {
     if (pressTimer.current !== null) window.clearTimeout(pressTimer.current);
@@ -96,11 +117,12 @@ export function SwipeRow({
   return (
     <div
       className="relative overflow-hidden rounded-2xl"
+      onContextMenu={(event) => event.preventDefault()}
       onClickCapture={(event) => {
         if (swallowClick.current) {
           event.preventDefault();
           event.stopPropagation();
-          swallowClick.current = false;
+          clearSwallow();
         }
       }}
     >
@@ -130,18 +152,22 @@ export function SwipeRow({
         className={clsx("relative bg-surface", (!dragging || leaving) && "transition-transform duration-200 ease-out")}
         onPointerDown={(event) => {
           if (event.pointerType === "mouse" && event.button !== 0) return;
+          clearSwallow();
+          const nearEdge = event.clientX < EDGE_ZONE || event.clientX > window.innerWidth - EDGE_ZONE;
           gesture.current = {
             pointerId: event.pointerId,
             x: event.clientX,
             y: event.clientY,
             width: event.currentTarget.offsetWidth,
-            mode: selecting || event.clientX < EDGE_ZONE ? "scroll" : "undecided",
+            mode: selecting || nearEdge ? "scroll" : "undecided",
             armed: false,
+            dx: 0,
           };
           stopPress();
           pressTimer.current = window.setTimeout(() => {
             pressTimer.current = null;
             if (gesture.current?.mode === "swipe") return;
+            if (gesture.current) gesture.current.mode = "scroll";
             swallowClick.current = true;
             void mobile.haptic("medium");
             onLongPress();
@@ -152,6 +178,7 @@ export function SwipeRow({
           if (!current || current.pointerId !== event.pointerId) return;
           const dx = event.clientX - current.x;
           const dy = event.clientY - current.y;
+          current.dx = dx;
           if (Math.abs(dx) > 8 || Math.abs(dy) > 8) stopPress();
           if (current.mode === "undecided") {
             if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) {
@@ -181,11 +208,11 @@ export function SwipeRow({
         onPointerUp={(event) => {
           const current = gesture.current;
           if (!current || current.pointerId !== event.pointerId) return;
+          if (current.mode === "swipe" || swallowClick.current) swallowNextClick();
           if (current.mode === "swipe") {
-            swallowClick.current = true;
-            const action = offset > 0 ? right : left;
+            const action = current.dx > 0 ? right : left;
             if (current.armed && action !== "none") {
-              const direction = offset > 0 ? "right" : "left";
+              const direction = current.dx > 0 ? "right" : "left";
               // "Read" and "flag" keep the row in place; the others slide it away.
               if (action === "archive" || action === "spam" || action === "trash") setLeaving(direction);
               window.setTimeout(
@@ -199,7 +226,10 @@ export function SwipeRow({
           }
           reset();
         }}
-        onPointerCancel={reset}
+        onPointerCancel={() => {
+          clearSwallow();
+          reset();
+        }}
       >
         {children}
       </div>

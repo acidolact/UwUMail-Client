@@ -260,7 +260,7 @@ export function buildDocument(
   // A font that is still loading leaves --uwu-font on the system font rather than on nothing.
   const variables = fontVariables(fonts.faces || fonts.font === "system" ? fonts.font : "system", fonts.senderFonts);
   const frame = `${fonts.faces ? `${fonts.faces}\n` : ""}:root{color-scheme:${dark ? "dark" : "light"};${variables}}
-html,body{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;overflow:hidden!important;touch-action:pan-x pan-y}
+html,body{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;overflow:hidden!important;touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 #${ROOT_ID}{display:flow-root;overflow-x:auto}
 #${FIT_ID}{display:flow-root;width:fit-content;min-width:100%}${dateMarks.length > 0 ? `\n${dateStyle(colors)}` : ""}`;
   // HTML mail brings its own design: keep the sender's sizes and weights and only give it paper,
