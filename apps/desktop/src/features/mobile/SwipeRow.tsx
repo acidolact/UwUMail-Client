@@ -1,13 +1,21 @@
 import clsx from "clsx";
 import { Icon, type IconProps, ICONS } from "@uwusuite/design";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { mobile } from "@/backend/mobile";
 import { LogoSymbol } from "@/components/ui/Logo";
 import { useT } from "@/i18n";
 import type { SwipeAction } from "@/state/settings";
 
-/** Past this share of the row width, letting go runs the action. */
+/** Past this share of the row width (but at most THRESHOLD_MAX_PX), letting go runs the action. */
 const THRESHOLD = 0.3;
+/** On a wide row the distance that arms the action never grows past this many pixels. */
+const THRESHOLD_MAX_PX = 96;
+/** A quick flick arms the action from this distance on ... */
+const FLING_MIN_PX = 40;
+/** ... when the finger moves faster than this many pixels per millisecond. */
+const FLING_SPEED = 0.5;
+/** The speed counts only between two moves at least this many milliseconds apart: closer events are noise. */
+const FLING_MIN_DT_MS = 8;
 /** Touches this close to the left edge open the drawer instead. */
 export const EDGE_ZONE = 28;
 const LONG_PRESS_MS = 450;
@@ -53,6 +61,9 @@ type Gesture = {
   armed: boolean;
   /** Distance from the start to the last point of the finger. */
   dx: number;
+  /** Distance and time (`event.timeStamp`) of the previous move, for the speed of the finger. */
+  lastDx: number;
+  lastT: number;
 };
 
 export function SwipeRow({
@@ -69,6 +80,9 @@ export function SwipeRow({
   const [offset, setOffset] = useState(0);
   const [leaving, setLeaving] = useState<"left" | "right" | null>(null);
   const [armed, setArmed] = useState(false);
+  /** Which way the colored underlay shows: it stays until the row has stopped moving. */
+  const [under, setUnder] = useState<"left" | "right" | null>(null);
+  const underTimer = useRef<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const gesture = useRef<Gesture | null>(null);
   const pressTimer = useRef<number | null>(null);
@@ -91,20 +105,50 @@ export function SwipeRow({
     }, SWALLOW_MS);
   };
 
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      if (underTimer.current !== null) window.clearTimeout(underTimer.current);
+    };
+  }, []);
+
+  /** Takes the underlay away once the row has finished sliding back. */
+  const hideUnderLater = () => {
+    if (underTimer.current !== null) window.clearTimeout(underTimer.current);
+    underTimer.current = window.setTimeout(() => {
+      underTimer.current = null;
+      setUnder(null);
+    }, SLIDE_MS);
+  };
+
   const stopPress = () => {
     if (pressTimer.current !== null) window.clearTimeout(pressTimer.current);
     pressTimer.current = null;
   };
 
-  const reset = () => {
+  /** `slides`: the row slides out and stays away, so the underlay and its armed look stay too. */
+  const reset = (slides = false) => {
     gesture.current = null;
     stopPress();
     setDragging(false);
     setOffset(0);
+    if (slides) return;
     setArmed(false);
+    hideUnderLater();
   };
 
-  const side = offset > 0 ? right : left;
+  /** The row slides back after an action that did not go through. */
+  const comeBack = () => {
+    // The row may be gone from the list already (it left optimistically): then there is nothing to slide back.
+    if (!mounted.current) return;
+    setLeaving(null);
+    setArmed(false);
+    hideUnderLater();
+  };
+
+  const side = under === "right" ? right : left;
   const notSpam = side === "spam" && inJunk;
   const look = notSpam ? NOT_SPAM_LOOK : side !== "none" ? LOOKS[side] : null;
   const label =
@@ -129,22 +173,22 @@ export function SwipeRow({
         }
       }}
     >
-      {offset !== 0 && look && Glyph && (
+      {under !== null && look && Glyph && (
         <div
           aria-hidden
           className={clsx(
             "absolute inset-0 flex items-center gap-2 px-6 text-[13px] font-bold text-white transition-opacity",
             look.className,
-            offset > 0 ? "justify-start" : "justify-end",
+            under === "right" ? "justify-start" : "justify-end",
             armed ? "opacity-100" : "opacity-75",
           )}
         >
-          {offset < 0 && <span>{label}</span>}
+          {under === "left" && <span>{label}</span>}
           <span className={clsx("relative transition-transform duration-150", armed && "scale-125")}>
             <Icon icon={Glyph} size="lg" />
             <LogoSymbol key={String(armed)} hop={armed ? 1 : 0} className="absolute -top-3.5 -right-3.5 h-4 w-auto" />
           </span>
-          {offset > 0 && <span>{label}</span>}
+          {under === "right" && <span>{label}</span>}
         </div>
       )}
       <div
@@ -156,6 +200,8 @@ export function SwipeRow({
         onPointerDown={(event) => {
           if (event.pointerType === "mouse" && event.button !== 0) return;
           clearSwallow();
+          if (underTimer.current !== null) window.clearTimeout(underTimer.current);
+          underTimer.current = null;
           const nearEdge = event.clientX < EDGE_ZONE || event.clientX > window.innerWidth - EDGE_ZONE;
           gesture.current = {
             pointerId: event.pointerId,
@@ -165,6 +211,8 @@ export function SwipeRow({
             mode: selecting || nearEdge ? "scroll" : "undecided",
             armed: false,
             dx: 0,
+            lastDx: 0,
+            lastT: event.timeStamp,
           };
           stopPress();
           pressTimer.current = window.setTimeout(() => {
@@ -181,7 +229,11 @@ export function SwipeRow({
           if (!current || current.pointerId !== event.pointerId) return;
           const dx = event.clientX - current.x;
           const dy = event.clientY - current.y;
+          const prevDx = current.lastDx;
+          const prevT = current.lastT;
           current.dx = dx;
+          current.lastDx = dx;
+          current.lastT = event.timeStamp;
           if (Math.abs(dx) > 8 || Math.abs(dy) > 8) stopPress();
           if (current.mode === "undecided") {
             if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) {
@@ -193,6 +245,7 @@ export function SwipeRow({
             }
           }
           if (current.mode !== "swipe") return;
+          setUnder(dx > 0 ? "right" : "left");
           const action = dx > 0 ? right : left;
           if (action === "none") {
             setOffset(dx * 0.15);
@@ -201,17 +254,23 @@ export function SwipeRow({
           const limit = current.width * 0.6;
           const eased = Math.sign(dx) * Math.min(Math.abs(dx), limit + (Math.abs(dx) - limit) * 0.25);
           setOffset(Math.abs(dx) > limit ? eased : dx);
-          const nowArmed = Math.abs(dx) > current.width * THRESHOLD;
+          const dt = event.timeStamp - prevT;
+          // Speed in the direction of the swipe, in pixels per millisecond; 0 for events too close in time.
+          const speed = dt >= FLING_MIN_DT_MS ? ((dx - prevDx) * Math.sign(dx)) / dt : 0;
+          const nowArmed =
+            Math.abs(dx) > Math.min(current.width * THRESHOLD, THRESHOLD_MAX_PX) ||
+            (Math.abs(dx) > FLING_MIN_PX && speed > FLING_SPEED);
           if (nowArmed !== current.armed) {
             current.armed = nowArmed;
             setArmed(nowArmed);
-            if (nowArmed) void mobile.haptic("light");
+            void mobile.haptic("light");
           }
         }}
         onPointerUp={(event) => {
           const current = gesture.current;
           if (!current || current.pointerId !== event.pointerId) return;
           if (current.mode === "swipe" || swallowClick.current) swallowNextClick();
+          let slid = false;
           if (current.mode === "swipe") {
             const action = current.dx > 0 ? right : left;
             if (current.armed && action !== "none") {
@@ -219,23 +278,23 @@ export function SwipeRow({
               // "Read" and "flag" keep the row in place; the others slide it away and stay away:
               // the row goes with the list, and comes back only when the action did not go through.
               const slides = action === "archive" || action === "spam" || action === "trash";
-              if (slides) setLeaving(direction);
+              if (slides) {
+                slid = true;
+                setLeaving(direction);
+              }
               window.setTimeout(
                 () => {
                   const done = onSwipe(action);
                   if (!slides) return;
-                  void Promise.resolve(done).then(
-                    (result) => {
-                      if (result === false) setLeaving(null);
-                    },
-                    () => setLeaving(null),
-                  );
+                  void Promise.resolve(done).then((result) => {
+                    if (result === false) comeBack();
+                  }, comeBack);
                 },
                 slides ? SLIDE_MS : 0,
               );
             }
           }
-          reset();
+          reset(slid);
         }}
         onPointerCancel={() => {
           clearSwallow();
