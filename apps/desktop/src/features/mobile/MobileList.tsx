@@ -229,13 +229,25 @@ export function MobileList({
               : "other";
 
   const chosen = threads.filter((thread) => selected.has(thread.id));
+  // The ticks of these rows go; the ones ticked meanwhile stay.
+  const untick = (acted: string[]) =>
+    setSelection((now) =>
+      now.key === selectionKey ? { key: now.key, ids: new Set([...now.ids].filter((id) => !acted.includes(id))) } : now,
+    );
   const runOnSelection = (action: "read" | "archive" | "trash" | "flag") => {
-    void threadActions.run(action, chosen);
-    setSelected(new Set());
+    const acted = chosen.map((thread) => thread.id);
+    const done = threadActions.run(action, chosen);
+    // Archiving and deleting take their rows away at once, so the ticks go with them. The others
+    // keep the ticks until the action went through: after a failure the person can try again.
+    if (action === "archive" || action === "trash") setSelected(new Set());
+    else
+      void done.then((ok) => {
+        if (ok) untick(acted);
+      });
   };
   const moveSelection = () => {
-    void selectionActions.move(chosen.map((thread) => thread.id));
-    setSelected(new Set());
+    const acted = chosen.map((thread) => thread.id);
+    void selectionActions.move(acted, () => untick(acted));
   };
 
   const trailing = (

@@ -20,6 +20,7 @@ async function load(android: boolean) {
   const { loadBackend } = await import("@/backend/backend");
   const { i18n } = await import("@/i18n");
   const { useUi } = await import("@/state/ui");
+  const { useToasts } = await import("@/state/toasts");
   const { MobileShell } = await import("./MobileShell");
   const demo = await loadBackend();
   await i18n.changeLanguage("en");
@@ -39,7 +40,7 @@ async function load(android: boolean) {
       selectedThreadId: null,
       compose: null,
     });
-  return { demo, useUi, show, reset };
+  return { demo, useUi, useToasts, show, reset };
 }
 
 const WAIT = { timeout: 5000 };
@@ -117,8 +118,21 @@ describe("selecting mails on an Android phone", () => {
     app.show();
     const found = await selectFirst();
     fireEvent.click(within(found).getByRole("button", { name: "Flag" }));
-    expect(bar()).toBeNull();
+    await waitFor(() => expect(bar()).toBeNull(), WAIT);
     await waitFor(() => expect(tabBar()).not.toBeNull());
+  });
+
+  it("keeps the selection when the action fails", async () => {
+    app.show();
+    const found = await selectFirst();
+    const spy = vi.spyOn(app.demo, "getThread").mockRejectedValue(new Error("Not reachable."));
+    fireEvent.click(within(found).getByRole("button", { name: "Flag" }));
+    await waitFor(() => expect(spy).toHaveBeenCalled(), WAIT);
+    await waitFor(() =>
+      expect(app.useToasts.getState().toasts.map((each) => each.message)).toContain("Not reachable."),
+    );
+    expect(bar()).not.toBeNull();
+    spy.mockRestore();
   });
 
   it("ends the selection with the back button and stays in the list", async () => {
