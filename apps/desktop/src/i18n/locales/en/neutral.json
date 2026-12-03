@@ -173,6 +173,9 @@
     "forwardHeader": "Forwarded message",
     "removeRecipient": "Remove {{email}}",
     "removeAttachment": "Remove {{name}}",
+    "attachFailed": "{{name}} couldn't be read and wasn't attached.",
+    "attachTooBig": "The attachments together can't be larger than {{limit}}.",
+    "forwardFilesMissing": "The original mail's files are missing. Press Send again to send without them.",
     "draftSaving": "Saving …",
     "draftSaved": "Draft saved · {{time}}",
     "draftLocal": "Only saved on this device",
@@ -220,6 +223,7 @@
     "draftSaved": "Draft saved",
     "draftLocal": "The draft is only saved on this device. UwUMail will try again later.",
     "draftDiscarded": "Draft discarded",
+    "draftDeleteFailed": "The draft couldn't be deleted from the server. {{reason}}",
     "draftOpenFailed": "The draft couldn't be opened. {{reason}}",
     "forwardFilesFailed": "The original mail's files couldn't be added. {{reason}}",
     "draftGone": "There is no draft left in this conversation.",
@@ -869,6 +873,11 @@
     "noOtherWay": "This mail offers no other way. Try again later.",
     "sendMail": "Send the mail",
     "openPage": "Open the page"
+  },
+  "discardDraft": {
+    "title": "Discard this draft?",
+    "body": "It's deleted from the server too and can't be brought back.",
+    "confirm": "Discard draft"
   },
   "deleteForever": {
     "title_one": "Delete this message forever?",
