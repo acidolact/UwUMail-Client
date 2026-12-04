@@ -40,6 +40,30 @@ body {
 }
 
 /*
+ * The phone reader's action bar floats over the scrolling mail. On iOS it is frosted glass; Android keeps the
+ * opaque surface from the utility classes. With transparency reduced (system or app setting) it stays solid.
+ */
+.uwu-mshell:not([data-platform="android"]) .uwu-reader-bar {
+  background-color: color-mix(in srgb, var(--uwu-surface) 85%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .uwu-mshell:not([data-platform="android"]) .uwu-reader-bar {
+    background-color: var(--uwu-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+:root[data-transparency="reduced"] .uwu-mshell:not([data-platform="android"]) .uwu-reader-bar {
+  background-color: var(--uwu-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/*
  * The grey base of the Apple look, for every accent. The package's greys lean pink; these are
  * system greys. `:root` and `:root[data-theme="dark"]` have the specificity of the package's own
  * rules and come after them, while high contrast (`html:root[data-contrast="high"]`) outranks
