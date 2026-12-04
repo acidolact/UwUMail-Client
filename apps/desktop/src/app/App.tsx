@@ -22,13 +22,14 @@ import { UpdateHint } from "@/features/updates/UpdateHint";
 import { i18n, resolveLanguage } from "@/i18n";
 import { designLabels } from "@/i18n/designLabels";
 import { useUpdateSettings } from "@/lib/queries";
-import { useApplyTheme } from "@/lib/theme";
+import { useApplyTheme, useApplyTypeScale } from "@/lib/theme";
 import { useSettings } from "@/state/settings";
 
 export function App() {
   const onboarded = useSettings((s) => s.onboarded);
   const language = useSettings((s) => s.language);
   useApplyTheme();
+  useApplyTypeScale();
   useApplyNyuLevel();
   useMobileBridge();
   useUpdateSettings();
