@@ -33,7 +33,7 @@ function Thumbnail({ attachment, onOpen }: { attachment: Attachment; onOpen: () 
       type="button"
       onClick={onOpen}
       title={attachment.filename}
-      className="group relative block size-28 overflow-hidden rounded-xl border border-line bg-canvas hover:border-pink"
+      className="group relative block size-20 overflow-hidden rounded-xl bg-canvas hover:opacity-90"
     >
       {data ? (
         <img
@@ -44,7 +44,7 @@ function Thumbnail({ attachment, onOpen }: { attachment: Attachment; onOpen: () 
       ) : (
         <Icon icon={ICONS.imageFile} size="xl" className="absolute inset-0 m-auto text-muted" />
       )}
-      <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/60 to-transparent px-2 pt-4 pb-1 text-left text-[11px] font-semibold text-white">
+      <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/60 to-transparent px-2 pt-4 pb-1 text-left text-type-caption2 font-semibold text-white">
         {formatSize(attachment.size, i18n.language)}
       </span>
     </button>
@@ -64,10 +64,8 @@ function Tile({ attachment, onOpen }: { attachment: Attachment; onOpen: () => vo
       onClick={onOpen}
       title={packed ? t("attachment.tnef") : undefined}
       className={clsx(
-        "flex max-w-[280px] items-center gap-2.5 rounded-xl border py-2 pr-3 pl-2.5 text-left",
-        dangerous
-          ? "border-danger/40 bg-danger-tint hover:border-danger"
-          : "border-line bg-surface hover:border-pink hover:bg-pink-tint/40",
+        "flex max-w-[280px] items-center gap-2.5 rounded-xl py-2 pr-3 pl-2.5 text-left",
+        dangerous ? "border border-danger/40 bg-danger-tint hover:border-danger" : "bg-canvas hover:bg-pink-tint/40",
       )}
     >
       <span
@@ -79,8 +77,8 @@ function Tile({ attachment, onOpen }: { attachment: Attachment; onOpen: () => vo
         <Icon icon={Glyph} />
       </span>
       <span className="min-w-0">
-        <span className="block truncate text-[13px] font-semibold">{attachment.filename}</span>
-        <span className={clsx("block text-[11.5px]", dangerous ? "font-semibold text-danger-ink" : "text-muted")}>
+        <span className="block truncate text-type-subheadline font-semibold">{attachment.filename}</span>
+        <span className={clsx("block text-type-caption1", dangerous ? "font-semibold text-danger-ink" : "text-muted")}>
           {dangerous
             ? t("attachment.dangerTag")
             : packed
