@@ -1,0 +1,187 @@
+/*
+ * iOS-style motion for the phone and the desktop (T70-3). Only overrides of @uwusuite/design: the
+ * package keeps its rules in a cascade layer, so these unlayered rules win without a force flag.
+ * Android keeps the package's own motion: the iOS rules are limited with :not([data-platform="android"]).
+ * Exception: reduced motion (a fade) applies to every platform. The dialog sits outside .uwu-mshell, so
+ * there is no platform attribute to test; it is left to the package.
+ */
+
+:root {
+  --ios-duration-tap: 120ms;
+  --ios-duration-fast: 180ms;
+  --ios-duration-base: 280ms;
+  --ios-duration-push: 380ms;
+  --ios-duration-sheet: 460ms;
+  --ios-duration-sheet-out: 280ms;
+  --ios-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ios-ease-push: cubic-bezier(0.32, 0.72, 0, 1);
+  --ios-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ios-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ios-spring-smooth: linear(
+    0,
+    0.08,
+    0.238,
+    0.406,
+    0.554,
+    0.674,
+    0.766,
+    0.835,
+    0.885,
+    0.921,
+    0.946,
+    0.963,
+    0.975,
+    0.983,
+    0.989,
+    1
+  );
+  --ios-spring-snappy: linear(
+    0,
+    0.137,
+    0.391,
+    0.629,
+    0.805,
+    0.916,
+    0.977,
+    1.005,
+    1.014,
+    1.014,
+    1.011,
+    1.007,
+    1.004,
+    1.002,
+    1.001,
+    1
+  );
+}
+
+/* Engines without linear() get the push curve instead of a spring. */
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ios-spring-smooth: var(--ios-ease-push);
+    --ios-spring-snappy: var(--ios-ease-push);
+  }
+}
+
+/* Desktop: short and without a bounce. */
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --uwu-duration-enter: 160ms;
+    --uwu-duration-base: 150ms;
+    --uwu-ease-pop: var(--ios-ease-out);
+  }
+}
+
+@keyframes ios-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Push and pop: the page slides over, the shadow stays soft. */
+  :root:not([data-motion="reduced"]) .uwu-push-in:not([data-platform="android"]) {
+    box-shadow: -8px 0 24px -8px rgb(0 0 0 / 0.2);
+    animation-duration: var(--ios-duration-push);
+    animation-timing-function: var(--ios-ease-push);
+  }
+
+  :root:not([data-motion="reduced"]) .uwu-pop-out:not([data-platform="android"]) {
+    animation-duration: var(--ios-duration-push);
+    animation-timing-function: var(--ios-ease-push);
+  }
+
+  /* Sheet: comes in on the push curve, the scrim follows, a new detent eases with a spring. */
+  :root:not([data-motion="reduced"]) .uwu-sheet:not([data-platform="android"], [data-platform="ipad"]) {
+    animation-duration: var(--ios-duration-sheet);
+    animation-timing-function: var(--ios-ease-push);
+  }
+
+  :root:not([data-motion="reduced"]) .uwu-sheet:not([data-platform="android"]) {
+    transition-duration: 400ms;
+    transition-timing-function: var(--ios-spring-smooth);
+  }
+
+  :root:not([data-motion="reduced"]) .uwu-sheet-layer:has(> .uwu-sheet:not([data-platform="android"])) > .uwu-scrim {
+    background: rgb(0 0 0 / 0.4);
+    animation-duration: 350ms;
+  }
+
+  /* Leaving: the sheet drops away on ease-in. */
+  :root:not([data-motion="reduced"])
+    [data-closing]
+    > .uwu-sheet:not([data-platform="android"], [data-platform="ipad"]) {
+    animation-duration: var(--ios-duration-sheet-out);
+    animation-timing-function: var(--ios-ease-in);
+  }
+}
+
+/* Phone only (no hover): the menu grows from its corner. */
+@media (prefers-reduced-motion: no-preference) and (hover: none) {
+  :root:not([data-motion="reduced"]) .uwu-mshell:not([data-platform="android"]) .uwu-menu {
+    animation: ios-menu-in 220ms var(--ios-spring-snappy);
+  }
+}
+
+/* A pressed row shows at once and lets go slowly. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"])
+    :is(.uwu-screen, .uwu-sheet):not([data-platform="android"])
+    :is(button, a).uwu-row {
+    transition: background-color 250ms var(--ios-ease-out);
+  }
+
+  :root:not([data-motion="reduced"])
+    :is(.uwu-screen, .uwu-sheet):not([data-platform="android"])
+    :is(button, a).uwu-row:active {
+    transition-duration: 0ms;
+  }
+}
+
+:root :is(.uwu-screen, .uwu-sheet):not([data-platform="android"]) :is(button, a).uwu-row:active,
+:root :is(.uwu-screen, .uwu-sheet):not([data-platform="android"]) .uwu-row[data-pressable]:active {
+  background: color-mix(in srgb, var(--uwu-ink) 8%, var(--uwu-surface));
+}
+
+/* A pressed button on a phone: a little dimmer than the 0.7 in app.css (this rule is stronger). */
+@media (hover: none) {
+  :root .uwu-mshell:not([data-platform="android"]) button:not(:disabled):active {
+    opacity: 0.55;
+  }
+}
+
+/* The package's Switch: the knob moves with a spring, the track fades. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) [role="switch"] {
+    transition-duration: 250ms;
+  }
+
+  :root:not([data-motion="reduced"]) [role="switch"] > span {
+    transition-duration: 300ms;
+    transition-timing-function: var(--ios-spring-snappy);
+  }
+}
+
+/* Reduced motion: no slide, no scale, only a short fade. */
+@media (prefers-reduced-motion: reduce) {
+  :is(.uwu-push-in, .uwu-pop-out, .uwu-sheet, .uwu-menu, dialog[open]) {
+    animation: uwu-fade 150ms linear both;
+    transform: none;
+  }
+
+  [data-closing] > .uwu-sheet,
+  .uwu-fullscreen[data-closing] {
+    animation: uwu-fade-out 150ms linear forwards;
+  }
+}
+
+:root[data-motion="reduced"] :is(.uwu-push-in, .uwu-pop-out, .uwu-sheet, .uwu-menu, dialog[open]) {
+  animation: uwu-fade 150ms linear both;
+  transform: none;
+}
+
+:root[data-motion="reduced"] [data-closing] > .uwu-sheet,
+:root[data-motion="reduced"] .uwu-fullscreen[data-closing] {
+  animation: uwu-fade-out 150ms linear forwards;
+}
