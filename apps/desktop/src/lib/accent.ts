@@ -18,7 +18,7 @@ export function isAccent(value: unknown): value is Accent {
  */
 export const ACCENT_SWATCHES: Record<Accent, Record<"light" | "dark", string>> = {
   neutral: { light: "#3f434a", dark: "#c9ccd4" },
-  blue: { light: "#2c5c9e", dark: "#8ab4f0" },
+  blue: { light: "#0a6cdf", dark: "#0a84ff" },
   teal: { light: "#1a636a", dark: "#74c7cf" },
   violet: { light: "#5a479f", dark: "#b6a6f0" },
   pink: { light: "#e11d74", dark: "#ff7fac" },
@@ -46,8 +46,8 @@ export const FRAME_COLORS: Record<Accent, Record<"light" | "dark", FrameColors>>
     dark: { link: "#b9bdc6", quote: "#3a3d45", mark: "#b9bdc6", markTint: "rgba(185,189,198,.16)" },
   },
   blue: {
-    light: { link: "#2c5c9e", quote: "#cfdff4", mark: "#3b6fb6", markTint: "rgba(59,111,182,.16)" },
-    dark: { link: "#a9c8f5", quote: "#253a58", mark: "#8ab4f0", markTint: "rgba(138,180,240,.16)" },
+    light: { link: "#0a6cdf", quote: "#cce0ff", mark: "#0071eb", markTint: "rgba(0,113,235,.16)" },
+    dark: { link: "#409cff", quote: "#123e70", mark: "#0a84ff", markTint: "rgba(10,132,255,.16)" },
   },
   teal: {
     light: { link: "#1a636a", quote: "#c5e4e7", mark: "#22787f", markTint: "rgba(34,120,127,.16)" },

@@ -29,6 +29,7 @@ function rules(path: string): Rule[] {
 }
 
 const tokens = rules("node_modules/@uwusuite/design/dist/css/tokens.css");
+const base = rules("src/styles/app.css");
 const own = rules("src/styles/accents.css");
 
 const LOOKS = [
@@ -45,7 +46,7 @@ function cascade(accent: Accent, look: Look): Variables {
   const weight = (rule: Rule) => (rule.attributes.length + 1) * 10 + (rule.html ? 1 : 0);
   return Object.assign(
     {},
-    ...[...tokens, ...own]
+    ...[...tokens, ...base, ...own]
       .filter((rule) => rule.attributes.every(([name, value]) => state[name] === value))
       .sort((a, b) => weight(a) - weight(b))
       .map((rule) => rule.variables),
@@ -265,6 +266,47 @@ describe("accents", () => {
       ] as const;
       expect(tooWeak(cascade(accent, look), pairs, 7)).toEqual([]);
     }
+  });
+
+  it("put the Apple greys under every accent and leave high contrast to the package", () => {
+    for (const accent of ACCENTS) {
+      const light = cascade(accent, LOOKS[0]);
+      expect([light["--uwu-canvas"], light["--uwu-surface"], light["--uwu-ink"]]).toEqual([
+        "#f2f2f7",
+        "#ffffff",
+        "#000000",
+      ]);
+      const dark = cascade(accent, LOOKS[1]);
+      expect([dark["--uwu-canvas"], dark["--uwu-surface"], dark["--uwu-elevated"]]).toEqual([
+        "#000000",
+        "#1c1c1e",
+        "#2c2c2e",
+      ]);
+      const high = cascade(accent, LOOKS[2]);
+      expect([high["--uwu-canvas"], high["--uwu-ink"]]).toEqual(["#ffffff", "#000000"]);
+      const highDark = cascade(accent, LOOKS[3]);
+      expect([highDark["--uwu-canvas"], highDark["--uwu-surface"]]).toEqual(["#000000", "#000000"]);
+    }
+  });
+
+  it("make the flag orange in light and dark", () => {
+    expect(cascade("neutral", LOOKS[0])["--uwu-warning"]).toBe("#ff9500");
+    expect(cascade("neutral", LOOKS[1])["--uwu-warning"]).toBe("#ff9f0a");
+  });
+
+  it.each(CASES)("$accent, $theme, contrast $contrast: grey and flag text read on the surfaces", (look) => {
+    const variables = cascade(look.accent, look as Look);
+    const pairs = [
+      ["ink", "surface"],
+      ["ink", "canvas"],
+      ["ink", "elevated"],
+      ["muted", "surface"],
+      ["muted", "canvas"],
+      ["muted", "elevated"],
+      ["warning-ink", "warning-tint"],
+      ["warning-ink", "surface"],
+    ] as const;
+    expect(tooWeak(variables, pairs, 4.5)).toEqual([]);
   });
 
   it("has a neutral that is grey, not a colour", () => {

@@ -39,6 +39,49 @@ body {
 }
 
 /*
+ * The grey base of the Apple look, for every accent. The package's greys lean pink; these are
+ * system greys. `:root` and `:root[data-theme="dark"]` have the specificity of the package's own
+ * rules and come after them, while high contrast (`html:root[data-contrast="high"]`) outranks
+ * both, so it stays as the package has it. src/lib/accent.test.ts computes the contrast of every
+ * pair with these values in.
+ */
+:root {
+  --uwu-canvas: #f2f2f7;
+  --uwu-surface: #ffffff;
+  --uwu-elevated: #ffffff;
+  --uwu-ink: #000000;
+  --uwu-muted: #66666a;
+  --uwu-faint: #8e8e93;
+  --uwu-hairline: #c6c6c8;
+  --uwu-border: #c6c6c8;
+  --uwu-control: #8a8a8e;
+  --uwu-warning: #ff9500;
+  --uwu-warning-ink: #a05500;
+  --uwu-toast: #1c1c1e;
+  --uwu-backdrop: rgb(0 0 0 / 0.35);
+  --uwu-glass: rgb(255 255 255 / 0.72);
+  --uwu-glass-blur: 20px;
+  --uwu-shadow-float: 0 12px 32px rgb(0 0 0 / 0.12), 0 2px 8px rgb(0 0 0 / 0.06);
+}
+
+:root[data-theme="dark"] {
+  --uwu-canvas: #000000;
+  --uwu-surface: #1c1c1e;
+  --uwu-elevated: #2c2c2e;
+  --uwu-ink: #ffffff;
+  --uwu-muted: #98989f;
+  --uwu-faint: #6c6c70;
+  --uwu-hairline: #38383a;
+  --uwu-border: #48484a;
+  --uwu-control: #8e8e93;
+  --uwu-warning: #ff9f0a;
+  --uwu-warning-ink: #ff9f0a;
+  --uwu-toast: #f2f2f7;
+  --uwu-toast-ink: #1c1c1e;
+  --uwu-glass: rgb(28 28 30 / 0.72);
+}
+
+/*
  * While the camera scans a transfer (features/transfer/TransferReceive.tsx) it plays behind the web
  * view: nothing paints but the scan view, neither a layer under it nor a dialog's backdrop. The app
  * lock takes the class off, so its cover stays solid.
