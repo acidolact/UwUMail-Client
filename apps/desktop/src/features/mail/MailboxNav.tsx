@@ -50,10 +50,10 @@ function NavItem({ icon: Glyph, label, count, active, onClick, title, menu }: Na
       title={title}
       aria-current={active ? "page" : undefined}
       className={clsx(
-        "group flex h-9 w-full min-w-0 items-center gap-3 rounded-xl pl-3 text-left text-[13.5px] transition-colors",
+        "group flex h-8 w-full min-w-0 items-center gap-3 rounded-lg pl-3 text-left text-[13px] transition-colors",
         // The right end stays free for "…", which lies over the row.
-        menu ? "flex-1 pr-11" : "pr-3",
-        active ? "bg-pink-tint font-semibold text-pink-ink" : "text-ink/85 hover:bg-pink-tint/50",
+        menu ? "flex-1 pr-11 phone:pr-14" : "pr-3",
+        active ? "bg-pink-tint font-medium text-ink" : "text-ink hover:bg-pink-tint/50",
         // Pointing at "…" is still pointing at the row.
         menu && !active && "group-hover:bg-pink-tint/50",
       )}
@@ -87,7 +87,7 @@ function NavItem({ icon: Glyph, label, count, active, onClick, title, menu }: Na
               size="sm"
               label={menu.label}
               onClick={toggle}
-              className={clsx("size-7!", HOVER_ONLY)}
+              className={clsx("size-7! phone:size-11!", HOVER_ONLY)}
               {...aria}
             />
           )}
@@ -250,12 +250,12 @@ function FolderItem({ node, account }: { node: FolderNode; account: Account }) {
           });
         }}
         className={clsx(
-          "group relative flex h-9 items-center rounded-xl transition-colors",
+          "group relative flex h-8 items-center rounded-lg transition-colors",
           dropping
             ? "bg-pink-tint-strong text-pink-ink ring-2 ring-pink"
             : active
-              ? "bg-pink-tint font-semibold text-pink-ink"
-              : "text-ink/85 hover:bg-pink-tint/50",
+              ? "bg-pink-tint font-medium text-ink"
+              : "text-ink hover:bg-pink-tint/50",
         )}
         style={{ paddingLeft: 6 + depth * INDENT }}
       >
@@ -276,7 +276,7 @@ function FolderItem({ node, account }: { node: FolderNode; account: Account }) {
           type="button"
           onClick={() => (folder.selectable ? setView(target) : toggleFolder(folder.id))}
           aria-current={active ? "page" : undefined}
-          className="flex h-full min-w-0 flex-1 items-center gap-2.5 pr-3 pl-1 text-left text-[13.5px]"
+          className="flex h-full min-w-0 flex-1 items-center gap-2.5 pr-3 pl-1 text-left text-[13px]"
         >
           <NavGlyph icon={icon} active={active} />
           <span className="min-w-0 flex-1 truncate">{label}</span>
@@ -294,7 +294,7 @@ function FolderItem({ node, account }: { node: FolderNode; account: Account }) {
               size="sm"
               label={t("folders.more", { name: label })}
               onClick={toggle}
-              className={clsx("size-7!", HOVER_ONLY)}
+              className={clsx("size-7! phone:size-11!", HOVER_ONLY)}
               {...aria}
             />
           )}
@@ -437,7 +437,7 @@ function AccountSection({
           aria-expanded={open}
           title={nested ? t("shared.of", { email: account.email }) : (statusLabel ?? account.email)}
           className={clsx(
-            "flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg px-3 text-[12px] font-bold tracking-wide text-muted hover:text-ink",
+            "flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg px-3 text-[11px] font-semibold tracking-wide text-muted hover:text-ink",
             !nested && "uppercase",
           )}
         >
@@ -476,7 +476,7 @@ function AccountSection({
               size="sm"
               label={t("shared.accountMenu", { email: account.email })}
               onClick={toggle}
-              className={clsx("mr-1 size-7!", HOVER_ONLY)}
+              className={clsx("mr-1 size-7! phone:size-11!", HOVER_ONLY)}
               {...aria}
             />
           )}
@@ -576,7 +576,9 @@ export function MailboxNav({
 
       <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-1">
         <section className="flex flex-col gap-0.5">
-          {heading && <p className="px-3 pb-1 text-[12px] font-bold tracking-wide text-muted uppercase">{heading}</p>}
+          {heading && (
+            <p className="px-3 pb-1 text-[11px] font-semibold tracking-wide text-muted uppercase">{heading}</p>
+          )}
           {UNIFIED_ROLES.map((role) => {
             const target: MailboxView = { kind: "unified", role };
             const label = t(`nav.${role}`);
@@ -610,7 +612,9 @@ export function MailboxNav({
 
         {favorites.length > 0 && (
           <section className="flex flex-col gap-0.5" aria-label={t("nav.favorites")}>
-            <p className="px-3 pb-1 text-[12px] font-bold tracking-wide text-muted uppercase">{t("nav.favorites")}</p>
+            <p className="px-3 pb-1 text-[11px] font-semibold tracking-wide text-muted uppercase">
+              {t("nav.favorites")}
+            </p>
             {favorites.map((folder) => {
               const account = accounts.find((each) => each.id === folder.accountId)!;
               const target: MailboxView = { kind: "folder", accountId: folder.accountId, folderId: folder.id };
