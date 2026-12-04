@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -46,5 +48,21 @@ describe("the … button of a sidebar row", () => {
     const drafts = screen.getByText("Drafts").closest("button")!;
     expect(drafts.classList.contains("pr-3")).toBe(true);
     expect(drafts.classList.contains("pr-11")).toBe(false);
+  });
+
+  it("draws a compact row with solid text and a 44 px … button on a phone", () => {
+    setup();
+    const drafts = screen.getByText("Drafts").closest("button")!;
+    expect([...drafts.classList]).toEqual(expect.arrayContaining(["h-8", "rounded-lg", "text-[13px]", "text-ink"]));
+    expect(drafts.classList.contains("text-ink/85")).toBe(false);
+    const more = screen.getByRole("button", { name: "More for Inbox" });
+    expect([...more.classList]).toEqual(expect.arrayContaining(["size-7!", "phone:size-11!"]));
+  });
+
+  it("keeps the section headings at 11 px semibold and the text without alpha", () => {
+    const source = readFileSync(resolve("src/features/mail/MailboxNav.tsx"), "utf8");
+    expect(source.split("text-[11px] font-semibold").length - 1).toBe(3);
+    expect(source).not.toContain("text-[12px] font-bold");
+    expect(source).not.toContain("text-ink/85");
   });
 });
