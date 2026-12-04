@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import "@/test/dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { loadBackend } from "@/backend/backend";
 import type { DemoBackend } from "@/backend/demo";
@@ -71,5 +73,87 @@ describe("phone reader action bar", () => {
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
     expect(screen.queryByText(translate("reader.move"))).toBeNull();
+  });
+
+  const renderReader = async () => {
+    const page = await demo.listThreads({
+      view: { kind: "unified", role: "inbox" },
+      filter: "all",
+      search: "",
+      conversations: true,
+      limit: 1,
+    });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const view = render(
+      <QueryClientProvider client={client}>
+        <MobileReader threadId={page.threads[0]!.id} />
+      </QueryClientProvider>,
+    );
+    const bar = await screen.findByRole("navigation", { name: translate("mobile.actions") }, { timeout: 5000 });
+    return { ...view, bar };
+  };
+
+  it("shows icon-only actions with the name for screen readers and a 44px target", async () => {
+    const { bar } = await renderReader();
+    expect(bar.className.split(/\s+/)).toContain("uwu-reader-bar");
+    const reply = within(bar).getByRole("button", { name: translate("reader.reply") });
+    expect(reply.className.split(/\s+/)).toContain("h-11");
+    const label = within(reply).getByText(translate("reader.reply"));
+    expect(label.className.split(/\s+/)).toContain("sr-only");
+    expect(label.className).not.toContain("text-[11px]");
+  });
+
+  it("has a compact header that keeps the subject for screen readers", async () => {
+    const { container } = await renderReader();
+    const header = container.querySelector("section > header")!;
+    const classes = header.className.split(/\s+/);
+    expect(classes).toContain("h-11");
+    expect(classes).not.toContain("h-14");
+    const title = header.querySelector("h1")!;
+    expect(title.className.split(/\s+/)).toContain("sr-only");
+    expect(title.textContent).not.toBe("");
+  });
+
+  it("opens the menu as a 14px tile with 44px items", async () => {
+    await renderReader();
+    await waitFor(() => expect(headerMore()).toBeTruthy(), { timeout: 5000 });
+    fireEvent.click(headerMore()!);
+    const item = screen.getByText(translate("reader.move")).closest("button")!;
+    expect(item.className.split(/\s+/)).toContain("h-11");
+    expect(item.className.split(/\s+/)).not.toContain("h-12");
+    const tile = item.parentElement!;
+    expect(tile.className.split(/\s+/)).toContain("rounded-[14px]");
+    expect(tile.className.split(/\s+/)).not.toContain("rounded-2xl");
+  });
+
+  it("lays the mail out flat with a hairline between messages", async () => {
+    const { container } = await renderReader();
+    await waitFor(() => expect(container.querySelector("article")).toBeTruthy(), { timeout: 5000 });
+    const wrapper = container.querySelector("article")!.parentElement!;
+    expect(wrapper.className.split(/\s+/)).toContain("border-t");
+    expect(wrapper.className.split(/\s+/)).toContain("border-hairline");
+    const feed = wrapper.parentElement!.className.split(/\s+/);
+    expect(feed).toContain("gap-0");
+    expect(feed).toContain("px-0");
+    expect(feed).not.toContain("gap-2.5");
+  });
+});
+
+describe("phone reader action bar material", () => {
+  const css = readFileSync(resolve("src/styles/app.css"), "utf8");
+
+  it("is frosted only outside Android", () => {
+    expect(css).toContain("backdrop-filter: blur(24px) saturate(1.8);");
+    const uses = css.split(".uwu-reader-bar").length - 1;
+    const guarded = css.split('.uwu-mshell:not([data-platform="android"]) .uwu-reader-bar').length - 1;
+    expect(uses).toBeGreaterThan(0);
+    expect(guarded).toBe(uses);
+  });
+
+  it("falls back to a solid bar when transparency is reduced", () => {
+    expect(css).toContain("@media (prefers-reduced-transparency: reduce)");
+    expect(css).toContain(
+      ':root[data-transparency="reduced"] .uwu-mshell:not([data-platform="android"]) .uwu-reader-bar',
+    );
   });
 });

@@ -28,10 +28,10 @@ function BarButton({ icon: Glyph, label, onClick }: { icon: IconProps["icon"]; l
     <button
       type="button"
       onClick={onClick}
-      className="flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-muted active:bg-pink-tint active:text-pink-ink"
+      className="flex h-11 min-w-0 flex-1 items-center justify-center rounded-xl text-muted active:bg-pink-tint active:text-pink-ink"
     >
       <Icon icon={Glyph} size="lg" />
-      <span className="max-w-full truncate text-[11px] font-semibold">{label}</span>
+      <span className="sr-only">{label}</span>
     </button>
   );
 }
@@ -78,7 +78,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
   if (isError && !data) {
     return (
       <section className="flex h-full flex-col bg-canvas">
-        <header className="flex h-14 items-center px-2">
+        <header className="flex h-11 items-center px-2">
           <IconButton icon={ICONS.back} label={t("reader.back")} onClick={back} />
         </header>
         <EmptyState
@@ -99,7 +99,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
   if (isPending || !data) {
     return (
       <section className="flex h-full flex-col bg-canvas">
-        <header className="flex h-14 items-center px-2">
+        <header className="flex h-11 items-center px-2">
           <IconButton icon={ICONS.back} label={t("reader.back")} onClick={back} />
         </header>
         <p className="flex flex-1 items-center justify-center text-[13px] text-muted">{t("reader.loading")}</p>
@@ -119,11 +119,10 @@ export function MobileReader({ threadId }: { threadId: string }) {
 
   return (
     <section className="flex h-full min-w-0 flex-col bg-canvas" aria-label={data.thread.subject}>
-      <header className="relative flex h-14 shrink-0 items-center gap-1 border-b border-hairline bg-surface px-1.5">
+      <header className="relative flex h-11 shrink-0 items-center gap-1 border-b border-hairline bg-surface px-1.5">
         <IconButton icon={ICONS.back} label={t("reader.back")} onClick={back} />
-        <h1 className="min-w-0 flex-1 truncate px-1 text-[16px] font-bold">
-          {data.thread.subject || t("reader.noSubject")}
-        </h1>
+        <h1 className="sr-only">{data.thread.subject || t("reader.noSubject")}</h1>
+        <span aria-hidden="true" className="min-w-0 flex-1" />
         <AssistForAccount accountId={latest.accountId}>
           <ThreadAssistButton
             threadId={latest.threadId}
@@ -157,14 +156,14 @@ export function MobileReader({ threadId }: { threadId: string }) {
               className="fixed inset-0 z-20 cursor-default"
               onClick={() => setMenuOpen(false)}
             />
-            <div className="absolute top-12 right-2 z-30 min-w-[220px] animate-pop overflow-hidden rounded-2xl border border-hairline bg-elevated py-1 shadow-float">
+            <div className="absolute top-10 right-2 z-30 min-w-[220px] animate-pop overflow-hidden rounded-[14px] border border-hairline bg-elevated py-1 shadow-float">
               <button
                 type="button"
                 onClick={() => {
                   setMenuOpen(false);
                   requestMove(all, back);
                 }}
-                className="flex h-12 w-full items-center gap-3 px-4 text-left text-[14px] font-medium active:bg-pink-tint"
+                className="flex h-11 w-full items-center gap-3 px-4 text-left text-[14px] font-medium active:bg-pink-tint"
               >
                 <Icon icon={ICONS.move} size="md" className="text-muted" />
                 {t("reader.move")}
@@ -175,7 +174,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
                   setMenuOpen(false);
                   requestSnooze(all, back);
                 }}
-                className="flex h-12 w-full items-center gap-3 px-4 text-left text-[14px] font-medium active:bg-pink-tint"
+                className="flex h-11 w-full items-center gap-3 px-4 text-left text-[14px] font-medium active:bg-pink-tint"
               >
                 <Icon icon={ICONS.reminder} size="md" className="text-muted" />
                 {t("snooze.action")}
@@ -187,7 +186,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
                     setMenuOpen(false);
                     leaveAfter(unsnooze(all, [data.thread.id]));
                   }}
-                  className="flex h-12 w-full items-center gap-3 px-4 text-left text-[14px] font-medium active:bg-pink-tint"
+                  className="flex h-11 w-full items-center gap-3 px-4 text-left text-[14px] font-medium active:bg-pink-tint"
                 >
                   <Icon icon={ICONS.inbox} size="md" className="text-muted" />
                   {t("snooze.unsnooze")}
@@ -196,7 +195,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
               <button
                 type="button"
                 onClick={() => leaveAfter(actions.spam(ids, !inJunk))}
-                className="flex h-12 w-full items-center gap-3 px-4 text-left text-[14px] font-medium active:bg-pink-tint"
+                className="flex h-11 w-full items-center gap-3 px-4 text-left text-[14px] font-medium active:bg-pink-tint"
               >
                 {inJunk ? (
                   <Icon icon={ICONS.notSpam} size="md" className="text-muted" />
@@ -208,7 +207,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
               <button
                 type="button"
                 onClick={() => leaveAfter(actions.setFlags([latest.id], { seen: false }))}
-                className="flex h-12 w-full items-center gap-3 px-4 text-left text-[14px] font-medium active:bg-pink-tint"
+                className="flex h-11 w-full items-center gap-3 px-4 text-left text-[14px] font-medium active:bg-pink-tint"
               >
                 <Icon icon={ICONS.unread} size="md" className="text-muted" />
                 {t("reader.markUnread")}
@@ -227,37 +226,43 @@ export function MobileReader({ threadId }: { threadId: string }) {
           lastScroll.current = top;
         }}
       >
-        <div className="flex flex-col gap-2.5 px-2.5 pt-3 pb-24">
-          <h2 className="selectable px-1.5 pb-1 text-[20px] leading-tight font-extrabold tracking-[-0.01em]">
+        <div className="flex flex-col gap-0 px-0 pt-3 pb-24">
+          <h2 className="selectable px-4 pb-3 text-[20px] leading-tight font-extrabold tracking-[-0.01em]">
             {data.thread.subject || t("reader.noSubject")}
           </h2>
-          <AssistForAccount accountId={latest.accountId}>
-            <ThreadSummary threadId={latest.threadId} count={all.length} />
-          </AssistForAccount>
+          <div className="px-4 pb-2 empty:hidden">
+            <AssistForAccount accountId={latest.accountId}>
+              <ThreadSummary threadId={latest.threadId} count={all.length} />
+            </AssistForAccount>
+          </div>
           {hiddenCount > 1 && (
             <button
               type="button"
               onClick={() => expand(ids)}
-              className="self-start rounded-full bg-pink-tint px-3 py-1.5 text-[13px] font-semibold text-pink-ink"
+              className="mx-4 mb-2 self-start rounded-full bg-pink-tint px-3 py-1.5 text-[13px] font-semibold text-pink-ink"
             >
               {t("reader.earlier", { count: hiddenCount })}
             </button>
           )}
           {all.map((message) => (
-            <MessageView
+            <div
               key={message.id}
-              message={message}
-              accounts={accounts}
-              collapsed={!expanded.has(message.id)}
-              onExpand={() => expand([message.id])}
-            />
+              className="border-t border-hairline [&>article]:rounded-none [&>article]:border-0 [&>button]:rounded-none [&>button]:border-0"
+            >
+              <MessageView
+                message={message}
+                accounts={accounts}
+                collapsed={!expanded.has(message.id)}
+                onExpand={() => expand([message.id])}
+              />
+            </div>
           ))}
         </div>
       </div>
 
       <nav
         className={clsx(
-          "fixed inset-x-0 bottom-0 z-10 flex border-t border-hairline bg-surface px-1 pt-1 pb-[max(0.375rem,var(--uwu-safe-bottom))] transition-transform duration-200",
+          "uwu-reader-bar fixed inset-x-0 bottom-0 z-10 flex border-t border-hairline bg-surface px-1 pt-1 pb-[max(0.375rem,var(--uwu-safe-bottom))] transition-transform duration-200",
           barHidden && "translate-y-full",
         )}
         aria-label={t("mobile.actions")}
