@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { QUERIES, type ResolvedAppearance, useAppearance } from "@uwusuite/design";
+import { currentTypePlatform, QUERIES, type ResolvedAppearance, useAppearance, useTypeScale } from "@uwusuite/design";
 import type { Accent } from "@/lib/accent";
 import { useSettings } from "@/state/settings";
 
@@ -18,6 +18,16 @@ export function useApplyTheme(): ResolvedAppearance {
     document.documentElement.dataset.accent = accent;
   }, [accent]);
   return useAppearance({ theme, contrast, motion });
+}
+
+/**
+ * Puts the platform's type scale on <html> (data-type, --uwu-type-optical, --uwu-type-scale), so the
+ * size tokens and roles of @uwusuite/design follow macOS, iOS or Android and not the Windows scale.
+ * The text size setting is not wired yet: the scale is the system's own. Call it once, in App.
+ */
+export function useApplyTypeScale() {
+  const font = useSettings((s) => s.font);
+  return useTypeScale({ platform: currentTypePlatform(import.meta.env.TAURI_ENV_PLATFORM), font });
 }
 
 function useSystemDark() {
