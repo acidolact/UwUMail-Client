@@ -288,4 +288,21 @@ describe("SwipeRow", () => {
     const row = show();
     expect(fireEvent.contextMenu(row)).toBe(false);
   });
+
+  it("draws a flat row with the underlay in the Apple colors, the icon over a 12 px label", () => {
+    const row = show("archive", "snooze");
+    expect(row.parentElement!.classList.contains("rounded-2xl")).toBe(false);
+    fireEvent.pointerDown(row, touch(100));
+    fireEvent.pointerMove(row, touch(250));
+    const right = row.previousElementSibling as HTMLElement;
+    expect([...right.classList]).toEqual(
+      expect.arrayContaining(["bg-account-mint", "flex-col", "gap-1", "text-[12px]", "font-semibold"]),
+    );
+    fireEvent.pointerUp(row, touch(250));
+    wait(300);
+    fireEvent.pointerDown(row, touch(500));
+    fireEvent.pointerMove(row, touch(300));
+    const left = row.previousElementSibling as HTMLElement;
+    expect([...left.classList]).toEqual(expect.arrayContaining(["bg-account-violet", "flex-col-reverse"]));
+  });
 });

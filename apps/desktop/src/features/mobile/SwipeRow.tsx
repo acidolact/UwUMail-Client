@@ -25,12 +25,12 @@ const SWALLOW_MS = 350;
 const SLIDE_MS = 200;
 
 const LOOKS: Record<Exclude<SwipeAction, "none">, { icon: IconProps["icon"]; className: string }> = {
-  read: { icon: ICONS.unread, className: "bg-account-violet" },
-  archive: { icon: ICONS.archive, className: "bg-pink-solid" },
+  read: { icon: ICONS.unread, className: "bg-account-sky" },
+  archive: { icon: ICONS.archive, className: "bg-account-mint" },
   spam: { icon: ICONS.spam, className: "bg-account-coral" },
   trash: { icon: ICONS.delete, className: "bg-danger" },
   flag: { icon: ICONS.favorite, className: "bg-account-amber" },
-  snooze: { icon: ICONS.reminder, className: "bg-account-sky" },
+  snooze: { icon: ICONS.reminder, className: "bg-account-violet" },
 };
 /** "Spam" in junk takes the mail back out. */
 const NOT_SPAM_LOOK = { icon: ICONS.notSpam, className: "bg-account-mint" };
@@ -163,7 +163,7 @@ export function SwipeRow({
 
   return (
     <div
-      className="relative overflow-hidden rounded-2xl"
+      className="relative overflow-hidden"
       onContextMenu={(event) => event.preventDefault()}
       onClickCapture={(event) => {
         if (swallowClick.current) {
@@ -177,9 +177,9 @@ export function SwipeRow({
         <div
           aria-hidden
           className={clsx(
-            "absolute inset-0 flex items-center gap-2 px-6 text-[13px] font-bold text-white transition-opacity",
+            "absolute inset-0 flex justify-center gap-1 px-6 text-[12px] font-semibold text-white transition-opacity",
             look.className,
-            under === "right" ? "justify-start" : "justify-end",
+            under === "right" ? "flex-col items-start" : "flex-col-reverse items-end",
             armed ? "opacity-100" : "opacity-75",
           )}
         >
