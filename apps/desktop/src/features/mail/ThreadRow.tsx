@@ -60,7 +60,7 @@ function QuickAction({
       aria-label={label}
       onClick={onClick}
       className={clsx(
-        "inline-flex items-center justify-center rounded-full transition-colors",
+        "inline-flex items-center justify-center rounded-md transition-colors",
         compact ? "size-6" : "size-[26px]",
         active ? "text-pink" : "text-muted hover:bg-pink-tint hover:text-pink-ink",
       )}
@@ -116,9 +116,12 @@ export function ThreadRow({
       }}
       onDragEnd={endThreadDrag}
       className={clsx(
-        "group relative flex text-left transition-colors",
-        compact ? "gap-2.5 rounded-xl py-2 pr-3 pl-1.5" : "gap-3 rounded-2xl py-3 pr-3 pl-1.5",
-        selected || checked ? "bg-pink-tint" : "hover:bg-pink-tint/45 active:bg-pink-tint",
+        "group relative flex rounded-lg text-left transition-colors",
+        "after:pointer-events-none after:absolute after:right-0 after:bottom-0 after:h-px after:bg-hairline",
+        compact
+          ? "gap-2.5 py-2 pr-3 pl-1 after:left-[62px]"
+          : clsx("gap-3 py-3 pr-3 pl-1", variant === "pro" ? "after:left-[74px]" : "after:left-[78px]"),
+        selected || checked ? "bg-pink-tint after:hidden" : "hover:bg-pink-tint/45 active:bg-pink-tint",
         checked && "ring-1 ring-pink/40",
       )}
     >
@@ -137,11 +140,11 @@ export function ThreadRow({
       {/* Centered on the picture: 28, 36 or 40 px tall. */}
       <span
         className={clsx(
-          "pointer-events-none flex w-2 shrink-0 justify-center",
-          compact ? "pt-2.5" : variant === "pro" ? "pt-3.5" : "pt-4",
+          "pointer-events-none flex w-2.5 shrink-0 justify-center",
+          compact ? "pt-[9px]" : variant === "pro" ? "pt-[13px]" : "pt-[15px]",
         )}
       >
-        {unread && <span aria-hidden className="size-2 rounded-full bg-pink" />}
+        {unread && <span aria-hidden className="size-2.5 rounded-full bg-pink" />}
       </span>
 
       <span className="pointer-events-none relative flex h-fit shrink-0">
@@ -163,44 +166,41 @@ export function ThreadRow({
         <span className="flex items-baseline gap-2">
           <span
             className={clsx(
-              "min-w-0 flex-1 truncate",
-              compact ? "text-[13.5px]" : "text-[14px]",
-              unread ? "font-bold text-ink" : "font-semibold text-ink/85",
+              "min-w-0 flex-1 truncate leading-snug font-semibold text-ink",
+              compact ? "text-type-callout" : "text-type-headline",
             )}
           >
             {thread.hasDraft && (
-              <span className="mr-1.5 font-bold text-danger-ink">
+              <span className="mr-1.5 font-semibold text-danger-ink">
                 {t("reader.draft")}
                 {names && ","}
               </span>
             )}
             {names}
             {thread.messageCount > 1 && (
-              <span className="ml-1.5 text-[12px] font-semibold text-muted tabular-nums">{thread.messageCount}</span>
+              <span className="ml-1.5 text-type-caption1 font-semibold text-muted tabular-nums">
+                {thread.messageCount}
+              </span>
             )}
           </span>
           <span className="flex shrink-0 items-center gap-1.5 self-center transition-opacity group-hover:opacity-0">
             {thread.hasAttachments && <Icon icon={ICONS.attachment} size="xs" className="text-muted" />}
-            {thread.flagged && <Icon icon={ICONS.favorite} size="xs" className="fill-pink text-pink" />}
+            {thread.flagged && <Icon icon={ICONS.favorite} size="xs" className="fill-warning text-warning" />}
             {snoozedUntil && <Icon icon={ICONS.reminder} size="xs" className="text-pink-ink" />}
-            <span
-              className={clsx(
-                "text-[12px] tabular-nums",
-                unread || snoozedUntil ? "font-bold text-pink-ink" : "font-medium text-muted",
-              )}
-            >
+            <span className={clsx("text-type-subheadline tabular-nums", snoozedUntil ? "text-pink-ink" : "text-muted")}>
               {date}
             </span>
+            <Icon icon={ICONS.next} size="xs" className="-ml-0.5 text-faint" />
           </span>
         </span>
 
         {compact ? (
-          <span className="flex min-w-0 items-center gap-1.5 text-[13px]">
+          <span className="flex min-w-0 items-center gap-1.5 text-type-subheadline">
             {code && <SubjectCodeChip code={code} />}
             <ThreadLabelChips accountId={thread.accountIds[0]} keywords={thread.keywords} />
             <ThreadLabelStatus thread={thread} onClick={onSelect} />
             <span className="min-w-0 truncate">
-              <span className={clsx(unread ? "font-semibold text-ink" : "text-ink/80")}>{subject}</span>
+              <span className={clsx("text-ink", unread && "font-semibold")}>{subject}</span>
               <span className="text-muted"> · {thread.snippet}</span>
             </span>
           </span>
@@ -211,19 +211,15 @@ export function ThreadRow({
               <ThreadLabelChips accountId={thread.accountIds[0]} keywords={thread.keywords} />
               <ThreadLabelStatus thread={thread} onClick={onSelect} />
               <span
-                className={clsx("min-w-0 truncate text-[13.5px]", unread ? "font-semibold text-ink" : "text-ink/80")}
+                className={clsx(
+                  "min-w-0 truncate text-type-subheadline leading-snug text-ink",
+                  unread && "font-semibold",
+                )}
               >
                 {subject}
               </span>
             </span>
-            <span
-              className={clsx(
-                "text-[13px] leading-snug text-muted",
-                variant === "simple" ? "line-clamp-2" : "truncate",
-              )}
-            >
-              {thread.snippet}
-            </span>
+            <span className="line-clamp-2 text-type-subheadline leading-snug text-muted">{thread.snippet}</span>
           </>
         )}
       </span>
@@ -231,7 +227,7 @@ export function ThreadRow({
       {!readOnly && (
         <span
           className={clsx(
-            "absolute right-2 hidden -translate-y-1/2 items-center gap-0.5 rounded-full border border-hairline bg-surface p-0.5 shadow-[0_2px_8px_rgb(28_20_32/0.08)] group-hover:flex",
+            "absolute right-2 hidden -translate-y-1/2 items-center gap-0.5 rounded-md border border-hairline bg-surface p-0.5 group-hover:flex",
             // Centered on the first line, where the date was.
             compact ? "top-[18px]" : "top-[22px]",
           )}
