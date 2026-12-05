@@ -91,6 +91,7 @@ jobs:
         env:
           # Tauri's AppImage tools are AppImages themselves; they unpack instead of needing FUSE.
           APPIMAGE_EXTRACT_AND_RUN: 1
+          VITE_UWUMAIL_DEMO: 1
           UWUMAIL_MICROSOFT_CLIENT_ID: ${{ secrets.UWUMAIL_MICROSOFT_CLIENT_ID }}
           UWUMAIL_MICROSOFT_BUSINESS_CLIENT_ID: ${{ secrets.UWUMAIL_MICROSOFT_BUSINESS_CLIENT_ID }}
           UWUMAIL_GOOGLE_CLIENT_ID: ${{ secrets.UWUMAIL_GOOGLE_CLIENT_ID }}
