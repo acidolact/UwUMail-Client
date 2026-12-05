@@ -1,6 +1,6 @@
 import "@/test/dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   AssistLabel,
@@ -274,7 +274,7 @@ describe("the labelling state of a row", () => {
     await waitFor(() => expect(fake.assistLabelLog).toHaveBeenCalledTimes(3));
   });
 
-  it.each(["relaxed", "compact"] as const)("opens the mail from the icon of a %s row", async (density) => {
+  it.each(["relaxed", "compact"] as const)("keeps the labelling state out of a %s row", async (density) => {
     fake.assistLabelActivity.mockImplementation(async () => ({
       ...quiet,
       pending: [pending("a", "thread-a", "waiting")],
@@ -294,12 +294,9 @@ describe("the labelling state of a row", () => {
         />
       </QueryClientProvider>,
     );
-    const icon = await screen.findByRole("img", { name: "Waiting to be labelled" });
-    expect(icon.getAttribute("title")).toBe("Waiting to be labelled");
-    // The row's own button lies below the content: without these two the tooltip never shows.
-    expect(icon.classList.contains("pointer-events-auto")).toBe(true);
-    expect(icon.classList.contains("relative")).toBe(true);
-    fireEvent.click(icon);
-    expect(onSelect).toHaveBeenCalledTimes(1);
+    // The list stays plain, as in Apple Mail: no label chips and no status icon on the row.
+    await screen.findByText("Subject");
+    expect(screen.queryByRole("img", { name: "Waiting to be labelled" })).toBeNull();
+    expect(onSelect).not.toHaveBeenCalled();
   });
 });

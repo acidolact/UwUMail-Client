@@ -1,14 +1,12 @@
 import clsx from "clsx";
 import { Icon, type IconProps, ICONS } from "@uwusuite/design";
 import type { Account, ThreadSummary } from "@/backend/types";
-import { AccountDot, Avatar } from "@/components/ui/Avatar";
+import { Avatar } from "@/components/ui/Avatar";
 import { useT } from "@/i18n";
 import { displayName, formatListDate } from "@/lib/format";
 import type { useThreadActions } from "@/lib/queries";
 import type { ListDensity } from "@/state/settings";
 import { isReadOnly } from "@/state/sharedMailboxes";
-import { ThreadLabelChips } from "../assist/LabelChips";
-import { ThreadLabelStatus } from "../assist/LabelStatus";
 import type { VerificationCode } from "../verification/types";
 import { SubjectCodeChip } from "../verification/VerificationCodeBar";
 import { formatSnoozeTime } from "./snooze";
@@ -76,7 +74,6 @@ export function ThreadRow({
   density,
   selected,
   accounts,
-  showAccount,
   actions,
   onSelect,
   checked = false,
@@ -100,7 +97,6 @@ export function ThreadRow({
   const date = snoozedUntil
     ? t("snooze.until", { time: formatSnoozeTime(snoozedUntil) })
     : formatListDate(thread.lastDate, i18n.language, t("common.yesterday"));
-  const account = showAccount ? accounts.find((a) => a.id === thread.accountIds[0]) : undefined;
   // A read-only shared mailbox's mail only reads.
   const readOnly = thread.accountIds.length > 0 && thread.accountIds.every((id) => isReadOnly(accounts, id));
   const subject = thread.subject || t("reader.noSubject");
@@ -154,12 +150,6 @@ export function ThreadRow({
             <Icon icon={ICONS.done} />
           </span>
         )}
-        {account && (
-          <AccountDot
-            color={account.color}
-            className={clsx("absolute -right-0.5 -bottom-0.5 ring-2 ring-surface", compact ? "size-2.5" : "size-3")}
-          />
-        )}
       </span>
 
       <span className={clsx("pointer-events-none flex min-w-0 flex-1 flex-col", compact ? "gap-0" : "gap-0.5")}>
@@ -197,8 +187,6 @@ export function ThreadRow({
         {compact ? (
           <span className="flex min-w-0 items-center gap-1.5 text-type-subheadline">
             {code && <SubjectCodeChip code={code} />}
-            <ThreadLabelChips accountId={thread.accountIds[0]} keywords={thread.keywords} />
-            <ThreadLabelStatus thread={thread} onClick={onSelect} />
             <span className="min-w-0 truncate">
               <span className={clsx("text-ink", unread && "font-semibold")}>{subject}</span>
               <span className="text-muted"> · {thread.snippet}</span>
@@ -208,8 +196,6 @@ export function ThreadRow({
           <>
             <span className="flex min-w-0 items-center gap-1.5">
               {code && <SubjectCodeChip code={code} />}
-              <ThreadLabelChips accountId={thread.accountIds[0]} keywords={thread.keywords} />
-              <ThreadLabelStatus thread={thread} onClick={onSelect} />
               <span
                 className={clsx(
                   "min-w-0 truncate text-type-subheadline leading-snug text-ink",

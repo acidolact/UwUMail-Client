@@ -81,7 +81,7 @@ function AddAccountDialog() {
 }
 
 /** Room the rail and the card's outer gap take beside the panes. */
-const CHROME_WIDTH = 64 + 12;
+const CHROME_WIDTH = 64;
 
 /**
  * Sidebar on the canvas | list and reader together in one card. The sidebar and the list are as
@@ -93,10 +93,10 @@ function ProColumns() {
   const windowWidth = useWindowWidth();
   const { nav, list } = fitPanes(saved, windowWidth - CHROME_WIDTH);
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 pt-2 pr-3 pb-3">
+    <div className="flex min-h-0 min-w-0 flex-1 border-t border-hairline">
       <MailboxNav workspaceSwitch className="min-h-0 shrink-0 bg-canvas" style={{ width: nav }} />
       <ResizeHandle pane="nav" width={nav} label={t("layout.resizeNav")} />
-      <div className="flex min-w-0 flex-1 overflow-hidden rounded-[16px] border border-hairline bg-surface">
+      <div className="flex min-w-0 flex-1 overflow-hidden border-l border-hairline bg-surface">
         <ThreadList
           variant="pro"
           searchInTitleBar={searchInTitleBar}
