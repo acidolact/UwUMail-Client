@@ -740,7 +740,8 @@ export function isTauri(): boolean {
 
 export async function loadBackend(): Promise<Backend> {
   if (instance) return instance;
-  if (isTauri()) {
+  // Test builds (branch build/mac-demo) set VITE_UWUMAIL_DEMO and run on the sample data.
+  if (isTauri() && !import.meta.env.VITE_UWUMAIL_DEMO) {
     const { TauriBackend } = await import("./tauri");
     instance = new TauriBackend();
   } else {
