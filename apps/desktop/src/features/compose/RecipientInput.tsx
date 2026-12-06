@@ -72,8 +72,8 @@ export function RecipientInput({ label, value, onChange, autoFocus, isUndelivera
   const open = focused && text.trim().length > 0 && suggestions.length > 0;
 
   return (
-    <div className="relative flex min-h-11 items-start gap-2 border-b border-hairline px-4 py-1.5">
-      <label htmlFor={id} className="w-14 shrink-0 pt-2 text-[13px] font-semibold text-muted">
+    <div className="relative flex min-h-10 items-start gap-2 border-b border-hairline px-4 py-1.5">
+      <label htmlFor={id} className="w-14 shrink-0 pt-2 text-[13px] font-normal text-muted">
         {label}
       </label>
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
@@ -85,7 +85,7 @@ export function RecipientInput({ label, value, onChange, autoFocus, isUndelivera
               title={undeliverable ? t("compose.internalOnly.chip", { email: address.email }) : address.email}
               data-undeliverable={undeliverable || undefined}
               className={clsx(
-                "inline-flex h-7 items-center gap-1.5 rounded-full pr-1 pl-1 text-[13px] font-medium",
+                "inline-flex h-6 items-center gap-1.5 rounded-md pr-1 pl-1 text-[13px] font-medium",
                 undeliverable
                   ? "bg-danger-tint text-danger-ink ring-1 ring-danger ring-inset"
                   : "bg-pink-tint text-pink-ink",

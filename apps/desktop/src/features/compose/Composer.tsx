@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Button, Icon, IconButton, ICONS, Menu } from "@uwusuite/design";
+import { Icon, IconButton, ICONS, Menu } from "@uwusuite/design";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { backend } from "@/backend/backend";
 import { playNyu } from "@/components/nyu/cameo";
@@ -626,14 +626,14 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         phone
           ? "inset-0"
           : large
-            ? "inset-x-[max(24px,calc(50vw-460px))] top-10 bottom-10 rounded-[22px] border border-line shadow-float"
-            : "right-6 bottom-6 h-[min(620px,calc(100vh-48px))] w-[min(580px,calc(100vw-48px))] rounded-[22px] border border-line shadow-float",
+            ? "inset-x-[max(24px,calc(50vw-460px))] top-10 bottom-10 rounded-xl border border-line shadow-float"
+            : "right-6 bottom-6 h-[min(620px,calc(100vh-48px))] w-[min(580px,calc(100vw-48px))] rounded-xl border border-line shadow-float",
       )}
     >
       <header
         className={clsx(
-          "flex items-center gap-1 bg-toast pr-2 text-toast-ink dark:bg-elevated dark:text-ink",
-          phone ? "py-1.5 pl-1.5" : "py-2 pl-5",
+          "flex items-center gap-1 border-b border-hairline bg-surface pr-2 text-muted",
+          phone ? "py-1.5 pl-1.5" : "py-2 pl-4",
         )}
       >
         {phone && (
@@ -647,7 +647,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
             <Icon icon={ICONS.back} size="lg" />
           </button>
         )}
-        <h2 className="min-w-0 flex-1 truncate text-[14px] font-bold">{title}</h2>
+        <h2 className="min-w-0 flex-1 truncate text-[13px] font-semibold text-muted">{title}</h2>
         {!phone && (
           <>
             <button
@@ -655,7 +655,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
               onClick={() => setMinimized(true)}
               aria-label={t("compose.minimize")}
               title={t("compose.minimize")}
-              className="grid size-8 place-items-center rounded-full hover:bg-current/10"
+              className="grid size-7 place-items-center rounded-full text-muted hover:bg-elevated hover:text-ink"
             >
               <Icon icon={ICONS.expand} />
             </button>
@@ -664,7 +664,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
               onClick={() => setLarge(!large)}
               aria-label={t(large ? "compose.minimize" : "compose.expand")}
               title={t(large ? "compose.minimize" : "compose.expand")}
-              className="grid size-8 place-items-center rounded-full hover:bg-current/10"
+              className="grid size-7 place-items-center rounded-full text-muted hover:bg-elevated hover:text-ink"
             >
               {large ? <Icon icon={ICONS.exitFullscreen} /> : <Icon icon={ICONS.fullscreen} />}
             </button>
@@ -675,15 +675,37 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
           onClick={close}
           aria-label={t("compose.close")}
           title={t("compose.close")}
-          className="grid size-8 place-items-center rounded-full hover:bg-current/10"
+          className="grid size-7 place-items-center rounded-full text-muted hover:bg-elevated hover:text-ink"
         >
           <Icon icon={ICONS.close} />
+        </button>
+        <button
+          type="button"
+          aria-label={sending ? t("compose.sending") : t("compose.send")}
+          aria-busy={sending || loadingFiles || reading > 0 || undefined}
+          disabled={sending || loadingFiles || reading > 0}
+          onClick={() => void send()}
+          title={shortcutHint(t("compose.send"), "CmdOrCtrl+Enter", i18n.language)}
+          className="ml-1 grid size-7 shrink-0 place-items-center rounded-full bg-pink-solid text-on-pink hover:bg-pink-solid-hover disabled:opacity-50"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="size-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden
+          >
+            <path d="M12 19V5M5 12l7-7 7 7" />
+          </svg>
         </button>
       </header>
 
       {senders.length > 1 && (
-        <div className="flex h-11 items-center gap-2 border-b border-hairline px-4">
-          <label htmlFor="compose-from" className="w-14 shrink-0 text-[13px] font-semibold text-muted">
+        <div className="flex h-10 items-center gap-2 border-b border-hairline px-4">
+          <label htmlFor="compose-from" className="w-14 shrink-0 text-[13px] font-normal text-muted">
             {t("compose.from")}
           </label>
           {account && <AccountDot color={account.color} />}
@@ -754,7 +776,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
           <button
             type="button"
             onClick={() => setShowCc(true)}
-            className="absolute top-2.5 right-4 rounded-full px-2 py-1 text-[12px] font-semibold text-muted hover:bg-pink-tint hover:text-pink-ink"
+            className="absolute top-1.5 right-4 rounded-full px-2 py-1 text-[12px] font-semibold text-muted hover:bg-pink-tint hover:text-pink-ink"
           >
             {t("compose.showCcBcc")}
           </button>
@@ -776,8 +798,8 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
           />
         </>
       )}
-      <div className="flex h-11 items-center gap-2 border-b border-hairline px-4">
-        <label htmlFor="compose-subject" className="w-14 shrink-0 text-[13px] font-semibold text-muted">
+      <div className="flex h-10 items-center gap-2 border-b border-hairline px-4">
+        <label htmlFor="compose-subject" className="w-14 shrink-0 text-[13px] font-normal text-muted">
           {t("compose.subject")}
         </label>
         <input
@@ -915,16 +937,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
       )}
 
       {/* A phone has no room for everything in one row: the formatting tools get their own below. */}
-      <footer className="flex flex-wrap items-center gap-1 border-t border-hairline px-3 py-2.5">
-        <Button
-          variant="primary"
-          icon={ICONS.send}
-          busy={sending || loadingFiles || reading > 0}
-          onClick={() => void send()}
-          title={shortcutHint(t("compose.send"), "CmdOrCtrl+Enter", i18n.language)}
-        >
-          {sending ? t("compose.sending") : t("compose.send")}
-        </Button>
+      <footer className="flex flex-wrap items-center gap-1 border-t border-hairline px-3 py-2 text-muted">
         <IconButton
           icon={ICONS.sendLater}
           size="sm"
