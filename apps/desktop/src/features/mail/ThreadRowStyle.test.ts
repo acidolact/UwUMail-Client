@@ -6,7 +6,9 @@ const src = readFileSync(resolve("src/features/mail/ThreadRow.tsx"), "utf8");
 
 describe("ThreadRow styles (Apple Mail row)", () => {
   it("is a flat row with a hairline divider that starts at the text", () => {
-    expect(src).toContain("rounded-lg");
+    expect(src).toContain("mx-1.5");
+    expect(src).toContain("rounded-md text-left");
+    expect(src).not.toContain("rounded-lg");
     expect(src).not.toContain("rounded-2xl");
     expect(src).not.toContain("rounded-xl");
     expect(src).toContain("after:bg-hairline");
@@ -16,6 +18,12 @@ describe("ThreadRow styles (Apple Mail row)", () => {
     expect(src).toContain("after:left-[78px]");
   });
 
+  it("fills the open row with the accent and turns its text white", () => {
+    expect(src).toContain('"bg-pink-solid text-on-pink after:hidden"');
+    expect(src).toContain("const sel = selected && !checked");
+    expect(src).toContain('"bg-pink-tint after:hidden"');
+  });
+
   it("keeps the avatar where the phone's selection circle expects it", () => {
     expect(src).toContain("pl-1 ");
     expect(src).toContain("w-2.5");
@@ -23,7 +31,8 @@ describe("ThreadRow styles (Apple Mail row)", () => {
   });
 
   it("draws the unread dot at 10px", () => {
-    expect(src).toContain('className="size-2.5 rounded-full bg-pink"');
+    expect(src).toContain('"size-2.5 rounded-full"');
+    expect(src).toContain('"bg-pink"');
   });
 
   it("takes sizes from the package's roles, not from pixel values", () => {
