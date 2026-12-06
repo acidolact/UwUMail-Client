@@ -559,10 +559,10 @@ describe("applying a transfer's settings", () => {
     expect(receivedPatch({ accountsOrder: ["leni@example.com"] }, current).accountsOrder).toEqual(many(200));
   });
 
-  it.each(["safe", "all"] as const)("brings a color over with the choice %s, never the neutral one", (choice) => {
+  it.each(["safe", "all"] as const)("brings a color over with the choice %s, never the default one", (choice) => {
     applyReceivedSettings({ accent: "violet" }, choice);
     expect(useSettings.getState().accent).toBe("violet");
-    applyReceivedSettings({ accent: "neutral" }, choice);
+    applyReceivedSettings({ accent: "blue" }, choice);
     expect(useSettings.getState().accent).toBe("violet");
   });
 

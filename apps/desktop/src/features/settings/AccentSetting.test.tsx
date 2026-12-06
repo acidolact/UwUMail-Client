@@ -47,18 +47,18 @@ describe("the accent setting", () => {
     const theme = groups.indexOf("Theme");
     expect(groups.slice(theme, theme + 3)).toEqual(["Theme", "Accent color", "Contrast"]);
     const picker = within(screen.getByRole("radiogroup", { name: "Accent color" }));
-    expect(picker.getByRole("radio", { name: "Neutral" }).getAttribute("aria-checked")).toBe("true");
+    expect(picker.getByRole("radio", { name: "Blue" }).getAttribute("aria-checked")).toBe("true");
     fireEvent.click(picker.getByRole("radio", { name: "Teal" }));
     expect(useSettings.getState().accent).toBe("teal");
     expect(picker.getByRole("radio", { name: "Teal" }).getAttribute("aria-checked")).toBe("true");
-    expect(picker.getByRole("radio", { name: "Neutral" }).getAttribute("aria-checked")).toBe("false");
+    expect(picker.getByRole("radio", { name: "Blue" }).getAttribute("aria-checked")).toBe("false");
   });
 
   it("is put on <html> and follows the setting", () => {
     renderHook(() => useApplyTheme());
-    expect(document.documentElement.dataset.accent).toBe("neutral");
-    pick("blue");
     expect(document.documentElement.dataset.accent).toBe("blue");
+    pick("teal");
+    expect(document.documentElement.dataset.accent).toBe("teal");
     pick("pink");
     expect(document.documentElement.dataset.accent).toBe("pink");
   });
@@ -69,7 +69,7 @@ describe("the accent setting", () => {
     );
     const frame = () => container.querySelector("iframe")!;
     const first = frame();
-    expect(first.getAttribute("srcdoc")).toContain(`a{color:${FRAME_COLORS.neutral.light.link}}`);
+    expect(first.getAttribute("srcdoc")).toContain(`a{color:${FRAME_COLORS.blue.light.link}}`);
     pick("violet");
     expect(frame()).not.toBe(first);
     expect(frame().getAttribute("srcdoc")).toContain(`a{color:${FRAME_COLORS.violet.light.link}}`);

@@ -314,11 +314,11 @@ export function weakenedProtections(
 /**
  * What applying changes: a checked choice replaces this device's; checked list entries, sender
  * appearances and templates are added to its own, which stay as they are. An empty workspace name
- * and the neutral accent keep this device's.
+ * and the default accent keep this device's.
  */
 export function receivedPatch(received: unknown, current: Settings): Partial<Settings> {
   const patch = checkReceivedSettings(received);
-  // Every device starts with the neutral accent: arriving, it doesn't replace a color picked here,
+  // Every device starts with the default accent: arriving, it doesn't replace a color picked here,
   // which the settings sync would then take away on the other devices too.
   if (patch.accent === DEFAULT_ACCENT) delete patch.accent;
   for (const field of ["trustedSenders", "linkDomains", "unifiedHidden", "notifyMuted"] as const) {
