@@ -100,6 +100,9 @@ export function ThreadRow({
   // A read-only shared mailbox's mail only reads.
   const readOnly = thread.accountIds.length > 0 && thread.accountIds.every((id) => isReadOnly(accounts, id));
   const subject = thread.subject || t("reader.noSubject");
+  // The open row is filled with the accent and its text turns white, like the selected row in Mail.
+  const sel = selected && !checked;
+  const onSel = "text-on-pink";
 
   return (
     <div
@@ -112,12 +115,17 @@ export function ThreadRow({
       }}
       onDragEnd={endThreadDrag}
       className={clsx(
-        "group relative flex rounded-lg text-left transition-colors",
+        "group relative mx-1.5 flex rounded-md text-left transition-colors",
         "after:pointer-events-none after:absolute after:right-0 after:bottom-0 after:h-px after:bg-hairline",
         compact
           ? "gap-2.5 py-2 pr-3 pl-1 after:left-[62px]"
           : clsx("gap-3 py-3 pr-3 pl-1", variant === "pro" ? "after:left-[74px]" : "after:left-[78px]"),
-        selected || checked ? "bg-pink-tint after:hidden" : "hover:bg-pink-tint/45 active:bg-pink-tint",
+        sel
+          ? "bg-pink-solid text-on-pink after:hidden"
+          : checked
+            ? "bg-pink-tint after:hidden"
+            : "hover:bg-pink-tint/45 active:bg-pink-tint",
+        !sel && "hover:after:opacity-0",
         checked && "ring-1 ring-pink/40",
       )}
     >
@@ -140,7 +148,7 @@ export function ThreadRow({
           compact ? "pt-[9px]" : variant === "pro" ? "pt-[13px]" : "pt-[15px]",
         )}
       >
-        {unread && <span aria-hidden className="size-2.5 rounded-full bg-pink" />}
+        {unread && <span aria-hidden className={clsx("size-2.5 rounded-full", sel ? "bg-on-pink" : "bg-pink")} />}
       </span>
 
       <span className="pointer-events-none relative flex h-fit shrink-0">
@@ -156,31 +164,45 @@ export function ThreadRow({
         <span className="flex items-baseline gap-2">
           <span
             className={clsx(
-              "min-w-0 flex-1 truncate leading-snug font-semibold text-ink",
+              "min-w-0 flex-1 truncate leading-snug font-semibold",
+              sel ? onSel : "text-ink",
               compact ? "text-type-callout" : "text-type-headline",
             )}
           >
             {thread.hasDraft && (
-              <span className="mr-1.5 font-semibold text-danger-ink">
+              <span className={clsx("mr-1.5 font-semibold", sel ? onSel : "text-danger-ink")}>
                 {t("reader.draft")}
                 {names && ","}
               </span>
             )}
             {names}
             {thread.messageCount > 1 && (
-              <span className="ml-1.5 text-type-caption1 font-semibold text-muted tabular-nums">
+              <span
+                className={clsx("ml-1.5 text-type-caption1 font-semibold tabular-nums", sel ? onSel : "text-muted")}
+              >
                 {thread.messageCount}
               </span>
             )}
           </span>
           <span className="flex shrink-0 items-center gap-1.5 self-center transition-opacity group-hover:opacity-0">
-            {thread.hasAttachments && <Icon icon={ICONS.attachment} size="xs" className="text-muted" />}
-            {thread.flagged && <Icon icon={ICONS.favorite} size="xs" className="fill-warning text-warning" />}
-            {snoozedUntil && <Icon icon={ICONS.reminder} size="xs" className="text-pink-ink" />}
-            <span className={clsx("text-type-subheadline tabular-nums", snoozedUntil ? "text-pink-ink" : "text-muted")}>
+            {thread.hasAttachments && <Icon icon={ICONS.attachment} size="xs" className={sel ? onSel : "text-muted"} />}
+            {thread.flagged && (
+              <Icon
+                icon={ICONS.favorite}
+                size="xs"
+                className={sel ? "fill-current text-on-pink" : "fill-warning text-warning"}
+              />
+            )}
+            {snoozedUntil && <Icon icon={ICONS.reminder} size="xs" className={sel ? onSel : "text-pink-ink"} />}
+            <span
+              className={clsx(
+                "text-type-subheadline tabular-nums",
+                sel ? onSel : snoozedUntil ? "text-pink-ink" : "text-muted",
+              )}
+            >
               {date}
             </span>
-            <Icon icon={ICONS.next} size="xs" className="-ml-0.5 text-faint" />
+            <Icon icon={ICONS.next} size="xs" className={clsx("-ml-0.5", sel ? onSel : "text-faint")} />
           </span>
         </span>
 
@@ -188,8 +210,8 @@ export function ThreadRow({
           <span className="flex min-w-0 items-center gap-1.5 text-type-subheadline">
             {code && <SubjectCodeChip code={code} />}
             <span className="min-w-0 truncate">
-              <span className={clsx("text-ink", unread && "font-semibold")}>{subject}</span>
-              <span className="text-muted"> · {thread.snippet}</span>
+              <span className={clsx(sel ? onSel : "text-ink", unread && "font-semibold")}>{subject}</span>
+              <span className={sel ? onSel : "text-muted"}> · {thread.snippet}</span>
             </span>
           </span>
         ) : (
@@ -198,14 +220,17 @@ export function ThreadRow({
               {code && <SubjectCodeChip code={code} />}
               <span
                 className={clsx(
-                  "min-w-0 truncate text-type-subheadline leading-snug text-ink",
+                  "min-w-0 truncate text-type-subheadline leading-snug",
+                  sel ? onSel : "text-ink",
                   unread && "font-semibold",
                 )}
               >
                 {subject}
               </span>
             </span>
-            <span className="line-clamp-2 text-type-subheadline leading-snug text-muted">{thread.snippet}</span>
+            <span className={clsx("line-clamp-2 text-type-subheadline leading-snug", sel ? onSel : "text-muted")}>
+              {thread.snippet}
+            </span>
           </>
         )}
       </span>

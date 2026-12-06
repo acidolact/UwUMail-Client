@@ -109,6 +109,8 @@ function LabelItem({ entry, unread }: { entry: LabelEntry; unread: number }) {
  */
 export function LabelNav() {
   const { t } = useT();
+  // Labels of mailboxes beyond the first stay folded behind one heading, so the sidebar is not two equal lists.
+  const [openScopes, setOpenScopes] = useState<Set<string>>(new Set());
   const { entries, loaded } = useLabelDirectory();
   const { data: counts = [] } = useLabelCounts(entries);
   const { data: accounts = [] } = useAccounts();
@@ -152,27 +154,53 @@ export function LabelNav() {
             {t("labels.create")}
           </button>
         ) : (
-          scopes.map((scope) => (
-            <div key={scope} className="flex flex-col gap-0.5">
-              {scopes.length > 1 && (
-                <p className="truncate px-2.5 pt-1 text-[11px] font-semibold text-faint">{placeName(scope)}</p>
-              )}
-              <ul
-                aria-label={scopes.length > 1 ? `${t("labels.title")}: ${placeName(scope)}` : t("labels.title")}
-                className="flex flex-col gap-0.5"
-              >
-                {entries.map((entry, index) =>
-                  entry.scope === scope ? (
-                    <LabelItem
-                      key={`${entry.scope}:${entry.label.id}`}
-                      entry={entry}
-                      unread={counts[index]?.unread ?? 0}
-                    />
-                  ) : null,
+          scopes.map((scope, scopeIndex) => {
+            const folded = scopeIndex > 0 && !openScopes.has(scope);
+            return (
+              <div key={scope} className="flex flex-col gap-0.5">
+                {scopes.length > 1 &&
+                  (scopeIndex === 0 ? (
+                    <p className="truncate px-2.5 pt-1 text-[11px] font-semibold text-faint">{placeName(scope)}</p>
+                  ) : (
+                    <button
+                      type="button"
+                      aria-expanded={!folded}
+                      onClick={() =>
+                        setOpenScopes((prev) => {
+                          const next = new Set(prev);
+                          if (!next.delete(scope)) next.add(scope);
+                          return next;
+                        })
+                      }
+                      className="flex min-w-0 items-center gap-2 rounded-md px-2.5 pt-1 text-left text-[11px] font-semibold text-faint hover:text-ink"
+                    >
+                      <span className="min-w-0 flex-1 truncate">{placeName(scope)}</span>
+                      <Icon
+                        icon={ICONS.expand}
+                        size="xs"
+                        className={clsx("transition-transform", folded && "-rotate-90")}
+                      />
+                    </button>
+                  ))}
+                {!folded && (
+                  <ul
+                    aria-label={scopes.length > 1 ? `${t("labels.title")}: ${placeName(scope)}` : t("labels.title")}
+                    className="flex flex-col gap-0.5"
+                  >
+                    {entries.map((entry, index) =>
+                      entry.scope === scope ? (
+                        <LabelItem
+                          key={`${entry.scope}:${entry.label.id}`}
+                          entry={entry}
+                          unread={counts[index]?.unread ?? 0}
+                        />
+                      ) : null,
+                    )}
+                  </ul>
                 )}
-              </ul>
-            </div>
-          ))
+              </div>
+            );
+          })
         ))}
     </section>
   );
