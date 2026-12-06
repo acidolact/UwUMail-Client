@@ -19,10 +19,10 @@ export function AccentPicker({ value, onChange }: { value: Accent; onChange: (ac
             aria-checked={value === accent}
             onClick={() => onChange(accent)}
             className={clsx(
-              "flex h-9 items-center gap-2 rounded-full border pr-3.5 pl-2.5 text-[13px] font-semibold transition-colors",
+              "flex h-7 items-center gap-1.5 rounded-md border pr-2.5 pl-2 text-[13px] font-medium transition-colors",
               value === accent
                 ? "border-pink bg-pink-tint text-pink-ink contrast-high:outline-2 contrast-high:-outline-offset-2 contrast-high:outline-ink"
-                : "border-hairline text-ink hover:border-line hover:bg-canvas",
+                : "border-transparent text-ink hover:bg-canvas",
             )}
           >
             <span

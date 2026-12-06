@@ -50,7 +50,7 @@ import { LinkSettings } from "./LinkSettings";
 import { SettingsSyncRow } from "./SettingsSync";
 import { TransferReceiveEntry } from "../transfer/TransferReceiveWindow";
 import { TransferEntry } from "../transfer/TransferScreen";
-import { Row } from "./Row";
+import { Row, RowBox } from "./Row";
 import { MaskedSettings, ProfileSettings, useServerAccounts } from "./ServerAccountSettings";
 import { PUSH_STATUS_KEY, UnifiedPush } from "./UnifiedPush";
 import { Writing } from "./Writing";
@@ -257,7 +257,7 @@ function Security() {
   const update = useSettings((s) => s.update);
   return (
     <>
-      <div className="border-b border-hairline py-4">
+      <RowBox>
         <Toggle
           checked={appLock}
           onChange={async (enabled) => {
@@ -268,7 +268,7 @@ function Security() {
           label={t("settings.appLock")}
           description={t("settings.appLockDesc")}
         />
-      </div>
+      </RowBox>
       {appLock && (
         <Row label={t("settings.appLockAfter")}>
           <Segmented
@@ -308,14 +308,14 @@ function Reading() {
   });
   return (
     <>
-      <div className="border-b border-hairline py-4">
+      <RowBox>
         <Toggle
           checked={settings.conversations}
           onChange={(conversations) => settings.update({ conversations })}
           label={t("settings.conversations")}
           description={t("settings.conversationsDesc")}
         />
-      </div>
+      </RowBox>
       <Row label={t("settings.remoteImages")} description={t("settings.remoteImagesDesc")}>
         <Segmented
           label={t("settings.remoteImages")}
@@ -356,15 +356,15 @@ function Reading() {
           </Button>
         )}
       </Row>
-      <div className="border-b border-hairline py-4">
+      <RowBox>
         <Toggle
           checked={settings.darkImages}
           onChange={(darkImages) => settings.update({ darkImages })}
           label={t("settings.darkImages")}
           description={t("settings.darkImagesDesc")}
         />
-      </div>
-      <div className="flex flex-col gap-2 border-b border-hairline py-4">
+      </RowBox>
+      <RowBox className="flex flex-col gap-2">
         <Toggle
           checked={settings.senderPictures}
           onChange={(senderPictures) => settings.update({ senderPictures })}
@@ -372,15 +372,15 @@ function Reading() {
           description={t("settings.senderPicturesDesc")}
         />
         <ClearSenderPictures />
-      </div>
-      <div className="border-b border-hairline py-4">
+      </RowBox>
+      <RowBox>
         <Toggle
           checked={settings.detectEvents}
           onChange={(detectEvents) => settings.update({ detectEvents })}
           label={t("settings.detectEvents")}
           description={t("settings.detectEventsDesc")}
         />
-      </div>
+      </RowBox>
       <PrivacyProxy />
       {phone && (
         <Row label={t("settings.swipeRight")} description={t("settings.swipeDesc")}>
@@ -407,7 +407,7 @@ function Reading() {
       <MacIntegration />
       {/* iOS has nothing to switch here: it decides by itself when a resting app may look for mail. */}
       {!nativeIos && (
-        <div className="flex flex-col gap-2 border-b border-hairline py-4">
+        <RowBox className="flex flex-col gap-2">
           <Toggle
             checked={settings.runInBackground}
             onChange={(runInBackground) => settings.update({ runInBackground })}
@@ -426,16 +426,16 @@ function Reading() {
               {t("settings.hideWatchNotification")}
             </Button>
           )}
-        </div>
+        </RowBox>
       )}
-      <div className="border-b border-hairline py-4">
+      <RowBox>
         <Toggle
           checked={settings.notifyShowContent}
           onChange={(notifyShowContent) => settings.update({ notifyShowContent })}
           label={t("push.showContent")}
           description={t("push.showContentDesc")}
         />
-      </div>
+      </RowBox>
       <NotificationSettings />
     </>
   );
@@ -819,9 +819,15 @@ export function SettingsDialog() {
 
   return (
     <>
-      <Dialog open={section !== null} onClose={requestClose} title={t("settings.title")} width="lg">
+      <Dialog
+        open={section !== null}
+        onClose={requestClose}
+        title={t("settings.title")}
+        width="lg"
+        className="!bg-canvas !shadow-float backdrop:!bg-black/20 backdrop:!backdrop-blur-none"
+      >
         <div className="flex min-h-[460px] flex-col gap-2 px-4 pb-5 sm:flex-row sm:gap-6 sm:px-6">
-          <nav className="flex shrink-0 gap-1 overflow-x-auto sm:w-48 sm:flex-col" aria-label={t("settings.title")}>
+          <nav className="flex shrink-0 gap-1 overflow-x-auto sm:w-44 sm:flex-col" aria-label={t("settings.title")}>
             {sections.map(({ id, icon: Glyph }) => (
               <button
                 key={id}
@@ -829,8 +835,8 @@ export function SettingsDialog() {
                 onClick={() => requestSection(id)}
                 aria-current={section === id ? "page" : undefined}
                 className={clsx(
-                  "flex h-10 shrink-0 items-center gap-3 rounded-xl px-3 text-left text-[13.5px] font-semibold transition-colors",
-                  section === id ? "bg-pink-tint text-pink-ink" : "text-muted hover:bg-pink-tint/50 hover:text-ink",
+                  "flex h-[30px] shrink-0 items-center gap-2.5 rounded-md px-2.5 text-left text-[13px] font-medium transition-colors",
+                  section === id ? "bg-pink-tint text-pink-ink" : "text-ink hover:bg-ink/5",
                 )}
               >
                 <Icon icon={Glyph} size="md" />
@@ -838,7 +844,14 @@ export function SettingsDialog() {
               </button>
             ))}
           </nav>
-          <div className="min-w-0 flex-1">{section && <SettingsSectionBody section={section} />}</div>
+          <div className="min-w-0 flex-1 pb-1">
+            {section && (
+              <>
+                <p className="mb-3 text-xl font-bold">{t(`settings.${section}`)}</p>
+                <SettingsSectionBody section={section} />
+              </>
+            )}
+          </div>
         </div>
       </Dialog>
       <ConfirmDiscardDialog open={pending !== null} onKeepEditing={() => setPending(null)} onDiscard={discard} />
