@@ -65,11 +65,11 @@ describe("the selection bar of the mail list", () => {
 
   it("is no taller than the row of chips", () => {
     const { chips } = show();
-    // A chip (h-8) and the space under it (pb-1) are as tall as the bar (h-9).
-    expect(chips.classList.contains("pb-1")).toBe(true);
-    for (const chip of within(chips).getAllByRole("button")) expect(chip.classList.contains("h-8")).toBe(true);
+    // A chip (h-7) and the space under it (pb-0.5) are as tall as the bar (h-7 plus the gap).
+    expect(chips.classList.contains("pb-0.5")).toBe(true);
+    for (const chip of within(chips).getAllByRole("button")) expect(chip.classList.contains("h-7!")).toBe(true);
     tick(["a", "b"]);
-    expect(selectionBar()!.classList.contains("h-9")).toBe(true);
+    expect(selectionBar()!.classList.contains("h-7")).toBe(true);
   });
 
   it("keeps every action of the selection within reach", () => {

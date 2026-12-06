@@ -253,7 +253,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
       style={style}
       aria-label={info.title}
     >
-      <header className={clsx("flex flex-col gap-3 pt-4", variant === "pro" ? "px-5 pb-3" : "px-4 pb-2")}>
+      <header className={clsx("flex flex-col gap-2 pt-3", variant === "pro" ? "px-4 pb-2" : "px-4 pb-1.5")}>
         <div className="flex items-center gap-2">
           {variant === "simple" && (
             <IconButton
@@ -264,8 +264,8 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
             />
           )}
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[20px] leading-tight font-extrabold tracking-[-0.01em]">{info.title}</h1>
-            {info.subtitle && <p className="truncate text-[12px] text-muted">{info.subtitle}</p>}
+            <h1 className="truncate text-[17px] leading-tight font-bold tracking-[-0.01em]">{info.title}</h1>
+            {info.subtitle && <p className="truncate text-[11.5px] text-muted">{info.subtitle}</p>}
           </div>
           {emptiable && (
             <Button
@@ -293,6 +293,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
               icon={ICONS.labels}
               label={groupedByLabel ? t("labels.ungroup") : t("labels.group")}
               active={groupedByLabel}
+              className="bg-transparent!"
               aria-pressed={groupedByLabel}
               onClick={() => updateSettings({ groupByLabel: !groupedByLabel })}
             />
@@ -300,7 +301,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
           <IconButton
             icon={ICONS.refresh}
             label={t("list.refresh")}
-            className={clsx(refreshing && "[&>svg]:animate-spin")}
+            className={clsx("bg-transparent!", refreshing && "[&>svg]:animate-spin")}
             onClick={async () => {
               setRefreshing(true);
               await refresh();
@@ -318,12 +319,18 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
             scrollbar adds to it), so ticking mails never moves the list. */}
         <div className="relative">
           <div
-            className={clsx("-mx-1 flex gap-2 overflow-x-auto px-1 pb-1", checked.length > 0 && "invisible")}
+            className={clsx("-mx-1 flex gap-1 overflow-x-auto px-1 pb-0.5", checked.length > 0 && "invisible")}
             role="toolbar"
             aria-label={t("list.search")}
           >
             {filterChips.map((item) => (
-              <Pill key={item} active={filter === item} count={counts.filters?.[item]} onClick={() => setFilter(item)}>
+              <Pill
+                key={item}
+                className={PILL}
+                active={filter === item}
+                count={counts.filters?.[item]}
+                onClick={() => setFilter(item)}
+              >
                 {t(`filter.${item}`)}
               </Pill>
             ))}
@@ -333,6 +340,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
               return (
                 <Pill
                   key={`${entry.scope}:${entry.label.id}`}
+                  className={PILL}
                   active={active}
                   count={counts.labels[chipLabelKey(entry)]}
                   title={entry.label.description || undefined}
@@ -346,7 +354,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
           </div>
           {checked.length > 0 && (
             <div
-              className="absolute inset-x-0 top-0 flex h-9 items-center gap-0.5 rounded-full bg-pink-tint pr-1 pl-1 text-pink-ink"
+              className="absolute inset-x-0 top-0 flex h-7 items-center gap-0.5 rounded-full bg-pink-tint pr-1 pl-1 text-pink-ink"
               role="toolbar"
               aria-label={t("list.selected", { count: checked.length })}
             >
@@ -469,7 +477,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
                 ? threads.map((thread) => renderRow(thread))
                 : groupByDay(threads, (thread) => thread.lastDate).map((day, index) => (
                     <Fragment key={`${day.group}-${index}`}>
-                      <h2 className="sticky top-0 z-[1] bg-surface px-3 pt-3 pb-1 text-[12px] font-bold text-muted">
+                      <h2 className="sticky top-0 z-[1] bg-surface px-3 pt-2 pb-1 text-[11.5px] font-semibold text-muted">
                         {t(`list.day.${day.group}`)}
                       </h2>
                       {day.items.map((thread) => renderRow(thread))}
@@ -504,6 +512,10 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
     </section>
   );
 }
+
+/** Apple Mail segments: the active one filled, the rest bare grey text with small grey counts. */
+const PILL =
+  "h-7! gap-1! border-0! px-2.5! text-[12.5px]! font-semibold! [&:not([aria-pressed=true])]:bg-transparent [&:not([aria-pressed=true])]:hover:bg-canvas [&[aria-pressed=true]]:bg-pink-solid! [&[aria-pressed=true]]:text-on-pink! [&>span:last-child]:h-auto! [&>span:last-child]:min-w-0! [&>span:last-child]:bg-transparent! [&>span:last-child]:px-0! [&>span:last-child]:text-[11px]! [&>span:last-child]:font-medium! [&>span:last-child]:text-current! [&>span:last-child]:opacity-60";
 
 /** The heading of a section of the list grouped by label. */
 function SectionHeading({ entry, count }: { entry: LabelEntry | null; count: number }) {
