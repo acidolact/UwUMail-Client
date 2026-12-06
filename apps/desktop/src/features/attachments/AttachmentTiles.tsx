@@ -103,7 +103,7 @@ export function AttachmentTiles({ attachments, sender }: { attachments: Attachme
     attachment.size <= THUMBNAIL_LIMIT;
 
   return (
-    <footer className="flex flex-col gap-2 border-t border-hairline pt-4">
+    <footer className="flex flex-col gap-1.5 pt-1">
       <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-muted">
         <Icon icon={ICONS.attachment} size="xs" />
         {t("reader.attachments", { count: visible.length })}

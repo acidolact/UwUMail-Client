@@ -295,10 +295,7 @@ export function MailInvitationCard({ message }: { message: Message }) {
   const singleDate = found.occurrence !== null;
 
   return (
-    <section
-      aria-label={heading}
-      className="mx-1 mb-3 flex flex-col gap-2.5 rounded-2xl border border-hairline bg-canvas p-3.5"
-    >
+    <section aria-label={heading} className="mb-2 flex flex-col gap-2 rounded-xl bg-canvas p-3">
       <div className="flex gap-3">
         {person ? (
           <Avatar address={person} size="sm" />

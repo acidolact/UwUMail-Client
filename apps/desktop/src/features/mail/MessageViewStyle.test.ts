@@ -9,20 +9,20 @@ describe("MessageView flat card (Apple Mail style)", () => {
   it("has no card border or big radius, only a hairline between messages", () => {
     expect(view).not.toContain("rounded-[20px]");
     expect(view).toContain(
-      "flex animate-fade flex-col gap-4 rounded-none border-b border-hairline bg-surface px-6 py-5 phone:border-t phone:border-b-0 phone:px-4 phone:py-3",
+      "flex animate-fade flex-col gap-3 rounded-none border-b border-hairline bg-surface px-6 py-4 phone:border-t phone:border-b-0 phone:px-4 phone:py-3",
     );
   });
 
   it("shows a collapsed message as a row with a divider", () => {
-    expect(view).toContain("rounded-none border-b border-hairline bg-surface px-4 py-3 text-left hover:bg-elevated");
+    expect(view).toContain("rounded-none border-b border-hairline bg-surface px-6 py-2.5 text-left hover:bg-elevated");
     expect(view).not.toContain("rounded-2xl border border-hairline bg-surface px-4 py-3");
   });
 
   it("uses the type roles for name, address, recipients and date", () => {
-    expect(view).toContain("text-type-headline font-semibold break-words");
+    expect(view).toContain("text-type-headline font-bold break-words");
     expect(view).not.toContain("text-[15px] font-bold");
     expect(view).not.toContain("text-[12.5px]");
-    expect(view.split("text-type-subheadline").length - 1).toBeGreaterThanOrEqual(4);
+    expect(view.split("text-type-caption1").length - 1).toBeGreaterThanOrEqual(3);
   });
 
   it("keeps the address details on the canvas tone with radius 12", () => {

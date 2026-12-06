@@ -232,7 +232,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
         type="button"
         // A draft is continued in the composer rather than read.
         onClick={message.flags.draft ? () => void openDraftMessage(message.id) : onExpand}
-        className="flex w-full items-center gap-3 rounded-none border-b border-hairline bg-surface px-4 py-3 text-left hover:bg-elevated"
+        className="flex w-full items-center gap-3 rounded-none border-b border-hairline bg-surface px-6 py-2.5 text-left hover:bg-elevated"
       >
         <Avatar address={message.from} size="sm" />
         <span
@@ -255,7 +255,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
 
   return (
     <AssistForAccount accountId={message.accountId}>
-      <article className="flex animate-fade flex-col gap-4 rounded-none border-b border-hairline bg-surface px-6 py-5 phone:border-t phone:border-b-0 phone:px-4 phone:py-3">
+      <article className="flex animate-fade flex-col gap-3 rounded-none border-b border-hairline bg-surface px-6 py-4 phone:border-t phone:border-b-0 phone:px-4 phone:py-3">
         <header className="flex items-start gap-3">
           <Avatar address={message.from} />
           <div className="flex min-w-0 flex-1 flex-wrap items-start gap-x-3 gap-y-1">
@@ -264,15 +264,15 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
                 <Tooltip
                   content={fullAddress(message.from)}
                   onActivate={toggleDetails}
-                  className="min-w-0 text-type-headline font-semibold break-words"
+                  className="min-w-0 text-type-headline font-bold break-words"
                 >
                   {displayName(message.from)}
                 </Tooltip>
-                <span className="selectable min-w-0 truncate text-type-subheadline text-muted">
+                <span className="selectable min-w-0 truncate text-type-caption1 text-muted">
                   {visibleText(message.from.email)}
                 </span>
               </p>
-              <p className="flex min-w-0 items-center gap-0.5 text-type-subheadline text-muted">
+              <p className="flex min-w-0 items-center gap-0.5 text-type-caption1 text-muted">
                 <span className="min-w-0 truncate">
                   <RecipientNames recipients={message.to} mine={myAddresses} onActivate={toggleDetails} />
                 </span>
@@ -315,7 +315,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
                   onPrint={() => printMessage(message, allowRemote, inlineImages.urls, imageProxy)}
                 />
               )}
-              <time dateTime={message.date} className="text-type-subheadline text-muted">
+              <time dateTime={message.date} className="text-type-caption1 text-muted">
                 {formatFullDate(message.date, i18n.language)}
               </time>
             </div>

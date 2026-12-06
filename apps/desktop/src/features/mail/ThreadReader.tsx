@@ -16,6 +16,9 @@ import { useVerificationCodes } from "../verification/useVerificationCodes";
 import { ReaderCodeHint } from "../verification/VerificationCodeBar";
 import { useNyuOnOpen } from "./nyuOnOpen";
 
+/** Apple Mail groups toolbar icons into flat pill capsules. */
+const capsule = "flex items-center gap-0.5 rounded-full bg-canvas px-1 py-0.5";
+
 interface ThreadReaderProps {
   variant: "simple" | "pro";
   className?: string;
@@ -118,85 +121,79 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
   return (
     <section
       data-reader
-      className={clsx("flex h-full min-w-0 flex-col bg-canvas", className)}
+      className={clsx("flex h-full min-w-0 flex-col bg-surface", className)}
       aria-label={data.thread.subject}
     >
-      <header className="flex flex-wrap items-center gap-1 border-b border-hairline bg-surface px-3 py-2">
+      <header className="flex flex-wrap items-center gap-2 border-b border-hairline bg-surface px-3 py-2">
         {variant === "simple" && (
           <IconButton icon={ICONS.back} label={t("reader.back")} onClick={() => selectThread(null)} className="mr-1" />
         )}
-        <Button
-          size="sm"
-          variant="secondary"
-          icon={ICONS.reply}
-          onClick={() => openCompose({ mode: "reply", source: latest })}
-        >
-          {t("reader.reply")}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={ICONS.replyAll}
-          aria-label={t("reader.replyAll")}
-          title={t("reader.replyAll")}
-          onClick={() => openCompose({ mode: "replyAll", source: latest })}
-        >
-          {t("reader.replyAllShort")}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={ICONS.forward}
-          onClick={() => openCompose({ mode: "forward", source: latest })}
-        >
-          {t("reader.forward")}
-        </Button>
-        <span className="mx-1.5 h-5 w-px bg-line" aria-hidden />
+        <div role="group" className={capsule}>
+          <IconButton
+            icon={ICONS.reply}
+            label={t("reader.reply")}
+            onClick={() => openCompose({ mode: "reply", source: latest })}
+          />
+          <IconButton
+            icon={ICONS.replyAll}
+            label={t("reader.replyAll")}
+            onClick={() => openCompose({ mode: "replyAll", source: latest })}
+          />
+          <IconButton
+            icon={ICONS.forward}
+            label={t("reader.forward")}
+            onClick={() => openCompose({ mode: "forward", source: latest })}
+          />
+        </div>
         {!readOnly && (
           <>
-            <IconButton
-              icon={ICONS.archive}
-              label={t("reader.archive")}
-              onClick={() => void actions.archive(ids).then(() => selectThread(null))}
-            />
-            <IconButton
-              icon={ICONS.delete}
-              label={trashed ? t("reader.deleteForever") : t("reader.trash")}
-              onClick={() => void actions.trash(data.thread.id, all, () => closeThread(data.thread.id))}
-            />
-            <IconButton
-              icon={ICONS.move}
-              label={t("reader.move")}
-              onClick={() => requestMove(all, () => selectThread(null))}
-            />
-            <IconButton
-              icon={ICONS.reminder}
-              label={t("snooze.action")}
-              onClick={() => requestSnooze(all, () => selectThread(null))}
-            />
-            {snoozed && (
+            <div role="group" className={capsule}>
               <IconButton
-                icon={ICONS.inbox}
-                label={t("snooze.unsnooze")}
-                onClick={() => void unsnooze(all, [data.thread.id]).then(() => selectThread(null))}
+                icon={ICONS.archive}
+                label={t("reader.archive")}
+                onClick={() => void actions.archive(ids).then(() => selectThread(null))}
               />
-            )}
-            <IconButton
-              icon={inJunk ? ICONS.notSpam : ICONS.spam}
-              label={inJunk ? t("reader.notSpam") : t("reader.spam")}
-              onClick={() => void actions.spam(ids, !inJunk).then(() => selectThread(null))}
-            />
-            <IconButton
-              icon={ICONS.favorite}
-              label={flagged ? t("reader.unflag") : t("reader.flag")}
-              active={flagged}
-              onClick={() => void actions.setFlags(flagged ? ids : [latest.id], { flagged: !flagged })}
-            />
-            <IconButton
-              icon={ICONS.unread}
-              label={t("reader.markUnread")}
-              onClick={() => void actions.setFlags([latest.id], { seen: false }).then(() => selectThread(null))}
-            />
+              <IconButton
+                icon={ICONS.delete}
+                label={trashed ? t("reader.deleteForever") : t("reader.trash")}
+                onClick={() => void actions.trash(data.thread.id, all, () => closeThread(data.thread.id))}
+              />
+              <IconButton
+                icon={ICONS.move}
+                label={t("reader.move")}
+                onClick={() => requestMove(all, () => selectThread(null))}
+              />
+            </div>
+            <div role="group" className={capsule}>
+              <IconButton
+                icon={ICONS.reminder}
+                label={t("snooze.action")}
+                onClick={() => requestSnooze(all, () => selectThread(null))}
+              />
+              {snoozed && (
+                <IconButton
+                  icon={ICONS.inbox}
+                  label={t("snooze.unsnooze")}
+                  onClick={() => void unsnooze(all, [data.thread.id]).then(() => selectThread(null))}
+                />
+              )}
+              <IconButton
+                icon={inJunk ? ICONS.notSpam : ICONS.spam}
+                label={inJunk ? t("reader.notSpam") : t("reader.spam")}
+                onClick={() => void actions.spam(ids, !inJunk).then(() => selectThread(null))}
+              />
+              <IconButton
+                icon={ICONS.favorite}
+                label={flagged ? t("reader.unflag") : t("reader.flag")}
+                active={flagged}
+                onClick={() => void actions.setFlags(flagged ? ids : [latest.id], { flagged: !flagged })}
+              />
+              <IconButton
+                icon={ICONS.unread}
+                label={t("reader.markUnread")}
+                onClick={() => void actions.setFlags([latest.id], { seen: false }).then(() => selectThread(null))}
+              />
+            </div>
           </>
         )}
         <AssistForAccount accountId={latest.accountId}>
@@ -209,21 +206,23 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
         </AssistForAccount>
       </header>
 
-      <div data-reader-scroll className="min-h-0 flex-1 overflow-y-auto">
+      <div data-reader-scroll className="min-h-0 flex-1 overflow-y-auto bg-surface">
         {/* The mail fills the pane; only very wide windows get a cap, so lines stay readable. */}
-        <div className={clsx("mx-auto flex w-full max-w-[1400px] flex-col gap-3", variant === "pro" ? "p-4" : "p-3")}>
-          <h2 className="selectable px-1 pt-1 pb-2 text-[22px] leading-tight font-extrabold tracking-[-0.01em]">
+        <div className={clsx("mx-auto flex w-full max-w-[1400px] flex-col", variant === "pro" ? "pb-4" : "pb-3")}>
+          <h2 className="selectable px-6 pt-5 pb-3 text-[26px] leading-tight font-extrabold tracking-[-0.015em] phone:px-4">
             {data.thread.subject || t("reader.noSubject")}
           </h2>
-          {code && <ReaderCodeHint code={code} />}
-          <AssistForAccount accountId={latest.accountId}>
-            <ThreadSummary threadId={latest.threadId} count={all.length} />
-          </AssistForAccount>
+          <div className="mx-6 flex flex-col gap-3 empty:hidden phone:mx-4">
+            {code && <ReaderCodeHint code={code} />}
+            <AssistForAccount accountId={latest.accountId}>
+              <ThreadSummary threadId={latest.threadId} count={all.length} />
+            </AssistForAccount>
+          </div>
           {hiddenCount > 1 && (
             <button
               type="button"
               onClick={() => expand(ids)}
-              className="self-start rounded-full bg-pink-tint px-3 py-1 text-[12.5px] font-semibold text-pink-ink hover:bg-pink-tint-strong"
+              className="mx-6 mb-2 self-start rounded-full bg-pink-tint px-3 py-1 text-[12.5px] font-semibold text-pink-ink hover:bg-pink-tint-strong"
             >
               {t("reader.earlier", { count: hiddenCount })}
             </button>
