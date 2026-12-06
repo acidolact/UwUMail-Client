@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Badge, Icon, IconButton, ICONS } from "@uwusuite/design";
+import { Icon, IconButton, ICONS } from "@uwusuite/design";
 import { useState } from "react";
 import type { MailboxView } from "@/backend/types";
 import { useT } from "@/i18n";
@@ -23,12 +23,26 @@ export function labelView(entry: LabelEntry): MailboxView {
 }
 
 /** A label's colour as a small dot; a ring without one. */
-export function LabelDot({ color, className }: { color: string | null; className?: string }) {
+export function LabelDot({
+  color,
+  className,
+  muted,
+}: {
+  color: string | null;
+  className?: string;
+  /** Grey instead of the label's color, for the quiet sidebar. */
+  muted?: boolean;
+}) {
+  const shown = muted ? null : color;
   return (
     <span
       aria-hidden
-      className={clsx("size-2.5 shrink-0 rounded-full border", !color && "border-muted", className)}
-      style={color ? { backgroundColor: color, borderColor: color } : undefined}
+      className={clsx(
+        "size-2.5 shrink-0 rounded-full border",
+        muted ? "border-faint bg-faint" : !color && "border-muted",
+        className,
+      )}
+      style={shown ? { backgroundColor: shown, borderColor: shown } : undefined}
     />
   );
 }
@@ -67,20 +81,22 @@ function LabelItem({ entry, unread }: { entry: LabelEntry; unread: number }) {
           void setOnThreads(threadIds, entry, true).catch(() => {});
         }}
         className={clsx(
-          "flex h-8 w-full items-center gap-3 rounded-xl px-3 text-left text-[13.5px] transition-colors",
+          "flex h-7 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-[13px] transition-colors",
           dropping
             ? "bg-pink-tint-strong text-pink-ink ring-2 ring-pink"
             : active
-              ? "bg-pink-tint font-semibold text-pink-ink"
-              : "text-ink/85 hover:bg-pink-tint/50",
+              ? "bg-pink-tint font-medium text-pink-ink"
+              : "text-ink hover:bg-pink-tint/50",
         )}
         aria-label={unread > 0 ? t("labels.navUnread", { name: entry.label.name, count: unread }) : undefined}
       >
         <span className="grid size-[17px] shrink-0 place-items-center">
-          <LabelDot color={entry.label.color} />
+          <LabelDot color={entry.label.color} muted />
         </span>
         <span className="min-w-0 flex-1 truncate">{entry.label.name}</span>
-        {unread > 0 && <Badge count={unread} />}
+        {unread > 0 && (
+          <span className="shrink-0 text-[12px] text-muted tabular-nums">{unread > 999 ? "999+" : unread}</span>
+        )}
       </button>
     </li>
   );
@@ -112,7 +128,7 @@ export function LabelNav() {
           type="button"
           onClick={() => update({ labelsCollapsed: !collapsed })}
           aria-expanded={!collapsed}
-          className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg px-3 text-[12px] font-bold tracking-wide text-muted uppercase hover:text-ink"
+          className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-md px-2.5 text-[11px] font-semibold text-muted hover:text-ink"
         >
           <span className="min-w-0 flex-1 truncate text-left">{t("labels.title")}</span>
           <Icon icon={ICONS.expand} size="xs" className={clsx("transition-transform", collapsed && "-rotate-90")} />
@@ -130,7 +146,7 @@ export function LabelNav() {
           <button
             type="button"
             onClick={() => openSettings("labels")}
-            className="flex h-8 items-center gap-3 rounded-xl px-3 text-left text-[13px] text-muted hover:bg-pink-tint/50 hover:text-ink"
+            className="flex h-7 items-center gap-2.5 rounded-md px-2.5 text-left text-[13px] text-muted hover:bg-pink-tint/50 hover:text-ink"
           >
             <Icon icon={ICONS.add} size="md" className="shrink-0" />
             {t("labels.create")}
@@ -139,7 +155,7 @@ export function LabelNav() {
           scopes.map((scope) => (
             <div key={scope} className="flex flex-col gap-0.5">
               {scopes.length > 1 && (
-                <p className="truncate px-3 pt-1 text-[11.5px] font-semibold text-faint">{placeName(scope)}</p>
+                <p className="truncate px-2.5 pt-1 text-[11px] font-semibold text-faint">{placeName(scope)}</p>
               )}
               <ul
                 aria-label={scopes.length > 1 ? `${t("labels.title")}: ${placeName(scope)}` : t("labels.title")}

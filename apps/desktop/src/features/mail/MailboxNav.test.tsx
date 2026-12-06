@@ -40,20 +40,20 @@ describe("the … button of a sidebar row", () => {
     expect(more.classList.contains("absolute")).toBe(false);
     expect([...place.classList]).toEqual(expect.arrayContaining(["absolute", "inset-y-0", "flex", "items-center"]));
     // The row keeps its right end free, so the button covers neither the name nor the count.
-    expect(place.previousElementSibling!.classList.contains("pr-11")).toBe(true);
+    expect(place.previousElementSibling!.classList.contains("pr-9")).toBe(true);
   });
 
   it("takes no room in a row without a menu", () => {
     setup();
     const drafts = screen.getByText("Drafts").closest("button")!;
-    expect(drafts.classList.contains("pr-3")).toBe(true);
-    expect(drafts.classList.contains("pr-11")).toBe(false);
+    expect(drafts.classList.contains("pr-2.5")).toBe(true);
+    expect(drafts.classList.contains("pr-9")).toBe(false);
   });
 
   it("draws a compact row with solid text and a 44 px … button on a phone", () => {
     setup();
     const drafts = screen.getByText("Drafts").closest("button")!;
-    expect([...drafts.classList]).toEqual(expect.arrayContaining(["h-8", "rounded-lg", "text-[13px]", "text-ink"]));
+    expect([...drafts.classList]).toEqual(expect.arrayContaining(["h-7", "rounded-md", "text-[13px]", "text-ink"]));
     expect(drafts.classList.contains("text-ink/85")).toBe(false);
     const more = screen.getByRole("button", { name: "More for Inbox" });
     expect([...more.classList]).toEqual(expect.arrayContaining(["size-7!", "phone:size-11!"]));
