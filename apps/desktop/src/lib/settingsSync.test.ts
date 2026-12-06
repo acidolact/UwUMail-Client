@@ -316,13 +316,13 @@ describe("the accent color", () => {
     expect(applyToSettings({ ...base, accent: "teal" }, { "appearance.accent": null })).toEqual({});
   });
 
-  it("doesn't send the neutral one nobody picked here", () => {
+  it("doesn't send the default one nobody picked here", () => {
     for (const firstSync of [true, false]) {
-      const local = { "appearance.accent": "neutral" };
+      const local = { "appearance.accent": "blue" };
       expect(mergeWithServer({ server: {}, local, pending: {}, firstSync })).toEqual({ apply: {}, pending: {} });
     }
     // Nor over one a newer version chose.
-    expect(merge({ "appearance.accent": "orange" }, "neutral")).toEqual({ apply: {}, pending: {} });
+    expect(merge({ "appearance.accent": "orange" }, "blue")).toEqual({ apply: {}, pending: {} });
   });
 
   it("sends a color the server lacks and takes the server's", () => {
@@ -331,10 +331,10 @@ describe("the accent color", () => {
     expect(merge({ "appearance.accent": "neutral" }, "pink").apply).toEqual({ "appearance.accent": "neutral" });
   });
 
-  it("sends the neutral one when it was picked here", () => {
-    const picked = { "appearance.accent": "neutral" };
-    expect(merge({}, "neutral", picked).pending).toEqual(picked);
-    expect(merge({ "appearance.accent": "blue" }, "neutral", picked).pending).toEqual(picked);
+  it("sends the default one when it was picked here", () => {
+    const picked = { "appearance.accent": "blue" };
+    expect(merge({}, "blue", picked).pending).toEqual(picked);
+    expect(merge({ "appearance.accent": "teal" }, "blue", picked).pending).toEqual(picked);
   });
 });
 

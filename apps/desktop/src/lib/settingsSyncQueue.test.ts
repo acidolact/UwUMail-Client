@@ -321,7 +321,7 @@ describe("a key the server may not know yet", () => {
   it("keeps a freshly updated device from replacing the color picked on another", async () => {
     const server = new FakeServer();
     server.write({ theme: "light" });
-    const updated = new FakeDevice({ theme: "light", [accent]: "neutral" });
+    const updated = new FakeDevice({ theme: "light", [accent]: "blue" });
     const first = queueFor(server, updated);
     await first.start();
     expect(server.values).toEqual({ theme: "light" });

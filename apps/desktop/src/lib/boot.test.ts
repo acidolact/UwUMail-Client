@@ -28,14 +28,14 @@ describe("the accent before the first paint", () => {
     expect(boot({ accent })).toBe(accent);
   });
 
-  it("is neutral with nothing stored, and for settings saved before there was a choice", () => {
-    expect(boot()).toBe("neutral");
+  it("is blue with nothing stored, and for settings saved before there was a choice", () => {
+    expect(boot()).toBe("blue");
     delete document.documentElement.dataset.accent;
-    expect(boot({ theme: "dark" })).toBe("neutral");
+    expect(boot({ theme: "dark" })).toBe("blue");
   });
 
-  it.each(["rainbow", "Pink", "", 3, null, ["blue"]])("is neutral for the unknown value %j", (accent) => {
-    expect(boot({ accent })).toBe("neutral");
+  it.each(["rainbow", "Pink", "", 3, null, ["blue"]])("is blue for the unknown value %j", (accent) => {
+    expect(boot({ accent })).toBe("blue");
   });
 
   it("is set even where asking the system for its look fails", () => {

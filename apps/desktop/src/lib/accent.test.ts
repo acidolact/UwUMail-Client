@@ -188,8 +188,8 @@ describe("links under the neutral accent", () => {
 });
 
 describe("accents", () => {
-  it("start neutral and know their names", () => {
-    expect(DEFAULT_ACCENT).toBe("neutral");
+  it("start blue and know their names", () => {
+    expect(DEFAULT_ACCENT).toBe("blue");
     expect(ACCENTS.every(isAccent)).toBe(true);
     expect([undefined, null, "", "Pink", "sepia", 1].some(isAccent)).toBe(false);
   });

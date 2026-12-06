@@ -85,11 +85,11 @@ describe("contrast setting", () => {
 describe("accent setting", () => {
   afterEach(() => useSettings.setState({ accent: DEFAULT_SETTINGS.accent, theme: DEFAULT_SETTINGS.theme }));
 
-  it("is neutral by default, also for settings saved before there was a choice", async () => {
-    expect(DEFAULT_SETTINGS.accent).toBe("neutral");
+  it("is blue by default, also for settings saved before there was a choice", async () => {
+    expect(DEFAULT_SETTINGS.accent).toBe("blue");
     localStorage.setItem(KEY, JSON.stringify({ state: { theme: "dark" }, version: 1 }));
     await useSettings.persist.rehydrate();
-    expect(useSettings.getState()).toMatchObject({ theme: "dark", accent: "neutral" });
+    expect(useSettings.getState()).toMatchObject({ theme: "dark", accent: "blue" });
   });
 
   it("is kept on this device and comes back", async () => {
@@ -102,17 +102,17 @@ describe("accent setting", () => {
     expect(useSettings.getState().accent).toBe("pink");
   });
 
-  it.each(["rainbow", "Pink", ""])("replaces the unknown value %j with neutral", async (accent) => {
+  it.each(["rainbow", "Pink", ""])("replaces the unknown value %j with blue", async (accent) => {
     useSettings.setState({ accent: "blue" });
     localStorage.setItem(KEY, JSON.stringify({ state: { accent }, version: 1 }));
     await useSettings.persist.rehydrate();
-    expect(useSettings.getState().accent).toBe("neutral");
+    expect(useSettings.getState().accent).toBe("blue");
   });
 
-  it.each([3, null, ["blue"]])("stays neutral for %j", async (accent) => {
+  it.each([3, null, ["blue"]])("stays blue for %j", async (accent) => {
     localStorage.setItem(KEY, JSON.stringify({ state: { accent }, version: 1 }));
     await useSettings.persist.rehydrate();
-    expect(useSettings.getState().accent).toBe("neutral");
+    expect(useSettings.getState().accent).toBe("blue");
   });
 });
 

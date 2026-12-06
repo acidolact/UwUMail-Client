@@ -5,7 +5,7 @@
 export const ACCENTS = ["neutral", "blue", "teal", "violet", "pink"] as const;
 export type Accent = (typeof ACCENTS)[number];
 
-export const DEFAULT_ACCENT: Accent = "neutral";
+export const DEFAULT_ACCENT: Accent = "blue";
 
 export function isAccent(value: unknown): value is Accent {
   return (ACCENTS as readonly unknown[]).includes(value);

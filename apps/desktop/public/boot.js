@@ -12,7 +12,7 @@
     };
     var r = document.documentElement;
     var a = s.accent;
-    r.dataset.accent = ["neutral", "blue", "teal", "violet", "pink"].indexOf(a) >= 0 ? a : "neutral";
+    r.dataset.accent = ["neutral", "blue", "teal", "violet", "pink"].indexOf(a) >= 0 ? a : "blue";
     var t = s.theme || "system";
     r.dataset.theme = t === "system" ? (m("(prefers-color-scheme: dark)") ? "dark" : "light") : t;
     var c = s.contrast || "system";
