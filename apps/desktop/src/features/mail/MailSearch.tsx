@@ -24,14 +24,11 @@ export function MailSearch({ compact = false, className }: { compact?: boolean; 
   }, [draft, setSearch]);
 
   return (
-    <div className={clsx("relative", className)}>
+    <div className={clsx("group/search relative", className)}>
       <Icon
         icon={ICONS.search}
-        size={compact ? "sm" : "md"}
-        className={clsx(
-          "pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted",
-          compact ? "left-2.5" : "left-3.5",
-        )}
+        size="sm"
+        className={clsx("pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted", "left-2.5")}
       />
       <input
         id={SEARCH_INPUT_ID}
@@ -50,7 +47,7 @@ export function MailSearch({ compact = false, className }: { compact?: boolean; 
           "w-full border placeholder:text-muted focus:border-pink focus:bg-surface focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden",
           compact
             ? "h-7 rounded-[10px] border-hairline bg-canvas pr-16 pl-8 text-[12.5px]"
-            : "h-10 rounded-full border-transparent bg-canvas pr-[4.5rem] pl-10 text-[13.5px]",
+            : "h-8 rounded-[10px] border-transparent bg-canvas pr-14 pl-8 text-[13px]",
         )}
       />
       {/*
@@ -65,12 +62,14 @@ export function MailSearch({ compact = false, className }: { compact?: boolean; 
           </kbd>
         )}
         {!compact && (
-          <SearchHelp
-            onInsert={(term) => {
-              setDraft(withSearchTerm(draft, term));
-              document.getElementById(SEARCH_INPUT_ID)?.focus();
-            }}
-          />
+          <div className="invisible group-focus-within/search:visible group-hover/search:visible">
+            <SearchHelp
+              onInsert={(term) => {
+                setDraft(withSearchTerm(draft, term));
+                document.getElementById(SEARCH_INPUT_ID)?.focus();
+              }}
+            />
+          </div>
         )}
         {draft && (
           <IconButton
