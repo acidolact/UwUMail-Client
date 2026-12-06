@@ -5,7 +5,7 @@ import { accountLabel } from "@/lib/accountLabel";
 import { accountAddress } from "@/lib/arrangement";
 import { useAccounts } from "@/lib/queries";
 import { useSettings } from "@/state/settings";
-import { Row } from "./Row";
+import { Row, RowBox } from "./Row";
 
 /** Monday first; the values are the synced ones (0 = Sunday). */
 const WEEK = [1, 2, 3, 4, 5, 6, 0];
@@ -35,14 +35,14 @@ export function NotificationSettings() {
 
   return (
     <>
-      <div className="border-b border-hairline py-4">
+      <RowBox>
         <Toggle
           checked={codeOnLockScreen}
           onChange={(notifyCodeOnLockScreen) => update({ notifyCodeOnLockScreen })}
           label={t("codes.lockScreen")}
           description={t("codes.lockScreenDesc")}
         />
-      </div>
+      </RowBox>
       {accounts.length > 0 && (
         <Row label={t("notify.accounts")} description={t("notify.accountsDesc")}>
           <div className="flex flex-col gap-1">
@@ -61,7 +61,7 @@ export function NotificationSettings() {
           </div>
         </Row>
       )}
-      <div className="flex flex-col gap-3 border-b border-hairline py-4">
+      <RowBox className="flex flex-col gap-3">
         <Toggle
           checked={quiet.enabled}
           onChange={(enabled) => update({ quietHours: { ...quiet, enabled } })}
@@ -118,7 +118,7 @@ export function NotificationSettings() {
             {quiet.days.length === 0 && <p className="text-[12.5px] text-muted">{t("notify.noDays")}</p>}
           </>
         )}
-      </div>
+      </RowBox>
     </>
   );
 }

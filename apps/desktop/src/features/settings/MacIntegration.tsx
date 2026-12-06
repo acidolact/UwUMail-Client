@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { backend, type MacIntegration as Integration } from "@/backend/backend";
 import { useT } from "@/i18n";
 import { toast } from "@/state/toasts";
-import { Row } from "./Row";
+import { Row, RowBox } from "./Row";
 
 const KEY = ["macIntegration"];
 
@@ -45,7 +45,7 @@ export function MacIntegration() {
         )}
       </Row>
       {data.loginItem !== null && (
-        <div className="flex flex-col gap-2 border-b border-hairline py-4">
+        <RowBox className="flex flex-col gap-2">
           <Toggle
             checked={data.loginItem !== "off"}
             onChange={(enabled) => void apply(() => backend().macSetLoginItem(enabled))}
@@ -54,7 +54,7 @@ export function MacIntegration() {
               data.loginItem === "approval" ? "settings.mac.loginItemApproval" : "settings.mac.loginItemDesc",
             )}
           />
-        </div>
+        </RowBox>
       )}
     </>
   );

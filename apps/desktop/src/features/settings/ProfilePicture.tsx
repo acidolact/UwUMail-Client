@@ -11,7 +11,7 @@ import { queryKeys, refreshSenderPictures, useAccounts } from "@/lib/queries";
 import { toast } from "@/state/toasts";
 import { CROP_VIEW } from "../pictures/PictureCropDialog";
 import { PictureField } from "../pictures/PictureField";
-import { Row } from "./Row";
+import { Row, RowBox } from "./Row";
 
 export function useProfilePicture(accountId: string) {
   return useQuery({
@@ -149,7 +149,7 @@ export function ProfilePictureSettings({ accountId, options }: { accountId: stri
         </div>
         {!options.mayBePublic && <p className="text-[12.5px] text-muted">{t("profile.publicForbidden")}</p>}
       </Row>
-      <div className="border-b border-hairline py-4 last:border-0">
+      <RowBox>
         <Toggle
           checked={profile.sendFace && isPublic}
           disabled={!isPublic || saving}
@@ -157,7 +157,7 @@ export function ProfilePictureSettings({ accountId, options }: { accountId: stri
           label={t("profile.face")}
           description={t("profile.faceDesc")}
         />
-      </div>
+      </RowBox>
     </>
   );
 }

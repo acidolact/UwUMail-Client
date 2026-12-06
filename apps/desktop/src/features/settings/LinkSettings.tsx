@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { Icon, IconButton, ICONS, Toggle } from "@uwusuite/design";
 import { useT } from "@/i18n";
 import { useSettings } from "@/state/settings";
-import { Row } from "./Row";
+import { Row, RowBox } from "./Row";
 
 /** "Ask before opening links" and the sites whose links open without asking. */
 export function LinkSettings() {
@@ -15,14 +15,14 @@ export function LinkSettings() {
 
   return (
     <>
-      <div className="border-b border-hairline py-4">
+      <RowBox>
         <Toggle
           checked={linkConfirm}
           onChange={(checked) => update({ linkConfirm: checked })}
           label={t("settings.linkConfirm")}
           description={t("settings.linkConfirmDesc")}
         />
-      </div>
+      </RowBox>
       <Row label={t("settings.linkDomains")} description={t("settings.linkDomainsDesc")}>
         {!linkConfirm && domains.length > 0 && (
           <p className="text-[12.5px] text-warning-ink">{t("settings.linkDomainsInactive")}</p>
