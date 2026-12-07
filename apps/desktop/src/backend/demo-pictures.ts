@@ -10,8 +10,8 @@ const PICTURES: Record<string, SenderPicture> = {
   "uwumail.example": {
     kind: "logo",
     url: svg(
-      `<rect width="64" height="64" fill="#ff5c96"/><rect x="11" y="17" width="42" height="30" rx="6" fill="#fff"/>` +
-        `<g fill="none" stroke="#f0357f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">` +
+      `<rect width="64" height="64" fill="#007aff"/><rect x="11" y="17" width="42" height="30" rx="6" fill="#fff"/>` +
+        `<g fill="none" stroke="#0a6cdf" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">` +
         `<path d="M16 22 L25.5 34.5 L32 29.7 L38.5 34.5 L48 22"/><path d="M23.7 23.7v.8a2.3 2.3 0 0 0 4.6 0v-.8"/>` +
         `<path d="M35.7 23.7v.8a2.3 2.3 0 0 0 4.6 0v-.8"/></g>`,
     ),
@@ -30,16 +30,16 @@ const PICTURES: Record<string, SenderPicture> = {
       `<rect width="64" height="64" fill="#1f2a5c"/>` +
         `<g fill="#6ee7ff"><rect x="16" y="16" width="10" height="10"/><rect x="27" y="16" width="10" height="10"/>` +
         `<rect x="16" y="27" width="10" height="10"/><rect x="38" y="27" width="10" height="10" fill="#ffd166"/>` +
-        `<rect x="16" y="38" width="10" height="10"/><rect x="27" y="38" width="10" height="10" fill="#ff7aa8"/></g>`,
+        `<rect x="16" y="38" width="10" height="10"/><rect x="27" y="38" width="10" height="10" fill="#007aff"/></g>`,
     ),
   },
   // Transparent logos: a colorful one gets a white backdrop, a white one a dark backdrop.
   "sparschwein.example": {
     kind: "logo",
     url: svg(
-      `<ellipse cx="30" cy="36" rx="22" ry="17" fill="#ff7fac"/><circle cx="51" cy="35" r="6" fill="#f0357f"/>` +
+      `<ellipse cx="30" cy="36" rx="22" ry="17" fill="#8e8e93"/><circle cx="51" cy="35" r="6" fill="#636366"/>` +
         `<circle cx="40" cy="30" r="2.2" fill="#0f7b5a"/><rect x="22" y="15" width="14" height="4" rx="2" fill="#0f7b5a"/>` +
-        `<rect x="16" y="49" width="6" height="8" rx="2" fill="#f0357f"/><rect x="36" y="49" width="6" height="8" rx="2" fill="#f0357f"/>`,
+        `<rect x="16" y="49" width="6" height="8" rx="2" fill="#636366"/><rect x="36" y="49" width="6" height="8" rx="2" fill="#636366"/>`,
     ),
   },
   "brightlabs.example": {
@@ -96,9 +96,9 @@ export function demoBanner(title: string, line: string): string {
     `<g font-family="Segoe UI, Helvetica, Arial, sans-serif">` +
     `<text x="24" y="52" font-size="28" font-weight="700" fill="#1c1420">${escape(title)}</text>` +
     `<text x="24" y="82" font-size="15" fill="#4a4250">${escape(line)}</text>` +
-    key(24, "#ff4d8d", "U") +
+    key(24, "#007aff", "U") +
     key(88, "#7c5cff", "w") +
-    key(152, "#ff4d8d", "U") +
+    key(152, "#007aff", "U") +
     `<text x="232" y="148" font-size="15" fill="#1c1420">pixelparts.example</text></g>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" width="480" height="200">${body}</svg>`,
@@ -142,7 +142,7 @@ export interface DemoRemotePicture {
 export const DEMO_REMOTE_PICTURES: Record<string, DemoRemotePicture> = {
   "https://tracking.pixelparts.example/open.gif": { url: null, width: 1, height: 1, delay: 700 },
   "https://cdn.pixelparts.example/keycaps.jpg": {
-    url: keycapsPhoto(960, 540, "#f3e6ee", ["#ff4d8d", "#7c5cff", "#ff4d8d", "#ffc94d"]),
+    url: keycapsPhoto(960, 540, "#e5e5ea", ["#007aff", "#5856d6", "#007aff", "#ff9500"]),
     width: 960,
     height: 540,
     delay: 1400,
@@ -160,7 +160,7 @@ export const DEMO_REMOTE_PICTURES: Record<string, DemoRemotePicture> = {
     delay: 2100,
   },
   "https://cdn.pixelparts.example/sunset.jpg": {
-    url: keycapsPhoto(300, 300, "#fde8dc", ["#ff8a5c", "#e0506e"]),
+    url: keycapsPhoto(300, 300, "#fff4e5", ["#ff9500", "#c47a2a"]),
     width: 300,
     height: 300,
     delay: 2800,

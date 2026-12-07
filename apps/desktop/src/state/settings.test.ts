@@ -93,13 +93,19 @@ describe("accent setting", () => {
   });
 
   it("is kept on this device and comes back", async () => {
-    useSettings.getState().update({ accent: "pink" });
+    useSettings.getState().update({ accent: "teal" });
     const saved = localStorage.getItem(KEY)!;
-    expect(JSON.parse(saved).state.accent).toBe("pink");
+    expect(JSON.parse(saved).state.accent).toBe("teal");
     useSettings.setState({ accent: "neutral" });
     localStorage.setItem(KEY, saved);
     await useSettings.persist.rehydrate();
-    expect(useSettings.getState().accent).toBe("pink");
+    expect(useSettings.getState().accent).toBe("teal");
+  });
+
+  it("turns a saved pink accent into blue", async () => {
+    localStorage.setItem(KEY, JSON.stringify({ state: { accent: "pink" }, version: 1 }));
+    await useSettings.persist.rehydrate();
+    expect(useSettings.getState().accent).toBe("blue");
   });
 
   it.each(["rainbow", "Pink", ""])("replaces the unknown value %j with blue", async (accent) => {

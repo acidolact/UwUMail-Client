@@ -1,8 +1,8 @@
 /**
  * The accent colours the app comes in. `<html data-accent>` picks one, styles/accents.css holds
- * their values; "pink" is @uwusuite/design's own and has no rules there.
+ * their values. Pink is not a choice: a saved one is read as blue.
  */
-export const ACCENTS = ["neutral", "blue", "teal", "violet", "pink"] as const;
+export const ACCENTS = ["neutral", "blue", "teal", "violet"] as const;
 export type Accent = (typeof ACCENTS)[number];
 
 export const DEFAULT_ACCENT: Accent = "blue";
@@ -21,7 +21,6 @@ export const ACCENT_SWATCHES: Record<Accent, Record<"light" | "dark", string>> =
   blue: { light: "#0a6cdf", dark: "#0a84ff" },
   teal: { light: "#1a636a", dark: "#74c7cf" },
   violet: { light: "#5a479f", dark: "#b6a6f0" },
-  pink: { light: "#e11d74", dark: "#ff7fac" },
 };
 
 /**
@@ -46,7 +45,7 @@ export const FRAME_COLORS: Record<Accent, Record<"light" | "dark", FrameColors>>
     dark: { link: "#b9bdc6", quote: "#3a3d45", mark: "#b9bdc6", markTint: "rgba(185,189,198,.16)" },
   },
   blue: {
-    light: { link: "#0a6cdf", quote: "#cce0ff", mark: "#0071eb", markTint: "rgba(0,113,235,.16)" },
+    light: { link: "#0a6cdf", quote: "#cce0ff", mark: "#007aff", markTint: "rgba(0,122,255,.16)" },
     dark: { link: "#409cff", quote: "#123e70", mark: "#0a84ff", markTint: "rgba(10,132,255,.16)" },
   },
   teal: {
@@ -56,9 +55,5 @@ export const FRAME_COLORS: Record<Accent, Record<"light" | "dark", FrameColors>>
   violet: {
     light: { link: "#5a479f", quote: "#dcd4f1", mark: "#6d58b8", markTint: "rgba(109,88,184,.16)" },
     dark: { link: "#cabef4", quote: "#392e59", mark: "#b6a6f0", markTint: "rgba(182,166,240,.16)" },
-  },
-  pink: {
-    light: { link: "#c8165f", quote: "#ffd0e2", mark: "#ff4d8d", markTint: "rgba(255,77,141,.16)" },
-    dark: { link: "#ff9dbf", quote: "#4d2338", mark: "#ff4d8d", markTint: "rgba(255,77,141,.16)" },
   },
 };

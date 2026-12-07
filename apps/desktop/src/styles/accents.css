@@ -90,14 +90,14 @@ html:root[data-accent="neutral"][data-contrast="high"][data-theme="dark"] {
 }
 
 html:root[data-accent="blue"] {
-  --uwu-pink: #0071eb;
+  --uwu-pink: #007aff;
   --uwu-pink-solid: #0a6cdf;
   --uwu-pink-solid-hover: #0857b3;
   --uwu-on-pink: #ffffff;
-  --uwu-pink-ink: #0a56b8;
+  --uwu-pink-ink: #007aff;
   --uwu-pink-tint: #e5f0ff;
   --uwu-pink-tint-strong: #cce0ff;
-  --uwu-focus: 0 0 0 3px #0a6cdf;
+  --uwu-focus: 0 0 0 3px #007aff;
   --uwu-shadow-primary: 0 2px 10px rgb(10 108 223 / 0.25);
   --uwu-shadow-nyu: 0 6px 10px rgb(10 108 223 / 0.12);
   --uwu-toast-accent: #6cb4ff;
@@ -114,7 +114,7 @@ html:root[data-accent="blue"][data-theme="dark"] {
   --uwu-pink-solid: #0a84ff;
   --uwu-pink-solid-hover: #409cff;
   --uwu-on-pink: #000000;
-  --uwu-pink-ink: #6cb4ff;
+  --uwu-pink-ink: #0a84ff;
   --uwu-pink-tint: #0b2a4d;
   --uwu-pink-tint-strong: #123e70;
   --uwu-focus: 0 0 0 3px #0a84ff;
@@ -329,25 +329,7 @@ html:root[data-accent="violet"][data-contrast="high"][data-theme="dark"] {
   --uwu-m3-indicator: #2a1a5c;
 }
 
-/*
- * The logo is artwork and keeps its pink whatever the accent: the "UwU" of the package's wordmark
- * is drawn in --uwu-pink-solid, so the wordmark gets the package's own value back.
- */
-.uwu-brand {
-  --uwu-pink-solid: #e11d74;
-}
-
-[data-theme="dark"] .uwu-brand {
-  --uwu-pink-solid: #ff7fac;
-}
-
-[data-contrast="high"] .uwu-brand {
-  --uwu-pink-solid: #8a0046;
-}
-
-[data-contrast="high"][data-theme="dark"] .uwu-brand {
-  --uwu-pink-solid: #ffa6c9;
-}
+/* The wordmark is drawn in the accent's --uwu-pink-solid. It has no colour of its own. */
 
 /*
  * Grey link text hardly differs from the text around it, and phones have no pointer: under the

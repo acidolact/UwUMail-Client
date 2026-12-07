@@ -2,12 +2,12 @@
 
 function sunset(): Blob {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
-<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1d4f"/><stop offset="0.55" stop-color="#ff7a8a"/><stop offset="1" stop-color="#ffc58a"/></linearGradient>
-<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d4a8f"/><stop offset="1" stop-color="#241436"/></linearGradient></defs>
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c3a5f"/><stop offset="0.55" stop-color="#ff9500"/><stop offset="1" stop-color="#ffc58a"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a5f8a"/><stop offset="1" stop-color="#1c2430"/></linearGradient></defs>
 <rect width="1200" height="675" fill="url(#sky)"/><circle cx="600" cy="430" r="120" fill="#ffe3a3" opacity="0.95"/>
 <rect y="430" width="1200" height="245" fill="url(#sea)"/>
-<path d="M0 520 Q300 490 600 520 T1200 520" stroke="#ffb3c6" stroke-width="4" fill="none" opacity="0.5"/>
-<path d="M0 470 L180 380 L320 450 L420 400 L560 470 Z" fill="#2a1838" opacity="0.85"/></svg>`;
+<path d="M0 520 Q300 490 600 520 T1200 520" stroke="#8ec8e8" stroke-width="4" fill="none" opacity="0.5"/>
+<path d="M0 470 L180 380 L320 450 L420 400 L560 470 Z" fill="#2c2c2e" opacity="0.85"/></svg>`;
   return new Blob([svg], { type: "image/svg+xml" });
 }
 
@@ -19,8 +19,8 @@ function pdf(title: string, lines: string[]): Blob {
     "/F1 13 Tf 0 -40 Td 18 TL",
     ...lines.map((line) => `(${line}) '`),
     "ET",
-    "0.88 0.11 0.45 rg 72 420 180 90 re f",
-    "0.99 0.30 0.55 rg 272 420 180 90 re f",
+    "0 0.478 1 rg 72 420 180 90 re f",
+    "1 0.584 0 rg 272 420 180 90 re f",
   ].join("\n");
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
@@ -117,6 +117,6 @@ export function demoAttachmentBlob(filename: string, mimeType: string): Blob {
   if (name.endsWith(".wav") || mimeType.startsWith("audio/")) return chime();
   if (name.endsWith(".exe")) return new Blob([new Uint8Array([0x4d, 0x5a, 0x90, 0x00])], { type: mimeType });
   return text(
-    "Notizen zum Logo\n\n- Pink etwas kräftiger\n- Schriftzug enger setzen\n- Favicon in 16 px testen\n\nDeadline: Mittwoch",
+    "Notizen zum Logo\n\n- Blau etwas kräftiger\n- Schriftzug enger setzen\n- Favicon in 16 px testen\n\nDeadline: Mittwoch",
   );
 }

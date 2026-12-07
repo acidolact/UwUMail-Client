@@ -353,7 +353,8 @@ export const useSettings = create<Settings & SettingsActions>()(
         if (!["system", "normal", "high"].includes(state.contrast)) state.contrast = DEFAULT_SETTINGS.contrast;
         if (!isFontChoice(state.font)) state.font = DEFAULT_SETTINGS.font;
         if (!isSenderFonts(state.senderFonts)) state.senderFonts = DEFAULT_SETTINGS.senderFonts;
-        if (!isAccent(state.accent)) state.accent = DEFAULT_SETTINGS.accent;
+        // A stored "pink" is blue: that accent is gone.
+        if (stored.accent === "pink" || !isAccent(state.accent)) state.accent = DEFAULT_SETTINGS.accent;
         const isText = (value: unknown) => typeof value === "string";
         state.unifiedHidden = state.unifiedHidden.filter(isText);
         state.accountsOrder = state.accountsOrder.filter(isText);

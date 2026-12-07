@@ -87,6 +87,35 @@ body {
   --uwu-glass: rgb(255 255 255 / 0.72);
   --uwu-glass-blur: 20px;
   --uwu-shadow-float: 0 12px 32px rgb(0 0 0 / 0.12), 0 2px 8px rgb(0 0 0 / 0.06);
+  /* The package's tile, stage, avatars and danger, in system grey and system red. */
+  --uwu-danger: #ff3b30;
+  --uwu-danger-tint: #fdeceb;
+  --uwu-offline: #8e8e93;
+  --uwu-toast-danger: #ff3b30;
+  --uwu-reveal-backdrop: #1c1c1e;
+  --uwu-account-pink: #007aff;
+  --uwu-account-coral: #ff9500;
+  --uwu-avatar-pink: #b9bcc4;
+  --uwu-avatar-pink-ink: #1c1c1e;
+  --uwu-avatar-violet: #8e9199;
+  --uwu-avatar-violet-ink: #1c1c1e;
+  --uwu-avatar-sky: #b9bcc4;
+  --uwu-avatar-sky-ink: #1c1c1e;
+  --uwu-avatar-mint: #8e9199;
+  --uwu-avatar-mint-ink: #1c1c1e;
+  --uwu-avatar-amber: #b9bcc4;
+  --uwu-avatar-amber-ink: #1c1c1e;
+  --uwu-avatar-coral: #8e9199;
+  --uwu-avatar-coral-ink: #1c1c1e;
+  --uwu-stage: #1c1c1e;
+  --uwu-stage-ink: #f5f5f7;
+  --uwu-stage-muted: #8e8e93;
+  --uwu-stage-overlay: rgb(28 28 30 / 0.92);
+  --uwu-stage-border: #3a3a3c;
+  --uwu-tile-from: #f5f5f7;
+  --uwu-tile-to: #e5e5ea;
+  --uwu-plum: #1c1c1e;
+  --uwu-plum-soft: #8e8e93;
 }
 
 :root[data-theme="dark"] {
@@ -104,6 +133,34 @@ body {
   --uwu-toast: #f2f2f7;
   --uwu-toast-ink: #1c1c1e;
   --uwu-glass: rgb(28 28 30 / 0.72);
+  --uwu-danger: #ff453a;
+  --uwu-danger-tint: #3a1c1c;
+  --uwu-offline: #98989d;
+  --uwu-toast-danger: #ff453a;
+  --uwu-reveal-backdrop: #000000;
+  --uwu-account-pink: #0a84ff;
+  --uwu-account-coral: #ff9f0a;
+  --uwu-avatar-pink: #8e8e93;
+  --uwu-avatar-pink-ink: #ffffff;
+  --uwu-avatar-violet: #636366;
+  --uwu-avatar-violet-ink: #ffffff;
+  --uwu-avatar-sky: #8e8e93;
+  --uwu-avatar-sky-ink: #ffffff;
+  --uwu-avatar-mint: #636366;
+  --uwu-avatar-mint-ink: #ffffff;
+  --uwu-avatar-amber: #8e8e93;
+  --uwu-avatar-amber-ink: #ffffff;
+  --uwu-avatar-coral: #636366;
+  --uwu-avatar-coral-ink: #ffffff;
+  --uwu-stage: #1c1c1e;
+  --uwu-stage-ink: #f5f5f7;
+  --uwu-stage-muted: #8e8e93;
+  --uwu-stage-overlay: rgb(0 0 0 / 0.92);
+  --uwu-stage-border: #3a3a3c;
+  --uwu-tile-from: #2c2c2e;
+  --uwu-tile-to: #3a3a3c;
+  --uwu-plum: #f5f5f7;
+  --uwu-plum-soft: #98989d;
 }
 
 /*

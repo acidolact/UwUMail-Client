@@ -260,20 +260,24 @@ describe("the frame's accent", () => {
   const build = (patch: Partial<Message>, variant: "light" | "dark", accent?: Accent) =>
     buildDocument(message(patch), false, variant, new Map(), null, [mark], false, undefined, accent);
 
-  it("is the old pink where no accent is given", () => {
+  it("is blue where no accent is given", () => {
     const light = build(text, "light");
-    expect(light).toContain("a{color:#c8165f}");
-    expect(light).toContain("border-left:3px solid #ffd0e2;");
     const dark = build(text, "dark");
-    expect(dark).toContain("a{color:#ff9dbf}");
-    expect(dark).toContain("border-left:3px solid #4d2338;");
-    for (const doc of [light, dark]) {
-      expect(doc).toContain("text-decoration-color:#ff4d8d;");
-      expect(doc).toContain("background:rgba(255,77,141,.16);");
-      expect(doc).toContain("box-shadow:0 0 0 2px #ff4d8d}");
+    expect(light).toContain(`a{color:${FRAME_COLORS.blue.light.link}}`);
+    expect(light).toContain(`border-left:3px solid ${FRAME_COLORS.blue.light.quote};`);
+    expect(dark).toContain(`a{color:${FRAME_COLORS.blue.dark.link}}`);
+    expect(dark).toContain(`border-left:3px solid ${FRAME_COLORS.blue.dark.quote};`);
+    for (const [doc, variant] of [
+      [light, "light"],
+      [dark, "dark"],
+    ] as const) {
+      const { mark, markTint } = FRAME_COLORS.blue[variant];
+      expect(doc).toContain(`text-decoration-color:${mark};`);
+      expect(doc).toContain(`background:${markTint};`);
+      expect(doc).toContain(`box-shadow:0 0 0 2px ${mark}}`);
     }
-    expect(build(html, "light")).toContain("a{color:#c8165f}");
-    expect(build(html, "dark")).toContain("a{color:#ff9dbf}");
+    expect(build(html, "light")).toContain(`a{color:${FRAME_COLORS.blue.light.link}}`);
+    expect(build(html, "dark")).toContain(`a{color:${FRAME_COLORS.blue.dark.link}}`);
   });
 
   it.each(ACCENTS)("%s: colours links, the quote bar and found dates in both looks", (accent) => {
@@ -285,7 +289,6 @@ describe("the frame's accent", () => {
         expect(doc).toContain(`text-decoration-color:${colors.mark};`);
         expect(doc).toContain(`background:${colors.markTint};`);
         expect(doc).toContain(`box-shadow:0 0 0 2px ${colors.mark}}`);
-        if (accent !== "pink") expect(doc).not.toMatch(/#c8165f|#ff9dbf|#ffd0e2|#4d2338|#ff4d8d|255,77,141/);
       }
       expect(build(text, variant, accent)).toContain(`border-left:3px solid ${colors.quote};`);
     }

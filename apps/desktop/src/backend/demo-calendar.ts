@@ -159,7 +159,7 @@ export class DemoCalendar {
       ...extra,
     });
     this.calendarList = [
-      calendar("personal", de ? "Privat" : "Personal", "#ec4899", {
+      calendar("personal", de ? "Privat" : "Personal", "#007aff", {
         isDefault: true,
         mayShare: true,
         sharedWith: { "p-leni": "write" },

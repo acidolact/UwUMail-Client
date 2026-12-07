@@ -29,20 +29,20 @@ describe("accent picker", () => {
     {
       language: "de",
       title: "Akzentfarbe",
-      description: "Farbe für Schaltflächen, Auswahl und Links. Das Logo und Nyu bleiben pink.",
-      names: ["Neutral", "Blau", "Türkis", "Violett", "Pink"],
+      description: "Farbe für Schaltflächen, Auswahl und Links.",
+      names: ["Neutral", "Blau", "Türkis", "Violett"],
     },
     {
       language: "en",
       title: "Accent color",
-      description: "The color of buttons, selections and links. The logo and Nyu stay pink.",
-      names: ["Neutral", "Blue", "Teal", "Violet", "Pink"],
+      description: "The color of buttons, selections and links.",
+      names: ["Neutral", "Blue", "Teal", "Violet"],
     },
     {
       language: "ru",
       title: "Цвет акцентов",
-      description: "Цвет кнопок, выделения и ссылок. Логотип и Nyu остаются розовыми.",
-      names: ["Нейтральный", "Синий", "Бирюзовый", "Фиолетовый", "Розовый"],
+      description: "Цвет кнопок, выделения и ссылок.",
+      names: ["Нейтральный", "Синий", "Бирюзовый", "Фиолетовый"],
     },
   ])("offers every accent by name in $language", async ({ language, title, description, names }) => {
     await i18n.changeLanguage(language);
@@ -55,13 +55,7 @@ describe("accent picker", () => {
   it("checks the given accent alone and reports a click", () => {
     const onChange = vi.fn();
     render(<AccentPicker value="blue" onChange={onChange} />);
-    expect(options().map((option) => option.getAttribute("aria-checked"))).toEqual([
-      "false",
-      "true",
-      "false",
-      "false",
-      "false",
-    ]);
+    expect(options().map((option) => option.getAttribute("aria-checked"))).toEqual(["false", "true", "false", "false"]);
     fireEvent.click(screen.getByRole("radio", { name: "Violet" }));
     expect(onChange).toHaveBeenCalledExactlyOnceWith("violet");
   });

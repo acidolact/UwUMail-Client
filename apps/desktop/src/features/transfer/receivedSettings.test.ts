@@ -91,6 +91,13 @@ describe("checking a transfer's settings", () => {
     }
   });
 
+  it("reads a pink accent from another device as blue", () => {
+    expect(checkReceivedSettings({ accent: "pink" })).toEqual({ accent: "blue" });
+    useSettings.setState({ accent: "teal" });
+    applyReceivedSettings({ accent: "pink" });
+    expect(useSettings.getState().accent).toBe("blue");
+  });
+
   it("drops values of the wrong shape", () => {
     expect(
       checkReceivedSettings({

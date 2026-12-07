@@ -32,17 +32,8 @@ export const LABEL_DEFAULTS = {
 /** The server's limits for a label. */
 export const LABEL_LIMITS = { name: 40, description: 300 } as const;
 
-/** Colours to pick from; `null` is the plain look. Readable as chips in light and dark. */
-export const LABEL_COLORS = [
-  "#e11d74",
-  "#f59e0b",
-  "#10b981",
-  "#0ea5e9",
-  "#8b5cf6",
-  "#ef4444",
-  "#14b8a6",
-  "#64748b",
-] as const;
+/** Colours to pick from; `null` is the plain look. Blue, green, orange, purple, grey. */
+export const LABEL_COLORS = ["#007aff", "#34c759", "#ff9500", "#5856d6", "#8e8e93"] as const;
 
 /** The labels a mail carries, in the order the person keeps them. */
 export function labelsOn(keywords: readonly string[] | undefined, labels: readonly AssistLabel[]): AssistLabel[] {

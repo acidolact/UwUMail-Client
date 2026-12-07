@@ -12,6 +12,7 @@ import {
   isFolderRef,
   isSyncable,
   KEYED_CHOICES,
+  readAccent,
   NOTIFY_MUTED_PREFIX,
   QUIET_HOURS_KEY,
   TEMPLATE_PREFIX,
@@ -130,7 +131,7 @@ const workspaceNames: Check<Settings["workspaceNames"]> = (value) => {
  * setting without a check here is never taken.
  */
 const CHECKS = {
-  accent: synced(KEYED_CHOICES.accent),
+  accent: (value) => synced<Settings["accent"]>(KEYED_CHOICES.accent)(readAccent(value)),
   accountsOrder,
   assistCurrency: synced(KEYED_CHOICES.assistCurrency),
   assistRefineEvents: synced(KEYED_CHOICES.assistRefineEvents),
@@ -319,8 +320,10 @@ export function weakenedProtections(
 export function receivedPatch(received: unknown, current: Settings): Partial<Settings> {
   const patch = checkReceivedSettings(received);
   // Every device starts with the default accent: arriving, it doesn't replace a color picked here,
-  // which the settings sync would then take away on the other devices too.
-  if (patch.accent === DEFAULT_ACCENT) delete patch.accent;
+  // which the settings sync would then take away on the other devices too. A stored pink is a
+  // choice, read as blue, so it does replace what this device has.
+  const keptPink = isRecord(received) && received.accent === "pink";
+  if (patch.accent === DEFAULT_ACCENT && !keptPink) delete patch.accent;
   for (const field of ["trustedSenders", "linkDomains", "unifiedHidden", "notifyMuted"] as const) {
     const added = patch[field];
     if (added) patch[field] = [...new Set([...current[field], ...added])];

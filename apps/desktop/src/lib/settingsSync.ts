@@ -141,6 +141,11 @@ const CHOICES: Record<SyncedChoice | (typeof KEYED_CHOICES)[KeyedChoice], (value
   "appearance.accent": oneOf(...ACCENTS),
 };
 
+/** Pink was an accent. A copy from another device, or a saved one, is blue. */
+export function readAccent(value: unknown): unknown {
+  return value === "pink" ? DEFAULT_ACCENT : value;
+}
+
 const ENTRY_MAX = 254;
 const HOST_MAX = 253;
 
@@ -445,7 +450,11 @@ export function isSignatureKey(key: string): boolean {
 
 /** Only what the server would take; anything else (another version's keys, broken values) is left out. */
 export function syncableValues(values: SettingsValues): SettingsValues {
-  return Object.fromEntries(Object.entries(values).filter(([key, value]) => isSyncable(key, value)));
+  return Object.fromEntries(
+    Object.entries(values)
+      .map(([key, value]) => [key, key === KEYED_CHOICES.accent ? readAccent(value) : value] as const)
+      .filter(([key, value]) => isSyncable(key, value)),
+  );
 }
 
 /** The synced settings as keys. Entries the server wouldn't take stay out: they are this device's. */
@@ -484,7 +493,8 @@ export function applyToSettings(settings: SyncedSettings, patch: SettingsPatch):
   let templates: SyncedSettings["templates"] | null = null;
   let muted: Set<string> | null = null;
   let snoozes: Record<string, SnoozeEntry> | null = null;
-  for (const [key, value] of Object.entries(patch)) {
+  for (const [key, incoming] of Object.entries(patch)) {
+    const value = key === KEYED_CHOICES.accent ? readAccent(incoming) : incoming;
     if (value !== null && !isSyncable(key, value)) continue;
     if (key === ARRANGEMENT.accountsOrder) {
       changed.accountsOrder = value === null ? [] : (value as string[]);

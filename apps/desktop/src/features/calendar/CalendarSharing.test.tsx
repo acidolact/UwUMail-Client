@@ -13,7 +13,7 @@ function calendar(id: string, name: string, extra: Partial<CalendarInfo> = {}): 
     id,
     accountId: "a",
     name,
-    color: "#ff4d8d",
+    color: "#007aff",
     isDefault: false,
     isVisible: true,
     sortOrder: 0,
