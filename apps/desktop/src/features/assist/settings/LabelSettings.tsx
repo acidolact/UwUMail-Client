@@ -34,6 +34,7 @@ import {
 import { assistErrorText, useAssistLabels, useAssistScope, useAssistSettings } from "../useAssist";
 import { Section } from "./common";
 import { LabelingOverview } from "./LabelingOverview";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** How many of the newest inbox mails "label now" looks at: what `AssistLabel/apply` takes at once. */
 const APPLY_COUNT = 20;
@@ -151,7 +152,7 @@ export function LabelSettings({ options }: { options: AssistOptions }) {
             </p>
             <Button
               size="sm"
-              icon={ICONS.ai}
+              icon={MAIL.summary}
               busy={applying}
               busyIndicator={<NyuThinking size="sm" fallback={<Spinner />} />}
               onClick={() => void applyNow()}
@@ -175,7 +176,7 @@ export function LabelSettings({ options }: { options: AssistOptions }) {
         action={
           room &&
           editing !== "new" && (
-            <Button size="sm" icon={ICONS.add} onClick={() => startNew("")}>
+            <Button size="sm" icon={MAIL.plus} onClick={() => startNew("")}>
               {t("assist.labels.new")}
             </Button>
           )
@@ -314,7 +315,7 @@ function LabelRow({
                 className="inline-flex items-center gap-1 rounded text-[12px] font-semibold text-muted hover:text-ink focus-visible:shadow-focus focus-visible:outline-none"
               >
                 <Icon
-                  icon={ICONS.expand}
+                  icon={MAIL.chevD}
                   size="xs"
                   className={clsx("transition-transform", definition && "rotate-180")}
                 />
@@ -330,11 +331,11 @@ function LabelRow({
                   <p className="text-[11.5px] text-muted">{t("labels.base.previousHint")}</p>
                   <div className="flex flex-wrap gap-1">
                     {onUsePrevious && (
-                      <Button size="sm" variant="ghost" icon={ICONS.add} onClick={onUsePrevious}>
+                      <Button size="sm" variant="ghost" icon={MAIL.plus} onClick={onUsePrevious}>
                         {t("labels.base.usePrevious")}
                       </Button>
                     )}
-                    <Button size="sm" variant="ghost" icon={ICONS.close} busy={forgetting} onClick={forgetPrevious}>
+                    <Button size="sm" variant="ghost" icon={MAIL.xmark} busy={forgetting} onClick={forgetPrevious}>
                       {t("labels.base.forgetPrevious")}
                     </Button>
                   </div>
@@ -365,13 +366,13 @@ function LabelRow({
           </div>
         )}
         <IconButton
-          icon={ICONS.edit}
+          icon={MAIL.pencilLine}
           size="sm"
           label={t("assist.labels.edit", { name: label.name })}
           onClick={onEdit}
         />
         <IconButton
-          icon={ICONS.delete}
+          icon={MAIL.trash}
           size="sm"
           label={t("assist.labels.delete", { name: label.name })}
           onClick={() => setConfirm(true)}
@@ -383,7 +384,7 @@ function LabelRow({
           <Button size="sm" variant="ghost" onClick={() => setConfirm(false)}>
             {t("common.cancel")}
           </Button>
-          <Button size="sm" variant="danger" icon={ICONS.delete} busy={busy} onClick={remove}>
+          <Button size="sm" variant="danger" icon={MAIL.trash} busy={busy} onClick={remove}>
             {t("assist.labels.deleteShort")}
           </Button>
         </div>
@@ -477,7 +478,7 @@ function LabelEditor({
       className="flex flex-col gap-3 rounded-2xl border border-pink/30 bg-pink-tint/20 px-4 py-3.5"
     >
       <p className="flex items-center gap-1.5 text-[13.5px] font-bold">
-        <Icon icon={ICONS.labels} className="text-pink" />
+        <Icon icon={MAIL.tag} className="text-pink" />
         {label ? t("assist.labels.editTitle", { name: label.name }) : t("assist.labels.newTitle")}
       </p>
       <Field label={t("assist.labels.name")} error={problemText("name")}>
@@ -538,7 +539,7 @@ function LabelEditor({
             >
               {form.color === color && (
                 <Icon
-                  icon={ICONS.done}
+                  icon={MAIL.check}
                   size="xs"
                   strokeWidth={3}
                   className={clsx(color ? "text-white" : "text-muted")}
@@ -580,7 +581,7 @@ export function OverlapWarning({ overlaps }: { overlaps: LabelOverlap[] }) {
   if (lines.length === 0) return null;
   return (
     <div role="status" className="flex gap-2 rounded-xl bg-warning-tint px-3 py-2 text-[12.5px] text-warning-ink">
-      <Icon icon={ICONS.warning} className="mt-0.5 shrink-0" />
+      <Icon icon={MAIL.warn} className="mt-0.5 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{t("labels.overlap.title")}</p>
         <ul className="list-disc pl-4">
@@ -758,7 +759,7 @@ function AutomaticEditor({
                     />
                   )}
                   <IconButton
-                    icon={ICONS.close}
+                    icon={MAIL.xmark}
                     size="sm"
                     label={t("labels.settings.removeCondition")}
                     onClick={() => setRules({ ...rules, conditions: rules.conditions.filter((_, at) => at !== index) })}
@@ -777,7 +778,7 @@ function AutomaticEditor({
           <Button
             size="sm"
             variant="ghost"
-            icon={ICONS.add}
+            icon={MAIL.plus}
             className="self-start"
             onClick={() => setRules({ ...rules, conditions: [...rules.conditions, { field: "from", value: "" }] })}
           >

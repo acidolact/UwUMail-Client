@@ -23,6 +23,7 @@ import { openLinkNow } from "@/state/links";
 import { toast } from "@/state/toasts";
 import { useUi } from "@/state/ui";
 import { maskedErrorText, useMaskedAddresses } from "./useMasked";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** The mailbox whose masked addresses are shown. */
 const MaskedAccount = createContext("");
@@ -55,7 +56,7 @@ export function MaskedAddresses({ accountId, options }: { accountId: string; opt
         </div>
         {closed ? (
           <div className="flex gap-2 rounded-2xl bg-canvas px-4 py-3 text-[13px]">
-            <Icon icon={ICONS.info} className="mt-0.5 shrink-0 text-muted" />
+            <Icon icon={MAIL.info} className="mt-0.5 shrink-0 text-muted" />
             <div>
               <p className="font-semibold">{t("masked.closedTitle")}</p>
               <p className="text-muted">{t("masked.closedBody")}</p>
@@ -81,7 +82,7 @@ function copyAddress(email: string) {
 function CopyButton({ email }: { email: string }) {
   const { t } = useT();
   return (
-    <IconButton icon={ICONS.copy} size="sm" label={t("masked.copy", { email })} onClick={() => copyAddress(email)} />
+    <IconButton icon={MAIL.copy} size="sm" label={t("masked.copy", { email })} onClick={() => copyAddress(email)} />
   );
 }
 
@@ -107,7 +108,7 @@ function NewMasked({ options, onDirty }: { options: MaskedOptions; onDirty: (dir
   }
   if (!open) {
     return (
-      <Button icon={ICONS.add} className="self-start" onClick={() => setOpen(true)}>
+      <Button icon={MAIL.plus} className="self-start" onClick={() => setOpen(true)}>
         {t("masked.new")}
       </Button>
     );
@@ -389,7 +390,7 @@ function MaskedList({ onDirty }: { onDirty: (dirty: boolean) => void }) {
         />
         <div className="relative min-w-0 flex-1">
           <Icon
-            icon={ICONS.search}
+            icon={MAIL.search}
             className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted"
           />
           <input
@@ -409,7 +410,7 @@ function MaskedList({ onDirty }: { onDirty: (dirty: boolean) => void }) {
           />
           {search && (
             <IconButton
-              icon={ICONS.close}
+              icon={MAIL.xmark}
               size="sm"
               label={t("list.clearSearch")}
               onClick={() => setSearch("")}
@@ -525,13 +526,13 @@ function MaskedRow({
           ) : (
             <>
               <IconButton
-                icon={ICONS.edit}
+                icon={MAIL.pencilLine}
                 size="sm"
                 label={t("masked.edit", { email: item.email })}
                 onClick={onEdit}
               />
               <IconButton
-                icon={ICONS.delete}
+                icon={MAIL.trash}
                 size="sm"
                 label={t("masked.delete", { email: item.email })}
                 disabled={busy}

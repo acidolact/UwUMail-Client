@@ -4,7 +4,6 @@ import type { AccountColor, Address } from "@/backend/types";
 import { initials } from "@/lib/format";
 import { cachedLook, lookOfImage } from "@/lib/pictureLook";
 import { useSenderPicture } from "@/lib/queries";
-
 /** The account dot per colour, from the package's account tokens. */
 export const COLOR_CLASSES: Record<AccountColor, string> = {
   pink: "bg-account-pink",

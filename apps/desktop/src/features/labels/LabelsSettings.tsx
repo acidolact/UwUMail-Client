@@ -1,4 +1,4 @@
-import { Button, Icon, ICONS } from "@uwusuite/design";
+import { Button, Icon } from "@uwusuite/design";
 import { useState } from "react";
 import { backend } from "@/backend/backend";
 import { type AssistLabelLogEntry, type AssistScope, DEVICE_ASSIST_SCOPE } from "@/backend/types";
@@ -19,6 +19,7 @@ import {
   useLabelLogList,
 } from "../assist/useAssist";
 import { LabelJournal } from "./LabelJournal";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /**
  * Settings → Labels: per UwUMail account (its server keeps them) and for this device (the labels
@@ -38,7 +39,7 @@ export function LabelsSettings() {
     <div className="flex flex-col gap-5 py-4">
       <div className="flex gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-pink-tint text-pink">
-          <Icon icon={ICONS.labels} size="lg" />
+          <Icon icon={MAIL.tag} size="lg" />
         </span>
         <div>
           <p className="text-sm font-semibold">{t("labels.settings.title")}</p>
@@ -147,7 +148,7 @@ function ServerLabelLog() {
                     {t("labels.log.open")}
                   </Button>
                   {!entry.undone && (
-                    <Button size="sm" icon={ICONS.undo} busy={busy === entry.id} onClick={() => undo(entry)}>
+                    <Button size="sm" icon={MAIL.undo} busy={busy === entry.id} onClick={() => undo(entry)}>
                       {t("assist.labels.undo")}
                     </Button>
                   )}

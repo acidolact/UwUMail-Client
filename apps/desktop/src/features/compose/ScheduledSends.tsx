@@ -10,6 +10,7 @@ import { useAccounts } from "@/lib/queries";
 import { toast } from "@/state/toasts";
 import { SendLaterDialog } from "./SendLater";
 import { editScheduled, formatSendTime, scheduledKeys, useScheduledSends } from "./scheduled";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** "Scheduled" in the folder list, while mail waits for its time. */
 export function ScheduledNavItem() {
@@ -139,7 +140,7 @@ export function ScheduledList({ sends, busy, onEdit, onStop, onSendNow, onChange
                   {t("scheduled.to", { names: entry.to.map(displayName).join(", ") })}
                 </p>
                 <p className="mt-1 flex items-center gap-1.5 text-[12.5px] font-semibold text-pink-ink">
-                  <Icon icon={ICONS.time} size="xs" className="shrink-0" />
+                  <Icon icon={MAIL.clock} size="xs" className="shrink-0" />
                   {new Date(entry.sendAt).toLocaleString(i18n.language, { dateStyle: "full", timeStyle: "short" })}
                 </p>
                 <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] text-muted">
@@ -153,7 +154,7 @@ export function ScheduledList({ sends, busy, onEdit, onStop, onSendNow, onChange
                 </p>
                 {entry.held && (
                   <p className="mt-1 flex items-start gap-1.5 text-[12px] text-danger-ink">
-                    <Icon icon={ICONS.warning} size="xs" className="mt-px shrink-0" />
+                    <Icon icon={MAIL.warn} size="xs" className="mt-px shrink-0" />
                     <span>
                       {t(entry.held === "unsure" ? "scheduled.heldUnsure" : "scheduled.heldFailed", {
                         reason: entry.heldReason ?? "",
@@ -163,25 +164,25 @@ export function ScheduledList({ sends, busy, onEdit, onStop, onSendNow, onChange
                 )}
                 {entry.retrying && (
                   <p className="mt-1 flex items-center gap-1.5 text-[12px] text-danger-ink">
-                    <Icon icon={ICONS.offline} size="xs" className="shrink-0" />
+                    <Icon icon={MAIL.wifiOff} size="xs" className="shrink-0" />
                     {t("scheduled.retrying", { time: formatSendTime(entry.sendAt) })}
                   </p>
                 )}
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" icon={ICONS.edit} disabled={busy !== null} onClick={() => onEdit(entry)}>
+                <Button size="sm" icon={MAIL.pencilLine} disabled={busy !== null} onClick={() => onEdit(entry)}>
                   {t("scheduled.edit")}
                 </Button>
                 <Button size="sm" icon={ICONS.sendLater} disabled={busy !== null} onClick={() => onChangeTime(entry)}>
                   {t("scheduled.reschedule")}
                 </Button>
-                <Button size="sm" icon={ICONS.send} disabled={busy !== null} onClick={() => onSendNow(entry)}>
+                <Button size="sm" icon={MAIL.plane} disabled={busy !== null} onClick={() => onSendNow(entry)}>
                   {t("scheduled.sendNow")}
                 </Button>
                 <Button
                   size="sm"
                   variant="ghost"
-                  icon={ICONS.undo}
+                  icon={MAIL.undo}
                   busy={busy === entry.id}
                   disabled={busy !== null}
                   onClick={() => onStop(entry)}

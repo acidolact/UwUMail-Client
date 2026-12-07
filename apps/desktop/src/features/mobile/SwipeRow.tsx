@@ -5,6 +5,7 @@ import { mobile } from "@/backend/mobile";
 import { LogoSymbol } from "@/components/ui/Logo";
 import { useT } from "@/i18n";
 import type { SwipeAction } from "@/state/settings";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** Past this share of the row width (but at most THRESHOLD_MAX_PX), letting go runs the action. */
 const THRESHOLD = 0.3;
@@ -25,12 +26,12 @@ const SWALLOW_MS = 350;
 const SLIDE_MS = 200;
 
 const LOOKS: Record<Exclude<SwipeAction, "none">, { icon: IconProps["icon"]; className: string }> = {
-  read: { icon: ICONS.unread, className: "bg-account-sky" },
-  archive: { icon: ICONS.archive, className: "bg-account-mint" },
-  spam: { icon: ICONS.spam, className: "bg-account-coral" },
-  trash: { icon: ICONS.delete, className: "bg-danger" },
-  flag: { icon: ICONS.favorite, className: "bg-account-amber" },
-  snooze: { icon: ICONS.reminder, className: "bg-account-violet" },
+  read: { icon: MAIL.unread, className: "bg-account-sky" },
+  archive: { icon: MAIL.archive, className: "bg-account-mint" },
+  spam: { icon: MAIL.junk, className: "bg-account-coral" },
+  trash: { icon: MAIL.trash, className: "bg-danger" },
+  flag: { icon: MAIL.flag, className: "bg-account-amber" },
+  snooze: { icon: MAIL.bell, className: "bg-account-violet" },
 };
 /** "Spam" in junk takes the mail back out. */
 const NOT_SPAM_LOOK = { icon: ICONS.notSpam, className: "bg-account-mint" };
@@ -159,7 +160,7 @@ export function SwipeRow({
         : side !== "none"
           ? t(`mobile.swipe.${side}`)
           : "";
-  const Glyph = side === "read" && !unread ? ICONS.unread : look?.icon;
+  const Glyph = side === "read" && !unread ? MAIL.unread : look?.icon;
 
   return (
     <div

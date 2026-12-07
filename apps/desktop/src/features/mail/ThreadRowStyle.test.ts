@@ -53,7 +53,7 @@ describe("ThreadRow styles (Apple Mail row)", () => {
     expect(src).toContain("line-clamp-2");
     expect(src).not.toContain('"truncate"');
     expect(src).toContain("fill-warning text-warning");
-    expect(src).toContain("ICONS.next");
+    expect(src).toContain('name="chevR"');
   });
 
   it("puts the quick actions in a flat rounded-md pill", () => {

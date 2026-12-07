@@ -1,14 +1,15 @@
 import clsx from "clsx";
-import { Icon, type IconProps, ICONS } from "@uwusuite/design";
+import { Icon, type IconProps } from "@uwusuite/design";
 import { useT } from "@/i18n";
 import { useUi, type AppSection } from "@/state/ui";
 import { useCalendarsAvailable } from "../calendar/useCalendarData";
 import { useContactsAvailable } from "../contacts/useContactsData";
+import { MAIL } from "@/components/ui/MailIcon";
 
 export const SECTIONS: { id: AppSection; icon: IconProps["icon"] }[] = [
-  { id: "mail", icon: ICONS.mail },
-  { id: "calendar", icon: ICONS.calendar },
-  { id: "contacts", icon: ICONS.contacts },
+  { id: "mail", icon: MAIL.envelope },
+  { id: "calendar", icon: MAIL.calendar },
+  { id: "contacts", icon: MAIL.book },
 ];
 
 /** The sections some account offers besides mail. */

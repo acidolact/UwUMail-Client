@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Button, Icon, type IconProps, ICONS } from "@uwusuite/design";
+import { Button, Icon, type IconProps } from "@uwusuite/design";
 import { AppWordmark } from "@/components/ui/Logo";
 import { useT } from "@/i18n";
 import { addMinutes, localWall, withClock } from "@/lib/calendarDates";
@@ -7,6 +7,7 @@ import { useUi } from "@/state/ui";
 import { CalendarList } from "./CalendarList";
 import { MiniMonth } from "./MiniMonth";
 import { useCalendarUi } from "./state";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** A new event on the day on screen, at the next full hour (or at nine on another day). */
 export function startNewEvent() {
@@ -44,7 +45,7 @@ export function CalendarSidebar({ className, onNavigate }: { className?: string;
       <Button
         variant="primary"
         size="lg"
-        icon={ICONS.add}
+        icon={MAIL.plus}
         onClick={() => {
           onNavigate?.();
           startNewEvent();
@@ -58,7 +59,7 @@ export function CalendarSidebar({ className, onNavigate }: { className?: string;
         <CalendarList />
       </div>
       <div className="flex flex-col gap-0.5 border-t border-hairline pt-3">
-        <SidebarLink icon={ICONS.settings} label={t("nav.settings")} onClick={() => openSettings()} />
+        <SidebarLink icon={MAIL.gear} label={t("nav.settings")} onClick={() => openSettings()} />
       </div>
     </nav>
   );

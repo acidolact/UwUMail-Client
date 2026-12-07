@@ -8,17 +8,18 @@ import { formatSize } from "@/lib/format";
 import { isTnefAttachment } from "@/lib/outlook";
 import { useAttachment } from "@/lib/queries";
 import { AttachmentViewer } from "./AttachmentViewer";
+import { MAIL } from "@/components/ui/MailIcon";
 
 const KIND_ICONS: Record<AttachmentKind, IconProps["icon"]> = {
-  image: ICONS.imageFile,
-  pdf: ICONS.document,
+  image: MAIL.photo,
+  pdf: MAIL.doc,
   text: ICONS.codeFile,
   json: ICONS.codeFile,
   csv: ICONS.spreadsheet,
   audio: ICONS.audioFile,
   video: ICONS.videoFile,
-  calendar: ICONS.calendar,
-  contact: ICONS.contact,
+  calendar: MAIL.calendar,
+  contact: MAIL.person,
   other: ICONS.file,
 };
 
@@ -42,7 +43,7 @@ function Thumbnail({ attachment, onOpen }: { attachment: Attachment; onOpen: () 
           className="size-full object-cover transition-transform group-hover:scale-105"
         />
       ) : (
-        <Icon icon={ICONS.imageFile} size="xl" className="absolute inset-0 m-auto text-muted" />
+        <Icon icon={MAIL.photo} size="xl" className="absolute inset-0 m-auto text-muted" />
       )}
       <span className="t-caption t-nums absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/60 to-transparent px-2 pt-4 pb-1 text-left text-white">
         {formatSize(attachment.size, i18n.language)}
@@ -57,7 +58,7 @@ function Tile({ attachment, onOpen }: { attachment: Attachment; onOpen: () => vo
   const dangerous = isDangerous(attachment.filename);
   // Outlook's packed winmail.dat that couldn't be unpacked (see lib/outlook).
   const packed = !dangerous && isTnefAttachment(attachment);
-  const Glyph = dangerous ? ICONS.warning : packed ? ICONS.archiveFile : KIND_ICONS[kind];
+  const Glyph = dangerous ? MAIL.warn : packed ? ICONS.archiveFile : KIND_ICONS[kind];
   return (
     <button
       type="button"
@@ -105,7 +106,7 @@ export function AttachmentTiles({ attachments, sender }: { attachments: Attachme
   return (
     <footer className="flex flex-col gap-1.5 pt-1">
       <p className="t-secondary t-w-600 t-nums flex items-center gap-1.5 text-muted">
-        <Icon icon={ICONS.attachment} size="xs" />
+        <Icon icon={MAIL.paperclip} size="xs" />
         {t("reader.attachments", { count: visible.length })}
       </p>
       <ul className="flex flex-wrap items-end gap-2">

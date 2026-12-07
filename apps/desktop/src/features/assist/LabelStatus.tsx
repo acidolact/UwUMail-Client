@@ -10,6 +10,7 @@ import {
   useRowLabelLog,
   useScopeOf,
 } from "./useAssist";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** A label put on a mail by itself: which, by whom and when. */
 interface Mark {
@@ -78,12 +79,7 @@ function StatusIcon({
 function Failed({ onClick }: { onClick: (event: React.MouseEvent) => void }) {
   const { t } = useT();
   return (
-    <StatusIcon
-      icon={ICONS.warning}
-      text={t("assist.labels.row.failed")}
-      className="text-warning-ink"
-      onClick={onClick}
-    />
+    <StatusIcon icon={MAIL.warn} text={t("assist.labels.row.failed")} className="text-warning-ink" onClick={onClick} />
   );
 }
 
@@ -148,7 +144,7 @@ function SetBy({
   });
   return (
     <StatusIcon
-      icon={byAi ? ICONS.ai : ICONS.automatic}
+      icon={byAi ? MAIL.summary : ICONS.automatic}
       text={[onlyAi ? t("assist.labels.byAssistant") : t("labels.chip.automatic"), ...lines].join("\n")}
       className="text-pink"
       onClick={onClick}
@@ -181,7 +177,7 @@ export function ThreadLabelStatus({
   }
   if (data?.state === "waiting") {
     return (
-      <StatusIcon icon={ICONS.pending} text={t("assist.labels.row.waiting")} className="text-muted" onClick={onClick} />
+      <StatusIcon icon={MAIL.clock} text={t("assist.labels.row.waiting")} className="text-muted" onClick={onClick} />
     );
   }
   const accountId = thread.accountIds[0];

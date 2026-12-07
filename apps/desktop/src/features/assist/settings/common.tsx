@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
-import { Icon, IconButton, ICONS, TextInput } from "@uwusuite/design";
+import { Icon, IconButton, TextInput } from "@uwusuite/design";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { backend } from "@/backend/backend";
 import type { AssistProbeInput } from "@/backend/types";
 import { useT } from "@/i18n";
 import { useAssistScope } from "../useAssist";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** A part of the assistant's settings: a small heading, what it is about, and its content. */
 export function Section({
@@ -35,7 +36,7 @@ export function Section({
 
 /** A quiet note, or a warning. */
 export function Note({ tone = "info", children }: { tone?: "info" | "warning"; children: ReactNode }) {
-  const Glyph = tone === "warning" ? ICONS.warning : ICONS.info;
+  const Glyph = tone === "warning" ? MAIL.warn : MAIL.info;
   return (
     <div
       className={clsx(
@@ -154,7 +155,7 @@ export function ModelInput({
       </datalist>
       {canList && (
         <IconButton
-          icon={ICONS.expand}
+          icon={MAIL.chevD}
           size="sm"
           label={t("assist.providers.pickModel", { field: label })}
           aria-haspopup="listbox"

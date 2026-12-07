@@ -1,4 +1,4 @@
-import { Button, Icon, ICONS } from "@uwusuite/design";
+import { Button, Icon } from "@uwusuite/design";
 import clsx from "clsx";
 import { useState } from "react";
 import { backend } from "@/backend/backend";
@@ -7,6 +7,7 @@ import { LogoSymbol } from "@/components/ui/Logo";
 import { useT } from "@/i18n";
 import { toast } from "@/state/toasts";
 import { notesFor, useUpdates } from "@/state/updates";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** Nyu's quiet note that a new version is downloaded and ready. */
 export function UpdateHint() {
@@ -39,7 +40,7 @@ export function UpdateHint() {
                 >
                   {t("update.whatsNew")}
                   <Icon
-                    icon={ICONS.expand}
+                    icon={MAIL.chevD}
                     size="xs"
                     className={clsx("transition-transform", showNotes && "rotate-180")}
                   />

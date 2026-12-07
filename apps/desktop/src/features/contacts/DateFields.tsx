@@ -1,4 +1,4 @@
-import { IconButton, ICONS, Select, TextInput } from "@uwusuite/design";
+import { IconButton, Select, TextInput } from "@uwusuite/design";
 import { useId, useState } from "react";
 import type { BirthdayReminder } from "@/backend/types";
 import { useT } from "@/i18n";
@@ -14,6 +14,7 @@ import {
 } from "@/lib/birthdays";
 import { todayKey } from "@/lib/calendarDates";
 import { formatBirthday } from "./format";
+import { MAIL } from "@/components/ui/MailIcon";
 
 interface Parts {
   day: string;
@@ -119,7 +120,7 @@ export function DayField({
         />
         {(parts.day || parts.month || parts.year) && (
           <IconButton
-            icon={ICONS.close}
+            icon={MAIL.xmark}
             size="sm"
             label={clearLabel}
             onClick={() => change({ day: "", month: "", year: "" })}

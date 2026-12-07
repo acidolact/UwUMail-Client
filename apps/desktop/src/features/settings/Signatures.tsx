@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Button, Icon, IconButton, ICONS, Select, Tag } from "@uwusuite/design";
+import { Button, Icon, IconButton, Select, Tag } from "@uwusuite/design";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { BackendError, backend } from "@/backend/backend";
 import type { AccountDomainSignatures, Identity, Signature } from "@/backend/types";
@@ -35,6 +35,7 @@ import { signaturesChangedHere, useAccountSync } from "@/state/accountSync";
 import { useUi } from "@/state/ui";
 import { Row } from "./Row";
 import { SignatureEditor } from "./SignatureEditor";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /**
  * Without a sync account. One array for every render: a selector that returns a new `[]` each time
@@ -59,7 +60,7 @@ function asSignature(id: string, signature: SignatureText | null): Signature {
 function Note({ children }: { children: ReactNode }) {
   return (
     <p className="flex gap-2 rounded-2xl bg-canvas px-3 py-2 text-[13px] text-muted">
-      <Icon icon={ICONS.info} className="mt-0.5 shrink-0" />
+      <Icon icon={MAIL.info} className="mt-0.5 shrink-0" />
       <span>{children}</span>
     </p>
   );
@@ -509,13 +510,13 @@ function AddressSignatures({ identities, allowAdd }: { identities: Identity[]; a
                     {signature.forReplies && <Tag tone="pink">{t("settings.signatureDefaultReplies")}</Tag>}
                     {unsynced.includes(signature.id) && <Tag tone="pink">{t("settings.signatureLocalOnly")}</Tag>}
                     <IconButton
-                      icon={ICONS.edit}
+                      icon={MAIL.pencilLine}
                       size="sm"
                       label={t("settings.editSignature", { name: signature.name })}
                       onClick={() => setEditing(signature)}
                     />
                     <IconButton
-                      icon={ICONS.delete}
+                      icon={MAIL.trash}
                       size="sm"
                       label={t("settings.deleteSignature", { name: signature.name })}
                       onClick={() => void backend().deleteSignature(signature.id).then(refresh, failed)}
@@ -537,7 +538,7 @@ function AddressSignatures({ identities, allowAdd }: { identities: Identity[]; a
             <Button
               size="sm"
               variant="ghost"
-              icon={ICONS.add}
+              icon={MAIL.plus}
               className="self-start"
               disabled={!email}
               onClick={() =>

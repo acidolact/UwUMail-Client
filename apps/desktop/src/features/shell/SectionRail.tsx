@@ -1,11 +1,12 @@
 import clsx from "clsx";
-import { Icon, IconButton, ICONS, NavIndicator, Tooltip } from "@uwusuite/design";
+import { Icon, IconButton, NavIndicator, Tooltip } from "@uwusuite/design";
 import { Avatar } from "@/components/ui/Avatar";
 import { useT } from "@/i18n";
 import { accountLabel } from "@/lib/accountLabel";
 import { useFolders, useVisibleAccounts } from "@/lib/queries";
 import { useUi } from "@/state/ui";
 import { SECTIONS, useAvailableSections } from "./AppSwitch";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** At most this many mailboxes get their own avatar; the rest are in the sidebar. */
 const MAX_AVATARS = 4;
@@ -64,7 +65,7 @@ export function SectionRail({ className }: { className?: string }) {
 
       <span className="flex-1" />
 
-      <IconButton icon={ICONS.settings} label={t("nav.settings")} onClick={() => openSettings()} />
+      <IconButton icon={MAIL.gear} label={t("nav.settings")} onClick={() => openSettings()} />
       {topLevel.slice(0, MAX_AVATARS).map((account) => {
         const active = section === "mail" && view.kind === "folder" && view.accountId === account.id;
         const label = accountLabel(account);
@@ -85,7 +86,7 @@ export function SectionRail({ className }: { className?: string }) {
           </Tooltip>
         );
       })}
-      <IconButton icon={ICONS.add} label={t("nav.addAccount")} size="sm" onClick={() => setAddAccountOpen(true)} />
+      <IconButton icon={MAIL.plus} label={t("nav.addAccount")} size="sm" onClick={() => setAddAccountOpen(true)} />
     </nav>
   );
 }

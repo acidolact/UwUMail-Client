@@ -16,6 +16,7 @@ import { requestMove } from "../mail/selection";
 import { requestSnooze } from "../mail/snooze";
 import { SEARCH_INPUT_ID } from "../mail/MailSearch";
 import { switchWorkspace, WORKSPACE_ICONS, WORKSPACE_KEYS, workspaceName } from "../workspaces/workspaces";
+import { MAIL } from "@/components/ui/MailIcon";
 
 export interface Command {
   id: string;
@@ -62,21 +63,21 @@ export function buildCommands(
     {
       id: "compose",
       title: t("shortcuts.compose"),
-      icon: ICONS.compose,
+      icon: MAIL.compose,
       keys: ["c"],
       run: () => ui.openCompose({ mode: "new" }),
     },
     {
       id: "search",
       title: t("shortcuts.search"),
-      icon: ICONS.search,
+      icon: MAIL.search,
       keys: ["/"],
       run: () => document.getElementById(SEARCH_INPUT_ID)?.focus(),
     },
     {
       id: "reply",
       title: t("shortcuts.reply"),
-      icon: ICONS.reply,
+      icon: MAIL.reply,
       keys: ["r"],
       needsThread: true,
       run: withThread((thread) => ui.openCompose({ mode: "reply", source: latest(thread) })),
@@ -84,7 +85,7 @@ export function buildCommands(
     {
       id: "replyAll",
       title: t("shortcuts.replyAll"),
-      icon: ICONS.replyAll,
+      icon: MAIL.replyAll,
       keys: ["a"],
       needsThread: true,
       run: withThread((thread) => ui.openCompose({ mode: "replyAll", source: latest(thread) })),
@@ -92,7 +93,7 @@ export function buildCommands(
     {
       id: "forward",
       title: t("shortcuts.forward"),
-      icon: ICONS.forward,
+      icon: MAIL.forward,
       keys: ["f"],
       needsThread: true,
       run: withThread((thread) => ui.openCompose({ mode: "forward", source: latest(thread) })),
@@ -100,7 +101,7 @@ export function buildCommands(
     {
       id: "archive",
       title: t("shortcuts.archive"),
-      icon: ICONS.archive,
+      icon: MAIL.archive,
       keys: ["e"],
       needsThread: true,
       run: withThread(async (thread) => {
@@ -113,7 +114,7 @@ export function buildCommands(
     {
       id: "trash",
       title: t("shortcuts.trash"),
-      icon: ICONS.delete,
+      icon: MAIL.trash,
       keys: ["#", "Delete"],
       needsThread: true,
       // In the trash this deletes for good, after Nyu asked.
@@ -124,7 +125,7 @@ export function buildCommands(
     {
       id: "move",
       title: t("shortcuts.move"),
-      icon: ICONS.move,
+      icon: MAIL.folder,
       keys: ["v"],
       needsThread: true,
       run: withThread((thread) => requestMove(thread.messages, () => ui.selectThread(null))),
@@ -132,7 +133,7 @@ export function buildCommands(
     {
       id: "snooze",
       title: t("shortcuts.snooze"),
-      icon: ICONS.reminder,
+      icon: MAIL.bell,
       keys: ["b"],
       needsThread: true,
       run: withThread((thread) => requestSnooze(thread.messages, () => ui.selectThread(null))),
@@ -140,7 +141,7 @@ export function buildCommands(
     {
       id: "label",
       title: t("shortcuts.label"),
-      icon: ICONS.label,
+      icon: MAIL.tag,
       keys: ["l"],
       needsThread: true,
       // The ticked conversations, else the open one.
@@ -153,7 +154,7 @@ export function buildCommands(
     {
       id: "spam",
       title: t("shortcuts.spam"),
-      icon: ICONS.spam,
+      icon: MAIL.junk,
       keys: ["!"],
       needsThread: true,
       run: withThread(async (thread) => {
@@ -189,7 +190,7 @@ export function buildCommands(
     {
       id: "undo",
       title: t("shortcuts.undo"),
-      icon: ICONS.undo,
+      icon: MAIL.undo,
       keys: ["z"],
       run: () => {
         // A deletion on its way already took its row: "z" must not take back an older move instead.
@@ -199,7 +200,7 @@ export function buildCommands(
     {
       id: "flag",
       title: t("shortcuts.flag"),
-      icon: ICONS.favorite,
+      icon: MAIL.flag,
       keys: ["s"],
       needsThread: true,
       run: withThread(async (thread) => {
@@ -210,7 +211,7 @@ export function buildCommands(
     {
       id: "unread",
       title: t("shortcuts.unread"),
-      icon: ICONS.unread,
+      icon: MAIL.unread,
       keys: ["u"],
       needsThread: true,
       run: withThread(async (thread) => {
@@ -222,7 +223,7 @@ export function buildCommands(
     {
       id: "markAllRead",
       title: t("shortcuts.markAllRead"),
-      icon: ICONS.done,
+      icon: MAIL.check,
       keys: ["shift+i"],
       run: () => markAllRead(client, viewScope(client, useUi.getState().view)),
     },
@@ -230,28 +231,28 @@ export function buildCommands(
       id: "inbox",
       // With workspaces on, the inbox only holds the open workspace's mail.
       title: settings.workspaces ? t("shortcuts.goInbox") : t("nav.unified"),
-      icon: settings.workspaces ? ICONS.inbox : ICONS.allMailboxes,
+      icon: settings.workspaces ? MAIL.inbox : ICONS.allMailboxes,
       keys: ["g i"],
       run: () => ui.setView({ kind: "unified", role: "inbox" }),
     },
     {
       id: "goSent",
       title: t("shortcuts.goSent"),
-      icon: ICONS.send,
+      icon: MAIL.plane,
       keys: ["g s"],
       run: () => ui.setView({ kind: "unified", role: "sent" }),
     },
     {
       id: "goDrafts",
       title: t("shortcuts.goDrafts"),
-      icon: ICONS.drafts,
+      icon: MAIL.doc,
       keys: ["g d"],
       run: () => ui.setView({ kind: "unified", role: "drafts" }),
     },
     {
       id: "goFlagged",
       title: t("shortcuts.goFlagged"),
-      icon: ICONS.favorite,
+      icon: MAIL.flag,
       keys: ["g f"],
       run: () => ui.setView({ kind: "unified", role: "flagged" }),
     },
@@ -260,7 +261,7 @@ export function buildCommands(
           {
             id: "goCalendar",
             title: t("shortcuts.goCalendar"),
-            icon: ICONS.calendar,
+            icon: MAIL.calendar,
             keys: ["g c"],
             run: () => ui.setSection("calendar"),
           },
@@ -291,7 +292,7 @@ export function buildCommands(
           {
             id: "goContacts",
             title: t("shortcuts.goContacts"),
-            icon: ICONS.contacts,
+            icon: MAIL.book,
             // "g p" is the private workspace here.
             keys: ["g k"],
             run: () => ui.setSection("contacts"),
@@ -330,7 +331,7 @@ export function buildCommands(
       icon: document.documentElement.dataset.theme === "dark" ? ICONS.lightTheme : ICONS.darkTheme,
       run: () => settings.update({ theme: document.documentElement.dataset.theme === "dark" ? "light" : "dark" }),
     },
-    { id: "settings", title: t("nav.settings"), icon: ICONS.settings, keys: ["mod+,"], run: () => ui.openSettings() },
+    { id: "settings", title: t("nav.settings"), icon: MAIL.gear, keys: ["mod+,"], run: () => ui.openSettings() },
     {
       id: "shortcuts",
       title: t("settings.shortcuts"),

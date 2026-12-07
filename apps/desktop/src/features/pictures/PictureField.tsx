@@ -7,6 +7,7 @@ import { useT } from "@/i18n";
 import { useMediaQuery } from "@/lib/device";
 import { firstPictureFile, type Crop, type Picture } from "@/lib/pictures";
 import { PictureCropDialog } from "./PictureCropDialog";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** Phones and tablets, where a file input can open the camera. */
 const TOUCH_QUERY = "(pointer: coarse)";
@@ -157,7 +158,7 @@ export function PictureField({
           )}
           {extra?.(setFile)}
           {hasPicture && (
-            <Button size="sm" variant="ghost" icon={ICONS.delete} disabled={busy} onClick={onRemove}>
+            <Button size="sm" variant="ghost" icon={MAIL.trash} disabled={busy} onClick={onRemove}>
               {t("picture.remove")}
             </Button>
           )}

@@ -1,4 +1,4 @@
-import { Button, Field, IconButton, ICONS, Select, TextInput } from "@uwusuite/design";
+import { Button, Field, IconButton, Select, TextInput } from "@uwusuite/design";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type {
   ContactEmail,
@@ -19,6 +19,7 @@ import { hasName, inputFrom } from "./format";
 import { useContactsUi, type ContactEditorRequest } from "./state";
 import { useAddressBooks, useContactActions } from "./useContactsData";
 import { useContactPhoto } from "./useContactPhoto";
+import { MAIL } from "@/components/ui/MailIcon";
 
 const KINDS: ContactKind[] = ["home", "work", "other"];
 const PHONE_KINDS: ContactPhone["kind"][] = ["mobile", "home", "work", "other"];
@@ -330,7 +331,7 @@ function EditorDialog({ request, onClose }: { request: ContactEditorRequest | nu
             {contact && (
               <Button
                 variant="danger"
-                icon={ICONS.delete}
+                icon={MAIL.trash}
                 onClick={() => {
                   onClose();
                   useContactsUi.getState().askDelete(contact);
@@ -410,7 +411,7 @@ function Rows<T>({
             {render(item, (changed) => onChange(items.map((old, i) => (i === index ? changed : old))))}
           </div>
           <IconButton
-            icon={ICONS.close}
+            icon={MAIL.xmark}
             size="sm"
             label={t("contacts.removeEntry")}
             onClick={() => onChange(items.filter((_, i) => i !== index))}
@@ -421,7 +422,7 @@ function Rows<T>({
       <Button
         variant="ghost"
         size="sm"
-        icon={ICONS.add}
+        icon={MAIL.plus}
         onClick={() => {
           onChange([...items, blank()]);
           setAdded((count) => count + 1);

@@ -1,9 +1,10 @@
 import clsx from "clsx";
-import { Icon, ICONS } from "@uwusuite/design";
+import { Icon } from "@uwusuite/design";
 import { useState } from "react";
 import type { ContactRecord } from "@/backend/types";
 import { Avatar } from "@/components/ui/Avatar";
 import { useContactPhoto } from "./useContactPhoto";
+import { MAIL } from "@/components/ui/MailIcon";
 
 const SIZES = {
   list: "size-9",
@@ -35,7 +36,7 @@ export function ContactAvatar({ contact, size = "list" }: { contact: ContactReco
         aria-hidden
         className={clsx("grid shrink-0 place-items-center rounded-full bg-pink-tint text-pink-ink", SIZES[size])}
       >
-        <Icon icon={ICONS.people} size={size === "lg" ? "xl" : "sm"} />
+        <Icon icon={MAIL.people} size={size === "lg" ? "xl" : "sm"} />
       </span>
     );
   }

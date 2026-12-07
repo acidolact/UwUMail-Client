@@ -1,4 +1,4 @@
-import { Icon, ICONS, Select } from "@uwusuite/design";
+import { Icon, Select } from "@uwusuite/design";
 import { useEffect, useState } from "react";
 import { i18n, useT } from "@/i18n";
 import { sinceText } from "@/lib/format";
@@ -7,6 +7,7 @@ import type { SyncStatus } from "@/lib/settingsSyncQueue";
 import { useAccountSync } from "@/state/accountSync";
 import { useSettings } from "@/state/settings";
 import { Row } from "./Row";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** Re-renders now and then, so "2 min ago" keeps up. */
 function useNow(everyMs: number): number {
@@ -46,7 +47,7 @@ function StatusLine({ status, email }: { status: SyncStatus | null; email: strin
             : "flex items-center gap-1.5 text-[13px] text-muted"
         }
       >
-        <Icon icon={ICONS.refresh} size="xs" className={status?.phase === "syncing" ? "animate-spin" : ""} />
+        <Icon icon={MAIL.refresh} size="xs" className={status?.phase === "syncing" ? "animate-spin" : ""} />
         {text}
       </p>
       {status && status.refused > 0 && (

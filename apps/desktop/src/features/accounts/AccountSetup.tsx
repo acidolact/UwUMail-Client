@@ -21,6 +21,7 @@ import { useSettings, type Workspace } from "@/state/settings";
 import { WorkspacePicker } from "../workspaces/WorkspaceSettings";
 import { switchWorkspace } from "../workspaces/workspaces";
 import { AppPasswordNameField, useAppPasswordName } from "./UwumailLogin";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** The servers a sign-in leads to, as the form would use them right now. */
 export interface SignInServers {
@@ -382,9 +383,9 @@ export function AccountSetup({ preset, onDone, footer, onDirtyChange }: AccountS
             <p className="truncate text-[14px] font-bold">{email}</p>
             <p className="flex items-center gap-1.5 text-[12.5px] text-muted">
               {settings.source === "guess" ? (
-                <Icon icon={ICONS.info} size="xs" className="shrink-0" />
+                <Icon icon={MAIL.info} size="xs" className="shrink-0" />
               ) : (
-                <Icon icon={ICONS.success} size="xs" className="shrink-0 text-success-ink" />
+                <Icon icon={MAIL.checkCircle} size="xs" className="shrink-0 text-success-ink" />
               )}
               {settings.source === "guess" && !settings.jmap
                 ? t("account.guessed")
@@ -411,7 +412,7 @@ export function AccountSetup({ preset, onDone, footer, onDirtyChange }: AccountS
 
       {settings.viaMx && !provider && (
         <p role="note" className="flex gap-2 rounded-2xl bg-warning-tint px-4 py-3 text-[13px] text-warning-ink">
-          <Icon icon={ICONS.warning} className="mt-0.5 shrink-0" />
+          <Icon icon={MAIL.warn} className="mt-0.5 shrink-0" />
           <span>
             <strong className="block break-all">{t("account.server", { host: settings.viaMx })}</strong>
             {t("account.serverViaMx")}
@@ -465,10 +466,7 @@ export function AccountSetup({ preset, onDone, footer, onDirtyChange }: AccountS
                 aria-expanded={showSharedMailbox}
                 className="flex items-center gap-1.5 self-start text-[13px] font-semibold text-muted hover:text-ink"
               >
-                <Icon
-                  icon={ICONS.expand}
-                  className={clsx("transition-transform", !showSharedMailbox && "-rotate-90")}
-                />
+                <Icon icon={MAIL.chevD} className={clsx("transition-transform", !showSharedMailbox && "-rotate-90")} />
                 {t("account.sharedMailbox")}
               </button>
               {showSharedMailbox && (
@@ -600,7 +598,7 @@ export function AccountSetup({ preset, onDone, footer, onDirtyChange }: AccountS
             aria-expanded={showServers}
             className="flex items-center gap-1.5 self-start text-[13px] font-semibold text-muted hover:text-ink"
           >
-            <Icon icon={ICONS.expand} className={clsx("transition-transform", !showServers && "-rotate-90")} />
+            <Icon icon={MAIL.chevD} className={clsx("transition-transform", !showServers && "-rotate-90")} />
             {t("account.editServers")}
           </button>
           {showServers && (
@@ -657,7 +655,7 @@ export function AccountSetup({ preset, onDone, footer, onDirtyChange }: AccountS
       {consentUrl && (
         <div className="flex flex-col gap-2 rounded-2xl bg-pink-tint/60 px-4 py-3 text-[13px] text-pink-ink">
           <p className="flex gap-2">
-            <Icon icon={ICONS.warning} className="mt-0.5 shrink-0" />
+            <Icon icon={MAIL.warn} className="mt-0.5 shrink-0" />
             <span>
               <strong className="block">{t("account.adminConsentTitle")}</strong>
               {t("account.adminConsentBody")}
@@ -672,7 +670,7 @@ export function AccountSetup({ preset, onDone, footer, onDirtyChange }: AccountS
 
       {cleartext && (
         <p role="alert" className="flex gap-2 rounded-2xl bg-danger-tint px-4 py-3 text-[13px] text-danger-ink">
-          <Icon icon={ICONS.warning} className="mt-0.5 shrink-0" />
+          <Icon icon={MAIL.warn} className="mt-0.5 shrink-0" />
           <span>
             <strong className="block">{t("account.cleartextTitle")}</strong>
             {t("account.cleartextBody")}

@@ -17,6 +17,7 @@ import {
   useAssistScope,
   useLabelLog,
 } from "./useAssist";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** Puts a label's keyword on a mail or takes it off, then shows the change. */
 function useSetKeyword() {
@@ -141,7 +142,7 @@ export function MessageLabels({ message, canEdit }: MessageLabelsProps) {
               aria-label={t("assist.labels.add")}
               className="inline-flex h-6 items-center gap-1 rounded-full border border-dashed border-line px-2 text-[11.5px] font-semibold text-muted hover:border-pink hover:text-pink-ink focus-visible:shadow-focus focus-visible:outline-none"
             >
-              {on.length === 0 ? <Icon icon={ICONS.label} size="xs" /> : <Icon icon={ICONS.add} size="xs" />}
+              {on.length === 0 ? <Icon icon={MAIL.tag} size="xs" /> : <Icon icon={MAIL.plus} size="xs" />}
               {on.length === 0 && t("assist.labels.addShort")}
             </button>
           )}
@@ -224,7 +225,7 @@ function LabelChip({
         {entry &&
           (entry.source === "ai" ? (
             <Icon
-              icon={ICONS.ai}
+              icon={MAIL.summary}
               size="xs"
               className="-ml-1.5 shrink-0 text-pink"
               label={t("assist.labels.byAssistant")}
@@ -253,14 +254,18 @@ function LabelChip({
               onClick={() => setOpen(false)}
               className="ml-auto grid size-6 place-items-center rounded-full text-muted hover:bg-pink-tint hover:text-pink-ink"
             >
-              <Icon icon={ICONS.close} size="xs" />
+              <Icon icon={MAIL.xmark} size="xs" />
             </button>
           </div>
           {label.description && <p className="text-[12.5px] text-muted">{label.description}</p>}
           {entry ? (
             <div className="flex flex-col gap-1 rounded-xl bg-pink-tint/40 px-3 py-2">
               <p className="flex items-center gap-1.5 text-[12px] font-bold text-pink-ink">
-                {entry.source === "ai" ? <Icon icon={ICONS.ai} size="xs" /> : <Icon icon={ICONS.automatic} size="xs" />}
+                {entry.source === "ai" ? (
+                  <Icon icon={MAIL.summary} size="xs" />
+                ) : (
+                  <Icon icon={ICONS.automatic} size="xs" />
+                )}
                 {entry.source === "ai"
                   ? t("assist.labels.byAssistant")
                   : t("labels.chip.bySource", { source: t(`labels.source.${entry.source}`) })}
@@ -277,18 +282,18 @@ function LabelChip({
             </div>
           ) : (
             <p className="flex items-center gap-1.5 text-[12px] text-muted">
-              <Icon icon={ICONS.done} size="xs" />
+              <Icon icon={MAIL.check} size="xs" />
               {t("assist.labels.byHand")}
             </p>
           )}
           {canEdit && (
             <div className="flex flex-wrap gap-1.5 pt-0.5">
               {entry ? (
-                <Button size="sm" variant="primary" icon={ICONS.undo} busy={busy} onClick={undo}>
+                <Button size="sm" variant="primary" icon={MAIL.undo} busy={busy} onClick={undo}>
                   {t("assist.labels.undo")}
                 </Button>
               ) : (
-                <Button size="sm" icon={ICONS.close} onClick={remove}>
+                <Button size="sm" icon={MAIL.xmark} onClick={remove}>
                   {t("assist.labels.remove")}
                 </Button>
               )}

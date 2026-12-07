@@ -12,6 +12,7 @@ import { registrableDomain } from "@/lib/domains";
 import { openCheckedLink, useLinks } from "@/state/links";
 import { useSettings } from "@/state/settings";
 import { toast } from "@/state/toasts";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /**
  * A modal dialog focuses the first focusable element when it opens (here that would be the
@@ -103,7 +104,7 @@ export function LinkFacts({ check }: { check: LinkCheck }) {
             check.lookalike ? "bg-danger-tint text-danger-ink" : "bg-canvas text-muted",
           )}
         >
-          {check.lookalike && <Icon icon={ICONS.warning} className="mt-0.5 shrink-0" />}
+          {check.lookalike && <Icon icon={MAIL.warn} className="mt-0.5 shrink-0" />}
           <span className="min-w-0">
             {t("link.unicodeHost")}:{" "}
             <span className={clsx("font-bold break-all", EXACT)}>{visibleText(check.unicodeHost)}</span>
@@ -112,7 +113,7 @@ export function LinkFacts({ check }: { check: LinkCheck }) {
         </p>
       )}
       {check.userinfo && (
-        <Note tone="danger" icon={ICONS.warning}>
+        <Note tone="danger" icon={MAIL.warn}>
           {t("link.userinfo", { domain })}
         </Note>
       )}
@@ -289,7 +290,7 @@ function LinkQuestion({ check, onDone }: { check: LinkCheck; onDone: () => void 
           </>
         )}
         {!mail && (
-          <Button variant="ghost" icon={ICONS.copy} onClick={() => copyLink(check, t("link.copied"))}>
+          <Button variant="ghost" icon={MAIL.copy} onClick={() => copyLink(check, t("link.copied"))}>
             {t("link.copy")}
           </Button>
         )}

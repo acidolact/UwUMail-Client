@@ -1,5 +1,6 @@
 import clsx from "clsx";
-import { Button, EmptyState, Icon, IconButton, ICONS, Menu as PopupMenu, type MenuItem, Pill } from "@uwusuite/design";
+import { Button, EmptyState, IconButton, ICONS, Menu as PopupMenu, type MenuItem, Pill } from "@uwusuite/design";
+import { MAIL, MailIcon } from "@/components/ui/MailIcon";
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { LabelRef, ListFilter, ThreadSummary } from "@/backend/types";
 import type { SceneName } from "@/components/nyu/scenes";
@@ -271,7 +272,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
             <Button
               size="sm"
               variant="ghost"
-              icon={ICONS.delete}
+              icon={MAIL.junk}
               disabled={emptiable.total === 0}
               onClick={() => useFolderEdit.getState().open({ kind: "empty", folder: emptiable })}
             >
@@ -290,7 +291,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
           )}
           {labelEntries.length > 0 && (
             <IconButton
-              icon={ICONS.labels}
+              icon={MAIL.tag}
               label={groupedByLabel ? t("labels.ungroup") : t("labels.group")}
               active={groupedByLabel}
               className="bg-transparent!"
@@ -299,7 +300,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
             />
           )}
           <IconButton
-            icon={ICONS.refresh}
+            icon={MAIL.refresh}
             label={t("list.refresh")}
             className={clsx("bg-transparent!", refreshing && "[&>svg]:animate-spin")}
             onClick={async () => {
@@ -346,7 +347,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
                   title={entry.label.description || undefined}
                   onClick={() => setLabelFilter(active ? null : { scope: entry.scope, labelId: entry.label.id })}
                 >
-                  <LabelDot color={entry.label.color} />
+                  <LabelDot color={entry.label.color} size={12} />
                   {entry.label.name}
                 </Pill>
               );
@@ -358,53 +359,48 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
               role="toolbar"
               aria-label={t("list.selected", { count: checked.length })}
             >
-              <IconButton
-                icon={ICONS.close}
-                size="sm"
-                label={t("list.clearSelection")}
-                onClick={() => setChecked([])}
-              />
+              <IconButton icon={MAIL.xmark} size="sm" label={t("list.clearSelection")} onClick={() => setChecked([])} />
               <span className="t-strong t-nums min-w-0 flex-1 truncate px-1">
                 {t("list.selected", { count: checked.length })}
               </span>
               <IconButton
-                icon={ICONS.archive}
+                icon={MAIL.archive}
                 size="sm"
                 label={t("reader.archive")}
                 onClick={() => runOnChecked(selection.archive)}
               />
               <IconButton
-                icon={ICONS.delete}
+                icon={info.isTrash ? MAIL.junk : MAIL.trash}
                 size="sm"
                 label={info.isTrash ? t("reader.deleteForever") : t("reader.trash")}
                 onClick={() => runOnChecked(selection.trash)}
               />
               <IconButton
-                icon={ICONS.unread}
+                icon={MAIL.unread}
                 size="sm"
                 label={anyUnread ? t("list.markRead") : t("reader.markUnread")}
                 onClick={() => runOnChecked((ids) => selection.read(ids, anyUnread))}
               />
               <IconButton
-                icon={ICONS.favorite}
+                icon={MAIL.flag}
                 size="sm"
                 label={t("reader.flag")}
                 onClick={() => runOnChecked((ids) => selection.flag(ids, !allFlagged))}
               />
               <IconButton
-                icon={ICONS.move}
+                icon={MAIL.folder}
                 size="sm"
                 label={t("reader.move")}
                 onClick={() => runOnChecked((ids) => selection.move(ids, () => clearTicks(ids)), false)}
               />
               <IconButton
-                icon={ICONS.label}
+                icon={MAIL.tag}
                 size="sm"
                 label={t("labels.pick")}
                 onClick={() => useUi.getState().openLabeling({ threadIds: checked })}
               />
               <IconButton
-                icon={info.isJunk ? ICONS.notSpam : ICONS.spam}
+                icon={info.isJunk ? ICONS.notSpam : MAIL.junk}
                 size="sm"
                 label={info.isJunk ? t("reader.notSpam") : t("reader.spam")}
                 onClick={() => runOnChecked((ids) => selection.spam(ids, !info.isJunk))}
@@ -437,7 +433,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
             title={t("list.error.title")}
             body={t("list.error.body")}
             action={
-              <Button icon={ICONS.refresh} busy={query.isRefetching} onClick={() => void query.refetch()}>
+              <Button icon={MAIL.refresh} busy={query.isRefetching} onClick={() => void query.refetch()}>
                 {t("list.error.retry")}
               </Button>
             }
@@ -451,12 +447,12 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
             body={t(`list.empty.${empty}.body`)}
             action={
               empty === "noAccount" ? (
-                <Button variant="primary" icon={ICONS.add} onClick={() => setAddAccountOpen(true)}>
+                <Button variant="primary" icon={MAIL.plus} onClick={() => setAddAccountOpen(true)}>
                   {t("nav.addAccount")}
                 </Button>
               ) : (
                 empty === "workspace" && (
-                  <Button variant="primary" icon={ICONS.account} onClick={() => openSettings("accounts")}>
+                  <Button variant="primary" icon={MAIL.person} onClick={() => openSettings("accounts")}>
                     {t("workspace.assign")}
                   </Button>
                 )
@@ -522,7 +518,7 @@ function SectionHeading({ entry, count }: { entry: LabelEntry | null; count: num
   const { t } = useT();
   return (
     <h2 className="t-caption-strong sticky top-0 z-[1] flex items-center gap-2 bg-surface px-3 pt-3 pb-1 text-muted">
-      {entry ? <LabelDot color={entry.label.color} /> : <Icon icon={ICONS.label} size="xs" />}
+      {entry ? <LabelDot color={entry.label.color} /> : <MailIcon name="tag" size={12} />}
       <span className="min-w-0 truncate">{entry ? entry.label.name : t("labels.none")}</span>
       <span className="t-secondary t-nums text-faint">{count}</span>
     </h2>

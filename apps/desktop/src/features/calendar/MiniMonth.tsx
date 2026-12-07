@@ -1,10 +1,11 @@
 import clsx from "clsx";
-import { IconButton, ICONS } from "@uwusuite/design";
+import { IconButton } from "@uwusuite/design";
 import { useState } from "react";
 import { useT } from "@/i18n";
 import { addMonths, monthWeeks, startOfWeek, todayKey, type DateKey } from "@/lib/calendarDates";
 import { formatDayLong, formatMonthTitle, formatWeekdayNarrow, weekStart } from "./format";
 import { useCalendarUi } from "./state";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** A small month for jumping to a date. It follows the calendar until its own arrows are used. */
 export function MiniMonth({ onPick }: { onPick?: () => void }) {
@@ -27,13 +28,13 @@ export function MiniMonth({ onPick }: { onPick?: () => void }) {
         <span className="pl-2 text-[13px] font-bold">{formatMonthTitle(month)}</span>
         <span className="flex">
           <IconButton
-            icon={ICONS.previous}
+            icon={MAIL.chevL}
             size="sm"
             label={t("calendar.previousMonth")}
             onClick={() => setShown({ month: addMonths(month, -1), for: date })}
           />
           <IconButton
-            icon={ICONS.next}
+            icon={MAIL.chevR}
             size="sm"
             label={t("calendar.nextMonth")}
             onClick={() => setShown({ month: addMonths(month, 1), for: date })}

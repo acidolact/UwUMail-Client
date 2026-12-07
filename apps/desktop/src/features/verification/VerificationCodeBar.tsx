@@ -7,6 +7,7 @@ import { toast } from "@/state/toasts";
 import { activeCodes, copyToClipboard, formatRemaining, groupCode, secondsLeft } from "./format";
 import type { VerificationCode } from "./types";
 import { useNow } from "./useVerificationCodes";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /**
  * Opens a sign-in link the sender declared (DKIM/DMARC-checked on the server) the way the reader
@@ -42,7 +43,7 @@ function useCopy() {
 }
 
 function CodeIcon({ code, className }: { code: VerificationCode; className?: string }) {
-  const icon = code.kind === "link" ? ICONS.link : code.source === "heuristic" ? ICONS.warning : ICONS.securityCheck;
+  const icon = code.kind === "link" ? ICONS.link : code.source === "heuristic" ? MAIL.warn : ICONS.securityCheck;
   return (
     <Icon
       icon={icon}
@@ -107,7 +108,7 @@ function CodeChip({
       ) : (
         <IconButton
           size="sm"
-          icon={copied ? ICONS.done : ICONS.copy}
+          icon={copied ? MAIL.check : MAIL.copy}
           label={t("codes.copy", { code: groupCode(code.code ?? "") })}
           onClick={onCopy}
         />
@@ -201,7 +202,7 @@ export function ReaderCodeHint({ code, className }: { code: VerificationCode; cl
         ) : (
           <IconButton
             size="sm"
-            icon={copied === code.id ? ICONS.done : ICONS.copy}
+            icon={copied === code.id ? MAIL.check : MAIL.copy}
             label={t("codes.copy", { code: groupCode(code.code ?? "") })}
             onClick={() => void copy(code)}
           />

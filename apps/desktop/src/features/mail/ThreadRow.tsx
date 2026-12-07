@@ -2,6 +2,7 @@ import clsx from "clsx";
 import { Icon, type IconProps, ICONS } from "@uwusuite/design";
 import type { Account, ThreadSummary } from "@/backend/types";
 import { Avatar } from "@/components/ui/Avatar";
+import { MAIL, MailIcon } from "@/components/ui/MailIcon";
 import { useT } from "@/i18n";
 import { displayName, formatListDate } from "@/lib/format";
 import type { useThreadActions } from "@/lib/queries";
@@ -155,7 +156,7 @@ export function ThreadRow({
         <Avatar address={lead} size={compact ? "sm" : variant === "pro" ? "list" : "md"} />
         {checked && (
           <span className="absolute inset-0 grid place-items-center rounded-full bg-pink-solid text-on-pink">
-            <Icon icon={ICONS.done} />
+            <MailIcon name="check" size={16} />
           </span>
         )}
       </span>
@@ -181,19 +182,19 @@ export function ThreadRow({
             )}
           </span>
           <span className="flex shrink-0 items-center gap-1.5 self-center transition-opacity group-hover:opacity-0">
-            {thread.hasAttachments && <Icon icon={ICONS.attachment} size="xs" className={sel ? onSel : "text-muted"} />}
+            {thread.hasAttachments && <MailIcon name="paperclip" size={12} className={sel ? onSel : "text-muted"} />}
             {thread.flagged && (
-              <Icon
-                icon={ICONS.favorite}
-                size="xs"
+              <MailIcon
+                name="flag"
+                size={12}
                 className={sel ? "fill-current text-on-pink" : "fill-warning text-warning"}
               />
             )}
-            {snoozedUntil && <Icon icon={ICONS.reminder} size="xs" className={sel ? onSel : "text-pink-ink"} />}
+            {snoozedUntil && <MailIcon name="bell" size={12} className={sel ? onSel : "text-pink-ink"} />}
             <span className={clsx("t-secondary t-nums", sel ? onSel : snoozedUntil ? "text-pink-ink" : "text-muted")}>
               {date}
             </span>
-            <Icon icon={ICONS.next} size="xs" className={clsx("-ml-0.5", sel ? onSel : "text-faint")} />
+            <MailIcon name="chevR" size={12} className={clsx("-ml-0.5", sel ? onSel : "text-faint")} />
           </span>
         </span>
 
@@ -227,31 +228,31 @@ export function ThreadRow({
           )}
         >
           <QuickAction
-            icon={ICONS.archive}
+            icon={MAIL.archive}
             label={t("reader.archive")}
             compact={compact}
             onClick={() => void actions.archive(thread)}
           />
           <QuickAction
-            icon={inJunk ? ICONS.notSpam : ICONS.spam}
+            icon={inJunk ? ICONS.notSpam : MAIL.junk}
             label={inJunk ? t("reader.notSpam") : t("reader.spam")}
             compact={compact}
             onClick={() => void actions.spam(thread, !inJunk)}
           />
           <QuickAction
-            icon={ICONS.delete}
+            icon={inTrash ? MAIL.junk : MAIL.trash}
             label={inTrash ? t("reader.deleteForever") : t("reader.trash")}
             compact={compact}
             onClick={() => void actions.trash(thread)}
           />
           <QuickAction
-            icon={unread ? ICONS.unread : ICONS.mail}
+            icon={unread ? MAIL.unread : MAIL.envelope}
             label={unread ? t("list.markRead") : t("reader.markUnread")}
             compact={compact}
             onClick={() => void actions.toggleRead(thread)}
           />
           <QuickAction
-            icon={ICONS.favorite}
+            icon={MAIL.flag}
             label={thread.flagged ? t("reader.unflag") : t("reader.flag")}
             active={thread.flagged}
             compact={compact}

@@ -1,4 +1,4 @@
-import { Icon, ICONS } from "@uwusuite/design";
+import { Icon } from "@uwusuite/design";
 import { useMemo, useState } from "react";
 import type { Folder } from "@/backend/types";
 import { Dialog } from "@/components/ui/Dialog";
@@ -6,6 +6,7 @@ import { useT } from "@/i18n";
 import { useFolders } from "@/lib/queries";
 import { buildFolderTree, type FolderNode } from "@/features/mail/folderTree";
 import { folderIcon, folderLabel } from "@/features/mail/view";
+import { MAIL } from "@/components/ui/MailIcon";
 
 function flatten(nodes: FolderNode[]): FolderNode[] {
   return nodes.flatMap((node) => [node, ...flatten(node.children)]);
@@ -51,7 +52,7 @@ function FolderChoices({ accountId, onPick }: { accountId: string; onPick: (fold
     <div className="flex flex-col gap-2 px-4 pb-4">
       <div className="relative">
         <Icon
-          icon={ICONS.search}
+          icon={MAIL.search}
           className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted"
         />
         <input

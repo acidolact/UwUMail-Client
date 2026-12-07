@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Button, Field, Icon, ICONS, Segmented, TextInput, Toggle } from "@uwusuite/design";
+import { Button, Field, Icon, Segmented, TextInput, Toggle } from "@uwusuite/design";
 import { useEffect, useState } from "react";
 import type { Account } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
@@ -13,6 +13,7 @@ import { useSettings, type Workspace } from "@/state/settings";
 import { toast } from "@/state/toasts";
 import { useWorkspaceName, WORKSPACE_ICONS } from "./workspaces";
 import { accountLabel, hasOwnName } from "@/lib/accountLabel";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** Private | Business for one mailbox. */
 export function WorkspacePicker({
@@ -112,7 +113,7 @@ function WorkspaceSetup({
                   )}
                   aria-hidden
                 >
-                  {checked && <Icon icon={ICONS.done} size="xs" />}
+                  {checked && <Icon icon={MAIL.check} size="xs" />}
                 </span>
                 <AccountDot color={account.color} />
                 <span className="min-w-0 flex-1">

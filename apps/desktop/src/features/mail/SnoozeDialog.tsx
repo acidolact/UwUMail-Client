@@ -1,4 +1,4 @@
-import { Button, Field, Icon, ICONS, TextInput } from "@uwusuite/design";
+import { Button, Field, Icon, TextInput } from "@uwusuite/design";
 import { useState } from "react";
 import { Dialog } from "@/components/ui/Dialog";
 import { useT } from "@/i18n";
@@ -6,6 +6,7 @@ import { fromLocalInput, toLocalInput } from "@/lib/sendLater";
 import { snoozePresets } from "@/lib/snooze";
 import { type SnoozeRequest, useUi } from "@/state/ui";
 import { useSnooze } from "./snooze";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** "Snooze until…": a quick choice, or any later date and time. */
 export function SnoozeDialog() {
@@ -54,7 +55,7 @@ function SnoozeForm({ request, onClose }: { request: SnoozeRequest; onClose: () 
               onClick={() => pick(at)}
               className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-[13.5px] hover:bg-pink-tint/60 focus-visible:bg-pink-tint/60 focus-visible:outline-none"
             >
-              <Icon icon={ICONS.time} className="shrink-0 text-muted" />
+              <Icon icon={MAIL.clock} className="shrink-0 text-muted" />
               <span className="min-w-0 flex-1 truncate font-semibold">{t(`snooze.preset.${preset}`)}</span>
               <span className="shrink-0 text-[12.5px] text-muted">{format(at)}</span>
             </button>

@@ -1,5 +1,6 @@
-import { type IconProps, ICONS } from "@uwusuite/design";
+import type { IconProps } from "@uwusuite/design";
 import type { Account, Folder, FolderRole, MailboxView } from "@/backend/types";
+import { MAIL } from "@/components/ui/MailIcon";
 import { useT } from "@/i18n";
 import { useAccounts, useFolders } from "@/lib/queries";
 import { isSnoozedFolder } from "@/lib/snooze";
@@ -8,20 +9,20 @@ import { useLabelDirectory } from "../labels/useLabels";
 import { useWorkspaceName } from "../workspaces/workspaces";
 
 export const ROLE_ICONS: Record<FolderRole, IconProps["icon"]> = {
-  inbox: ICONS.inbox,
-  drafts: ICONS.drafts,
-  sent: ICONS.send,
-  archive: ICONS.archive,
-  junk: ICONS.spam,
-  trash: ICONS.delete,
+  inbox: MAIL.inbox,
+  drafts: MAIL.doc,
+  sent: MAIL.plane,
+  archive: MAIL.archive,
+  junk: MAIL.junk,
+  trash: MAIL.trash,
 };
 
 export const UNIFIED_ICONS = {
-  inbox: ICONS.allMailboxes,
-  unread: ICONS.unread,
-  flagged: ICONS.favorite,
-  drafts: ICONS.drafts,
-  sent: ICONS.send,
+  inbox: MAIL.inbox,
+  unread: MAIL.unread,
+  flagged: MAIL.flag,
+  drafts: MAIL.doc,
+  sent: MAIL.plane,
 } as const;
 
 /** A folder's name as the app shows it: the roles and the Snoozed folder in the app's language. */
@@ -32,7 +33,7 @@ export function folderLabel(folder: Folder, t: (key: string) => string): string 
 
 export function folderIcon(folder: Folder): IconProps["icon"] {
   if (folder.role) return ROLE_ICONS[folder.role];
-  return isSnoozedFolder(folder) ? ICONS.reminder : ICONS.folder;
+  return isSnoozedFolder(folder) ? MAIL.bell : MAIL.folder;
 }
 
 export function sameView(a: MailboxView, b: MailboxView): boolean {

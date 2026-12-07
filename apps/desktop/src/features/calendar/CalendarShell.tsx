@@ -16,6 +16,7 @@ import { MonthView } from "./MonthView";
 import { useCalendarUi, type CalendarView } from "./state";
 import { TimeGrid } from "./TimeGrid";
 import { useCalendars, useOccurrences, visibleDays } from "./useCalendarData";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** Wide enough for the sidebar beside the grid. */
 const ROOM_FOR_SIDEBAR = "(min-width: 1100px)";
@@ -152,8 +153,8 @@ function DesktopCalendar() {
             {t("calendar.today")}
           </Button>
           <span className="flex">
-            <IconButton icon={ICONS.previous} label={t(`calendar.previous.${view}`)} onClick={() => step(-1)} />
-            <IconButton icon={ICONS.next} label={t(`calendar.next.${view}`)} onClick={() => step(1)} />
+            <IconButton icon={MAIL.chevL} label={t(`calendar.previous.${view}`)} onClick={() => step(-1)} />
+            <IconButton icon={MAIL.chevR} label={t(`calendar.next.${view}`)} onClick={() => step(1)} />
           </span>
           <h1
             className="min-w-0 flex-1 truncate text-[20px] leading-tight font-extrabold tracking-[-0.01em]"
@@ -167,7 +168,7 @@ function DesktopCalendar() {
             onChange={setView}
             options={GRID_VIEWS.map((option) => ({ value: option, label: t(`calendar.views.${option}`) }))}
           />
-          {!room && <IconButton icon={ICONS.add} label={t("calendar.newEvent")} onClick={startNewEvent} />}
+          {!room && <IconButton icon={MAIL.plus} label={t("calendar.newEvent")} onClick={startNewEvent} />}
         </header>
         <CalendarBody view={view} />
       </section>
@@ -209,18 +210,16 @@ function PhoneCalendar() {
     <div className="relative flex h-full flex-col overflow-hidden bg-surface">
       <header className="flex h-14 shrink-0 items-center gap-1 px-2">
         <IconButton icon={ICONS.menu} label={t("calendar.menu")} onClick={() => setDrawerOpen(true)} />
-        {view === "day" && (
-          <IconButton icon={ICONS.previous} label={t("calendar.previous.day")} onClick={() => step(-1)} />
-        )}
+        {view === "day" && <IconButton icon={MAIL.chevL} label={t("calendar.previous.day")} onClick={() => step(-1)} />}
         <h1 className="min-w-0 flex-1 truncate px-1 text-[18px] leading-tight font-extrabold">
           {view === "day" ? formatDayLong(date) : formatMonthTitle(date)}
         </h1>
-        {view === "day" && <IconButton icon={ICONS.next} label={t("calendar.next.day")} onClick={() => step(1)} />}
+        {view === "day" && <IconButton icon={MAIL.chevR} label={t("calendar.next.day")} onClick={() => step(1)} />}
         <Button size="sm" variant="ghost" onClick={goToday}>
           {t("calendar.today")}
         </Button>
         <IconButton
-          icon={view === "day" ? ICONS.agenda : ICONS.calendar}
+          icon={view === "day" ? ICONS.agenda : MAIL.calendar}
           label={view === "day" ? t("calendar.views.agenda") : t("calendar.views.day")}
           onClick={() => setView(view === "day" ? "agenda" : "day")}
           active={view === "day"}
@@ -233,7 +232,7 @@ function PhoneCalendar() {
         aria-label={t("calendar.newEvent")}
         className="fixed right-4 bottom-[calc(var(--uwu-safe-bottom,0px)+96px)] z-20 grid size-14 place-items-center rounded-2xl bg-pink-solid text-on-pink shadow-primary active:scale-95"
       >
-        <Icon icon={ICONS.add} size="xl" />
+        <Icon icon={MAIL.plus} size="xl" />
       </button>
       {drawerOpen && (
         <div className="fixed inset-0 z-30" role="presentation">

@@ -12,6 +12,7 @@ import { useAccountLabels } from "../labels/useLabels";
 import { folderDisplayPath } from "./folderPath";
 import { RuleEditor } from "./RuleEditor";
 import { useMailRules, useMailRulesAccounts } from "./useMailRules";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /**
  * Settings → Rules: what the server does with arriving mail. The rules are one Sieve script on
@@ -143,7 +144,7 @@ function AccountRules({ accountId }: { accountId: string }) {
         exists &&
         !active && (
           <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-warning-tint px-4 py-3 text-[13px]">
-            <Icon icon={ICONS.warning} className="shrink-0 text-warning-ink" />
+            <Icon icon={MAIL.warn} className="shrink-0 text-warning-ink" />
             <span className="min-w-0 flex-1">{t("rules.inactive")}</span>
             <Button size="sm" busy={saving} onClick={() => void save(set)}>
               {t("rules.activate")}
@@ -179,7 +180,7 @@ function AccountRules({ accountId }: { accountId: string }) {
                 <RuleSummary accountId={accountId} rule={rule} />
               </button>
               <IconButton
-                icon={ICONS.moveUp}
+                icon={MAIL.arrowUp}
                 size="sm"
                 label={t("rules.moveUp", { name: rule.name })}
                 disabled={saving || locked || index === 0}
@@ -194,7 +195,7 @@ function AccountRules({ accountId }: { accountId: string }) {
               />
               {/* On a phone the row itself opens the rule, which leaves its name more room. */}
               <IconButton
-                icon={ICONS.edit}
+                icon={MAIL.pencilLine}
                 size="sm"
                 label={t("rules.editRule", { name: rule.name })}
                 disabled={locked}
@@ -202,7 +203,7 @@ function AccountRules({ accountId }: { accountId: string }) {
                 className="phone:hidden"
               />
               <IconButton
-                icon={ICONS.delete}
+                icon={MAIL.trash}
                 size="sm"
                 label={t("rules.deleteRule", { name: rule.name })}
                 disabled={saving || locked}
@@ -213,7 +214,7 @@ function AccountRules({ accountId }: { accountId: string }) {
         </ol>
       )}
       <Button
-        icon={ICONS.add}
+        icon={MAIL.plus}
         className="self-start"
         disabled={locked}
         onClick={() => setEditing({ rule: newRule(), index: null })}
@@ -229,7 +230,7 @@ function OtherScriptNote({ name, children }: { name: string; children?: ReactNod
   const { t } = useT();
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-warning-tint px-4 py-3 text-[13px]">
-      <Icon icon={ICONS.warning} className="shrink-0 text-warning-ink" />
+      <Icon icon={MAIL.warn} className="shrink-0 text-warning-ink" />
       <span className="min-w-0 flex-1">
         {name.trim() ? t("rules.otherActive", { name: name.trim() }) : t("rules.otherActiveUnnamed")}
       </span>
@@ -316,7 +317,7 @@ function ForeignScript({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex gap-2 rounded-2xl bg-warning-tint px-4 py-3 text-[13px]">
-        <Icon icon={ICONS.warning} className="mt-0.5 shrink-0 text-warning-ink" />
+        <Icon icon={MAIL.warn} className="mt-0.5 shrink-0 text-warning-ink" />
         <div>
           <p className="font-semibold">{t("rules.foreignTitle")}</p>
           <p className="text-muted">{t("rules.foreignBody")}</p>

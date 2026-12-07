@@ -26,6 +26,7 @@ import { useUi } from "@/state/ui";
 import { SignInAgainHint } from "../accounts/SignInAgain";
 import { startNewContact, useContactsUi } from "./state";
 import { useAddressBooks, useContacts, useContactsAccounts } from "./useContactsData";
+import { MAIL } from "@/components/ui/MailIcon";
 
 const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -67,7 +68,7 @@ export function ContactsSidebar({ className, onNavigate }: { className?: string;
         <AddressBookList onNavigate={onNavigate} />
       </div>
       <div className="flex flex-col gap-0.5 border-t border-hairline pt-3">
-        <SidebarLink icon={ICONS.settings} label={t("nav.settings")} onClick={() => openSettings()} />
+        <SidebarLink icon={MAIL.gear} label={t("nav.settings")} onClick={() => openSettings()} />
       </div>
     </nav>
   );
@@ -142,7 +143,7 @@ function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
     list.map((book) => (
       <BookRow
         key={book.id}
-        icon={ICONS.contacts}
+        icon={MAIL.book}
         name={book.name}
         count={count(book.id)}
         selected={bookId === book.id}
@@ -170,7 +171,7 @@ function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
         })}
       <ul className="flex flex-col gap-0.5">
         <BookRow
-          icon={ICONS.contacts}
+          icon={MAIL.book}
           name={t("contacts.all")}
           count={count(null)}
           selected={bookId === null}
@@ -183,7 +184,7 @@ function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
           {t("contacts.addressBooks")}
         </h2>
         {creatable.length > 0 && (
-          <IconButton icon={ICONS.add} size="sm" label={t("contacts.newBook")} onClick={() => setEditing("new")} />
+          <IconButton icon={MAIL.plus} size="sm" label={t("contacts.newBook")} onClick={() => setEditing("new")} />
         )}
       </div>
       {groups.length > 1 ? (
@@ -324,7 +325,7 @@ function BookRow({
           items={items}
           trigger={({ toggle, ...aria }) => (
             <IconButton
-              icon={ICONS.more}
+              icon={MAIL.more}
               size="sm"
               label={menuLabel ?? name}
               onClick={toggle}

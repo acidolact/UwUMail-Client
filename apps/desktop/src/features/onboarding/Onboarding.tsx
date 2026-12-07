@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Button, Icon, ICONS } from "@uwusuite/design";
+import { Button, Icon } from "@uwusuite/design";
 import { useState, type ReactNode } from "react";
 import { backend } from "@/backend/backend";
 import { NyuScene } from "@/components/nyu/scenes";
@@ -8,6 +8,7 @@ import { toast } from "@/state/toasts";
 import { layoutChoice, useSettings, type LayoutMode, type Tone } from "@/state/settings";
 import { AccountSetup } from "../accounts/AccountSetup";
 import { TransferReceiveEntry } from "../transfer/TransferReceiveWindow";
+import { MAIL } from "@/components/ui/MailIcon";
 
 const ALL_STEPS = ["welcome", "layout", "tone", "account", "done"] as const;
 type Step = (typeof ALL_STEPS)[number];
@@ -42,7 +43,7 @@ function ChoiceCard({
     >
       {selected && (
         <span className="absolute top-3 right-3 grid size-6 animate-pop place-items-center rounded-full bg-pink-solid text-on-pink">
-          <Icon icon={ICONS.done} size="xs" />
+          <Icon icon={MAIL.check} size="xs" />
         </span>
       )}
       <div className="h-28 overflow-hidden rounded-xl bg-canvas p-2.5" aria-hidden>
@@ -148,7 +149,7 @@ export function Onboarding() {
         >
           {step !== "welcome" && step !== "done" && (
             <div className="flex items-center justify-between">
-              <Button variant="ghost" size="sm" icon={ICONS.back} onClick={back}>
+              <Button variant="ghost" size="sm" icon={MAIL.chevL} onClick={back}>
                 {t("onboarding.back")}
               </Button>
               <div className="flex gap-1.5" aria-label={t("onboarding.step", { current: index, total: COUNTED })}>

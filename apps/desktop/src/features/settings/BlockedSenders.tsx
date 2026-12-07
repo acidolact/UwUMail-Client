@@ -6,6 +6,7 @@ import { useT } from "@/i18n";
 import { useAccounts } from "@/lib/queries";
 import { toast } from "@/state/toasts";
 import { Row } from "./Row";
+import { MAIL } from "@/components/ui/MailIcon";
 
 export const BLOCKED_SENDERS_KEY = ["blockedSenders"] as const;
 
@@ -64,7 +65,7 @@ export function BlockedSenders() {
                 <span className="block truncate text-[12px] text-muted">{where(sender)}</span>
               </span>
               <IconButton
-                icon={ICONS.close}
+                icon={MAIL.xmark}
                 size="sm"
                 label={t("settings.unblockSender", { entry: sender.entry })}
                 onClick={() => unblock(sender)}

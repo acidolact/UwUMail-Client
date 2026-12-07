@@ -10,6 +10,7 @@ import { LinkedText } from "./LinkedText";
 import { Popover } from "./Popover";
 import { useCalendarUi } from "./state";
 import { useCalendars, useEventActions } from "./useCalendarData";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** Participants listed before "and N more". */
 const SHOWN_PARTICIPANTS = 8;
@@ -45,13 +46,13 @@ export function EventPopover() {
         {!occurrence.readOnly && (
           <>
             <IconButton
-              icon={ICONS.edit}
+              icon={MAIL.pencilLine}
               label={t("calendar.edit")}
               onClick={() => openEditor({ occurrence })}
               data-autofocus
             />
             <IconButton
-              icon={ICONS.delete}
+              icon={MAIL.trash}
               label={t("calendar.delete")}
               onClick={() => {
                 close();
@@ -63,7 +64,7 @@ export function EventPopover() {
         {occurrence.readOnly && calendar?.isLocal && !calendar.isBirthdays && (
           // An invitation kept on this device: answered from its mail, but it can go as a whole.
           <IconButton
-            icon={ICONS.delete}
+            icon={MAIL.trash}
             label={t("calendar.delete")}
             onClick={() => {
               close();
@@ -71,7 +72,7 @@ export function EventPopover() {
             }}
           />
         )}
-        <IconButton icon={ICONS.close} label={t("common.close")} onClick={close} />
+        <IconButton icon={MAIL.xmark} label={t("common.close")} onClick={close} />
       </div>
       <div className="flex flex-col gap-3 px-5 pb-5">
         <div className="flex gap-3">
@@ -94,7 +95,7 @@ export function EventPopover() {
             <Button
               size="sm"
               variant="ghost"
-              icon={ICONS.contact}
+              icon={MAIL.person}
               data-autofocus
               onClick={() => {
                 close();
@@ -106,18 +107,18 @@ export function EventPopover() {
           </div>
         )}
         {occurrence.recurrence && !birthday && (
-          <Detail icon={ICONS.repeat}>
+          <Detail icon={MAIL.repeat}>
             {describeRecurrence(occurrence.recurrence, t)}
             {!occurrence.recurrenceEditable && <span className="block text-muted">{t("calendar.repeat.complex")}</span>}
           </Detail>
         )}
         {zone && (
-          <Detail icon={ICONS.time}>
+          <Detail icon={MAIL.clock}>
             <span className="text-muted">{t("calendar.timeZone", { zone })}</span>
           </Detail>
         )}
         {occurrence.location && (
-          <Detail icon={ICONS.location}>
+          <Detail icon={MAIL.pin}>
             <span className="selectable break-words">
               <LinkedText text={occurrence.location} />
             </span>
@@ -131,7 +132,7 @@ export function EventPopover() {
           </Detail>
         )}
         {(occurrence.participants?.length ?? 0) > 0 && (
-          <Detail icon={ICONS.people}>
+          <Detail icon={MAIL.people}>
             <ul aria-label={t("calendar.participants")} className="flex flex-col gap-1.5">
               {occurrence.participants!.slice(0, SHOWN_PARTICIPANTS).map((person, index) => (
                 <li key={`${person.email}-${index}`} className="flex min-w-0 items-center gap-2">
@@ -151,7 +152,7 @@ export function EventPopover() {
           </Detail>
         )}
         {calendar && (
-          <Detail icon={ICONS.calendar}>
+          <Detail icon={MAIL.calendar}>
             {calendar.name}
             {calendar.sharedBy && (
               <span className="text-muted"> · {t("sharing.sharedBy", { name: calendar.sharedBy.name })}</span>
@@ -227,7 +228,7 @@ export function QuickCreate() {
           maxLength={500}
         />
         <p className="flex items-center gap-2 text-[13px] text-muted">
-          <Icon icon={ICONS.time} className="shrink-0" />
+          <Icon icon={MAIL.clock} className="shrink-0" />
           {formatWhen(quick)}
         </p>
         {target ? (

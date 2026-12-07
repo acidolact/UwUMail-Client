@@ -14,6 +14,7 @@ import { MessageView } from "../mail/MessageView";
 import { requestMove } from "../mail/selection";
 import { requestSnooze, someSnoozed, useSnooze } from "../mail/snooze";
 import { useNyuOnOpen } from "../mail/nyuOnOpen";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** Messages that start expanded: the newest one plus every unread one. */
 function initiallyExpanded(messages: Message[]) {
@@ -79,14 +80,14 @@ export function MobileReader({ threadId }: { threadId: string }) {
     return (
       <section className="flex h-full flex-col bg-canvas">
         <header className="flex h-11 items-center px-2">
-          <IconButton icon={ICONS.back} label={t("reader.back")} onClick={back} />
+          <IconButton icon={MAIL.chevL} label={t("reader.back")} onClick={back} />
         </header>
         <EmptyState
           art={<NyuScene name="loadError" />}
           title={t("reader.error.title")}
           body={t("reader.error.body")}
           action={
-            <Button icon={ICONS.refresh} busy={isRefetching} onClick={() => void refetch()}>
+            <Button icon={MAIL.refresh} busy={isRefetching} onClick={() => void refetch()}>
               {t("reader.error.retry")}
             </Button>
           }
@@ -100,7 +101,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
     return (
       <section className="flex h-full flex-col bg-canvas">
         <header className="flex h-11 items-center px-2">
-          <IconButton icon={ICONS.back} label={t("reader.back")} onClick={back} />
+          <IconButton icon={MAIL.chevL} label={t("reader.back")} onClick={back} />
         </header>
         <p className="flex flex-1 items-center justify-center text-[13px] text-muted">{t("reader.loading")}</p>
       </section>
@@ -120,7 +121,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
   return (
     <section className="flex h-full min-w-0 flex-col bg-canvas" aria-label={data.thread.subject}>
       <header className="relative flex h-11 shrink-0 items-center gap-1 border-b border-hairline bg-surface px-1.5">
-        <IconButton icon={ICONS.back} label={t("reader.back")} onClick={back} />
+        <IconButton icon={MAIL.chevL} label={t("reader.back")} onClick={back} />
         <h1 className="sr-only">{data.thread.subject || t("reader.noSubject")}</h1>
         <span aria-hidden="true" className="min-w-0 flex-1" />
         <AssistForAccount accountId={latest.accountId}>
@@ -134,7 +135,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
         </AssistForAccount>
         {!readOnly && (
           <IconButton
-            icon={ICONS.favorite}
+            icon={MAIL.flag}
             label={flagged ? t("reader.unflag") : t("reader.flag")}
             active={flagged}
             onClick={() => void actions.setFlags(flagged ? ids : [latest.id], { flagged: !flagged })}
@@ -142,7 +143,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
         )}
         {!readOnly && (
           <IconButton
-            icon={ICONS.more}
+            icon={MAIL.more}
             label={t("mobile.more")}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(!menuOpen)}
@@ -165,7 +166,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
                 }}
                 className="flex h-11 w-full items-center gap-3 px-4 text-left text-[14px] font-medium active:bg-pink-tint"
               >
-                <Icon icon={ICONS.move} size="md" className="text-muted" />
+                <Icon icon={MAIL.folder} size="md" className="text-muted" />
                 {t("reader.move")}
               </button>
               <button
@@ -176,7 +177,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
                 }}
                 className="flex h-11 w-full items-center gap-3 px-4 text-left text-[14px] font-medium active:bg-pink-tint"
               >
-                <Icon icon={ICONS.reminder} size="md" className="text-muted" />
+                <Icon icon={MAIL.bell} size="md" className="text-muted" />
                 {t("snooze.action")}
               </button>
               {someSnoozed(all, folders) && (
@@ -188,7 +189,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
                   }}
                   className="flex h-11 w-full items-center gap-3 px-4 text-left text-[14px] font-medium active:bg-pink-tint"
                 >
-                  <Icon icon={ICONS.inbox} size="md" className="text-muted" />
+                  <Icon icon={MAIL.inbox} size="md" className="text-muted" />
                   {t("snooze.unsnooze")}
                 </button>
               )}
@@ -200,7 +201,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
                 {inJunk ? (
                   <Icon icon={ICONS.notSpam} size="md" className="text-muted" />
                 ) : (
-                  <Icon icon={ICONS.spam} size="md" className="text-muted" />
+                  <Icon icon={MAIL.junk} size="md" className="text-muted" />
                 )}
                 {inJunk ? t("reader.notSpam") : t("reader.spam")}
               </button>
@@ -209,7 +210,7 @@ export function MobileReader({ threadId }: { threadId: string }) {
                 onClick={() => leaveAfter(actions.setFlags([latest.id], { seen: false }))}
                 className="flex h-11 w-full items-center gap-3 px-4 text-left text-[14px] font-medium active:bg-pink-tint"
               >
-                <Icon icon={ICONS.unread} size="md" className="text-muted" />
+                <Icon icon={MAIL.unread} size="md" className="text-muted" />
                 {t("reader.markUnread")}
               </button>
             </div>
@@ -268,29 +269,29 @@ export function MobileReader({ threadId }: { threadId: string }) {
         aria-label={t("mobile.actions")}
       >
         <BarButton
-          icon={ICONS.reply}
+          icon={MAIL.reply}
           label={t("reader.reply")}
           onClick={() => openCompose({ mode: "reply", source: latest })}
         />
         <BarButton
-          icon={ICONS.replyAll}
+          icon={MAIL.replyAll}
           label={t("mobile.replyAllShort")}
           onClick={() => openCompose({ mode: "replyAll", source: latest })}
         />
         <BarButton
-          icon={ICONS.forward}
+          icon={MAIL.forward}
           label={t("reader.forward")}
           onClick={() => openCompose({ mode: "forward", source: latest })}
         />
         {!readOnly && (
           <>
             <BarButton
-              icon={ICONS.archive}
+              icon={MAIL.archive}
               label={t("mobile.swipe.archive")}
               onClick={() => leaveAfter(actions.archive(ids))}
             />
             <BarButton
-              icon={ICONS.delete}
+              icon={MAIL.trash}
               label={t("reader.trash")}
               onClick={() => void actions.trash(data.thread.id, all, () => closeThread(data.thread.id))}
             />

@@ -16,6 +16,7 @@ import {
   useAssistSettings,
   useAssistStream,
 } from "./useAssist";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** What the assistant was asked for from the composer's menu. */
 export type ComposeAssistStart = { kind: "write" } | { kind: "rewrite"; preset: AssistPreset } | { kind: "adjust" };
@@ -100,14 +101,14 @@ export function ComposeAssistButton({
       align="end"
       items={[
         {
-          label: label({ kind: "write" }, ICONS.ai, t("assist.compose.write")),
+          label: label({ kind: "write" }, MAIL.summary, t("assist.compose.write")),
           onSelect: () => onPick({ kind: "write" }),
         },
         { heading: t("assist.compose.rewriteGroup") },
         ...ASSIST_PRESETS.map((preset) => ({
           label: label(
             { kind: "rewrite", preset },
-            preset === "translate" ? ICONS.language : preset === "proofread" ? ICONS.proofread : ICONS.rewrite,
+            preset === "translate" ? MAIL.globe : preset === "proofread" ? ICONS.proofread : ICONS.rewrite,
             t(`assist.preset.${preset}`),
           ),
           onSelect: () => onPick({ kind: "rewrite", preset }),
@@ -120,7 +121,7 @@ export function ComposeAssistButton({
       ]}
       trigger={(menu) => (
         <IconButton
-          icon={ICONS.ai}
+          icon={MAIL.summary}
           size="sm"
           label={t("assist.compose.button")}
           // The cursor and the marked text in the draft stay where they are.
@@ -279,7 +280,7 @@ export function ComposeAssistPanel({
       className="mx-3 mb-2 flex max-h-[48%] min-h-0 shrink-0 animate-fade flex-col overflow-hidden rounded-2xl border border-pink/30 bg-pink-tint/35 shadow-[0_4px_18px_color-mix(in_srgb,var(--uwu-pink-solid)_8%,transparent)]"
     >
       <header className="flex items-center gap-2 px-3.5 pt-2.5 pb-1.5">
-        <Icon icon={ICONS.ai} className="shrink-0 text-pink" />
+        <Icon icon={MAIL.summary} className="shrink-0 text-pink" />
         <h3 className="min-w-0 truncate text-[13.5px] font-bold">{title}</h3>
         {used && (
           <span
@@ -290,7 +291,7 @@ export function ComposeAssistPanel({
           </span>
         )}
         <IconButton
-          icon={ICONS.close}
+          icon={MAIL.xmark}
           size="sm"
           label={t("assist.compose.discard")}
           onClick={onClose}
@@ -300,7 +301,7 @@ export function ComposeAssistPanel({
 
       <div className="flex min-h-0 flex-col gap-2.5 overflow-y-auto px-3.5 pb-3">
         <p className="flex items-start gap-1.5 text-[12px] text-muted">
-          <Icon icon={ICONS.info} size="xs" className="mt-px shrink-0" />
+          <Icon icon={MAIL.info} size="xs" className="mt-px shrink-0" />
           <span>
             {ask.mode === "write"
               ? context.replyToEmailId
@@ -383,7 +384,7 @@ export function ComposeAssistPanel({
                   type="submit"
                   size="sm"
                   variant="primary"
-                  icon={ICONS.ai}
+                  icon={MAIL.summary}
                   disabled={ask.preset !== "translate" && !instruction.trim()}
                 >
                   {ask.mode === "write"
@@ -407,7 +408,7 @@ export function ComposeAssistPanel({
                   <Button
                     size="sm"
                     variant="ghost"
-                    icon={subjectTaken ? ICONS.done : undefined}
+                    icon={subjectTaken ? MAIL.check : undefined}
                     disabled={subjectTaken}
                     onClick={() => {
                       onSubject(state.subject!);
@@ -467,7 +468,7 @@ export function ComposeAssistPanel({
                     </>
                   )}
                   {lastRequest && (
-                    <Button size="sm" variant="ghost" icon={ICONS.refresh} onClick={() => send(lastRequest)}>
+                    <Button size="sm" variant="ghost" icon={MAIL.refresh} onClick={() => send(lastRequest)}>
                       {t("assist.retry")}
                     </Button>
                   )}
