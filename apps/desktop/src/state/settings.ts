@@ -269,7 +269,7 @@ export const DEFAULT_SETTINGS: Settings = {
   assistCurrency: "EUR",
   groupByLabel: false,
   labelsCollapsed: false,
-  font: "uwu",
+  font: "system",
   senderFonts: "replace",
   unifiedHidden: [],
   unifiedFolders: [],

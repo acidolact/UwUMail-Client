@@ -29,9 +29,7 @@ import { markAllRead, viewScope } from "./markAllRead";
 
 /** An unread count: quiet grey text, no fill. */
 function Badge({ count }: { count: number }) {
-  return (
-    <span className="shrink-0 text-[12px] font-normal text-muted tabular-nums">{count > 999 ? "999+" : count}</span>
-  );
+  return <span className="t-secondary t-nums shrink-0 text-muted">{count > 999 ? "999+" : count}</span>;
 }
 
 const UNIFIED_ROLES = ["inbox", "unread", "flagged", "drafts", "sent"] as const;
@@ -57,10 +55,10 @@ function NavItem({ icon: Glyph, label, count, active, onClick, title, menu }: Na
       title={title}
       aria-current={active ? "page" : undefined}
       className={clsx(
-        "group flex h-7 w-full min-w-0 items-center gap-2.5 rounded-md pl-2.5 text-left text-[13px] transition-colors",
+        "t-ui group flex h-7 w-full min-w-0 items-center gap-2.5 rounded-md pl-2.5 text-left transition-colors",
         // The right end stays free for "…", which lies over the row.
         menu ? "flex-1 pr-9 phone:pr-14" : "pr-2.5",
-        active ? "bg-pink-tint font-medium text-pink-ink" : "text-ink hover:bg-pink-tint/50",
+        active ? "t-w-600 bg-pink-tint text-pink-ink" : "text-ink hover:bg-pink-tint/50",
         // Pointing at "…" is still pointing at the row.
         menu && !active && "group-hover:bg-pink-tint/50",
       )}
@@ -261,7 +259,7 @@ function FolderItem({ node, account }: { node: FolderNode; account: Account }) {
           dropping
             ? "bg-pink-tint-strong text-pink-ink ring-2 ring-pink"
             : active
-              ? "bg-pink-tint font-medium text-pink-ink"
+              ? "bg-pink-tint text-pink-ink"
               : "text-ink hover:bg-pink-tint/50",
         )}
         style={{ paddingLeft: 6 + depth * INDENT }}
@@ -283,7 +281,10 @@ function FolderItem({ node, account }: { node: FolderNode; account: Account }) {
           type="button"
           onClick={() => (folder.selectable ? setView(target) : toggleFolder(folder.id))}
           aria-current={active ? "page" : undefined}
-          className="flex h-full min-w-0 flex-1 items-center gap-2.5 pr-2.5 pl-1 text-left text-[13px]"
+          className={clsx(
+            "t-ui flex h-full min-w-0 flex-1 items-center gap-2.5 pr-2.5 pl-1 text-left",
+            active && "t-w-600",
+          )}
         >
           <NavGlyph icon={icon} active={active} />
           <span className="min-w-0 flex-1 truncate">{label}</span>
@@ -444,7 +445,7 @@ function AccountSection({
           aria-expanded={open}
           title={nested ? t("shared.of", { email: account.email }) : (statusLabel ?? account.email)}
           className={clsx(
-            "flex h-7 min-w-0 flex-1 items-center gap-2 rounded-md px-2.5 text-[11px] font-semibold tracking-wide text-muted hover:text-ink",
+            "t-caption-strong flex h-7 min-w-0 flex-1 items-center gap-2 rounded-md px-2.5 text-muted hover:text-ink",
             !nested && "normal-case",
           )}
         >
@@ -566,7 +567,7 @@ export function MailboxNav({
   return (
     <nav className={clsx("flex h-full flex-col gap-3 px-2.5 pt-3 pb-2.5", className)} style={style}>
       <div className="flex items-center justify-between px-2">
-        <AppWordmark className="text-[17px]" hop={hops} />
+        <AppWordmark className="text-[length:var(--t-panel)]" hop={hops} />
         <IconButton
           icon={ICONS.compose}
           size="sm"
@@ -579,7 +580,7 @@ export function MailboxNav({
 
       <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 [&_[aria-hidden].rounded-full]:!border-faint [&_[aria-hidden].rounded-full]:!bg-faint">
         <section className="flex flex-col gap-0.5">
-          {heading && <p className="px-2.5 pb-1 text-[11px] font-semibold text-muted">{heading}</p>}
+          {heading && <p className="t-caption-strong px-2.5 pb-1 text-muted">{heading}</p>}
           {UNIFIED_ROLES.map((role) => {
             const target: MailboxView = { kind: "unified", role };
             const label = t(`nav.${role}`);
@@ -613,7 +614,7 @@ export function MailboxNav({
 
         {favorites.length > 0 && (
           <section className="flex flex-col gap-0.5" aria-label={t("nav.favorites")}>
-            <p className="px-2.5 pb-1 text-[11px] font-semibold text-muted">{t("nav.favorites")}</p>
+            <p className="t-caption-strong px-2.5 pb-1 text-muted">{t("nav.favorites")}</p>
             {favorites.map((folder) => {
               const account = accounts.find((each) => each.id === folder.accountId)!;
               const target: MailboxView = { kind: "folder", accountId: folder.accountId, folderId: folder.id };

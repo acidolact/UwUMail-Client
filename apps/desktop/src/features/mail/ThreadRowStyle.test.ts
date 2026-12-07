@@ -35,12 +35,12 @@ describe("ThreadRow styles (Apple Mail row)", () => {
     expect(src).toContain('"bg-pink"');
   });
 
-  it("takes sizes from the package's roles, not from pixel values", () => {
+  it("takes sizes from the mail type scale, not from pixel values", () => {
     expect(src).not.toMatch(/text-\[\d/);
-    expect(src).toContain("text-type-headline");
-    expect(src).toContain("text-type-callout");
-    expect(src).toContain("text-type-subheadline");
-    expect(src).toContain("text-type-caption1");
+    expect(src).toContain("t-strong");
+    expect(src).toContain("t-secondary");
+    expect(src).toContain("t-caption");
+    expect(src).toContain("t-nums");
   });
 
   it("has no alpha on text and no bold time", () => {

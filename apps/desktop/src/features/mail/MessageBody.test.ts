@@ -166,7 +166,7 @@ describe("buildDocument", () => {
     });
 
     it("sets plain text in the chosen font", () => {
-      expect(build({ bodyText: "Hi :3" })).toContain("font:15px/1.6 var(--uwu-font)");
+      expect(build({ bodyText: "Hi :3" })).toContain("font:14px/21px var(--uwu-font)");
     });
 
     it("shows the system font while the chosen one still loads", () => {

@@ -264,8 +264,8 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
             />
           )}
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[17px] leading-tight font-bold tracking-[-0.01em]">{info.title}</h1>
-            {info.subtitle && <p className="truncate text-[11.5px] text-muted">{info.subtitle}</p>}
+            <h1 className="t-strong truncate">{info.title}</h1>
+            {info.subtitle && <p className="t-caption truncate text-muted">{info.subtitle}</p>}
           </div>
           {emptiable && (
             <Button
@@ -364,7 +364,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
                 label={t("list.clearSelection")}
                 onClick={() => setChecked([])}
               />
-              <span className="min-w-0 flex-1 truncate px-1 text-[13px] font-bold">
+              <span className="t-strong t-nums min-w-0 flex-1 truncate px-1">
                 {t("list.selected", { count: checked.length })}
               </span>
               <IconButton
@@ -429,7 +429,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
         )}
       >
         {query.isPending || (stale && threads.length === 0) ? (
-          <p className="px-6 py-10 text-center text-[13px] text-muted">{t("list.loading")}</p>
+          <p className="t-ui px-6 py-10 text-center text-muted">{t("list.loading")}</p>
         ) : query.isError && threads.length === 0 ? (
           <EmptyState
             art={<NyuScene name="loadError" />}
@@ -441,7 +441,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
                 {t("list.error.retry")}
               </Button>
             }
-            className="h-full"
+            className="t-empty h-full"
           />
         ) : threads.length === 0 ? (
           <EmptyState
@@ -462,7 +462,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
                 )
               )
             }
-            className="h-full"
+            className="t-empty h-full"
           />
         ) : (
           <>
@@ -477,7 +477,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
                 ? threads.map((thread) => renderRow(thread))
                 : groupByDay(threads, (thread) => thread.lastDate).map((day, index) => (
                     <Fragment key={`${day.group}-${index}`}>
-                      <h2 className="sticky top-0 z-[1] bg-surface px-3 pt-2 pb-1 text-[11.5px] font-semibold text-muted">
+                      <h2 className="t-caption-strong sticky top-0 z-[1] bg-surface px-3 pt-2 pb-1 text-muted">
                         {t(`list.day.${day.group}`)}
                       </h2>
                       {day.items.map((thread) => renderRow(thread))}
@@ -515,18 +515,16 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
 
 /** Apple Mail segments: the active one filled, the rest bare grey text with small grey counts. */
 const PILL =
-  "h-7! gap-1! border-0! px-2.5! text-[12.5px]! font-semibold! [&:not([aria-pressed=true])]:bg-transparent [&:not([aria-pressed=true])]:hover:bg-canvas [&[aria-pressed=true]]:bg-pink-solid! [&[aria-pressed=true]]:text-on-pink! [&>span:last-child]:h-auto! [&>span:last-child]:min-w-0! [&>span:last-child]:bg-transparent! [&>span:last-child]:px-0! [&>span:last-child]:text-[11px]! [&>span:last-child]:font-medium! [&>span:last-child]:text-current! [&>span:last-child]:opacity-60";
+  "t-pill t-secondary t-w-600 h-7! gap-1! border-0! px-2.5! [&:not([aria-pressed=true])]:bg-transparent [&:not([aria-pressed=true])]:hover:bg-canvas [&[aria-pressed=true]]:bg-pink-solid! [&[aria-pressed=true]]:text-on-pink! [&>span:last-child]:h-auto! [&>span:last-child]:min-w-0! [&>span:last-child]:bg-transparent! [&>span:last-child]:px-0! [&>span:last-child]:text-current! [&>span:last-child]:opacity-60";
 
 /** The heading of a section of the list grouped by label. */
 function SectionHeading({ entry, count }: { entry: LabelEntry | null; count: number }) {
   const { t } = useT();
   return (
-    <h2 className="sticky top-0 z-[1] flex items-center gap-2 bg-surface px-3 pt-3 pb-1 text-[12px] font-bold tracking-wide text-muted uppercase">
+    <h2 className="t-caption-strong sticky top-0 z-[1] flex items-center gap-2 bg-surface px-3 pt-3 pb-1 text-muted">
       {entry ? <LabelDot color={entry.label.color} /> : <Icon icon={ICONS.label} size="xs" />}
-      <span className="min-w-0 truncate tracking-normal normal-case">
-        {entry ? entry.label.name : t("labels.none")}
-      </span>
-      <span className="font-semibold tracking-normal text-faint">{count}</span>
+      <span className="min-w-0 truncate">{entry ? entry.label.name : t("labels.none")}</span>
+      <span className="t-secondary t-nums text-faint">{count}</span>
     </h2>
   );
 }

@@ -572,11 +572,11 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
       <div className="fixed inset-x-3 bottom-[84px] z-30 flex animate-slide-up items-center gap-2 rounded-2xl bg-toast py-1.5 pr-1.5 pl-4 text-toast-ink shadow-float dark:bg-elevated dark:text-ink">
         <Icon icon={ICONS.compose} className="shrink-0 text-toast-accent dark:text-pink" />
         <button type="button" onClick={() => setMinimized(false)} className="min-w-0 flex-1 py-1 text-left">
-          <span className="block truncate text-[13.5px] font-bold">
+          <span className="t-strong block truncate">
             {names ? t("mobile.draft.to", { names }) : title}
             {names && draft.subject ? `: ${draft.subject}` : ""}
           </span>
-          <span className="block text-[12px] opacity-70">{t("mobile.draft.continue")}</span>
+          <span className="t-secondary block opacity-70">{t("mobile.draft.continue")}</span>
         </button>
         <button
           type="button"
@@ -597,7 +597,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
       <button
         type="button"
         onClick={() => setMinimized(false)}
-        className="fixed right-6 bottom-0 z-40 flex h-12 w-80 items-center gap-3 rounded-t-2xl bg-toast px-4 text-left text-[13.5px] font-semibold text-toast-ink shadow-float dark:bg-elevated dark:text-ink"
+        className="t-strong fixed right-6 bottom-0 z-40 flex h-12 w-80 items-center gap-3 rounded-t-2xl bg-toast px-4 text-left text-toast-ink shadow-float dark:bg-elevated dark:text-ink"
       >
         <Icon icon={ICONS.compose} className="text-toast-accent dark:text-pink" />
         <span className="min-w-0 flex-1 truncate">{title}</span>
@@ -647,7 +647,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
             <Icon icon={ICONS.back} size="lg" />
           </button>
         )}
-        <h2 className="min-w-0 flex-1 truncate text-[13px] font-semibold text-muted">{title}</h2>
+        <h2 className="t-strong min-w-0 flex-1 truncate text-muted">{title}</h2>
         {!phone && (
           <>
             <button
@@ -705,7 +705,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
 
       {senders.length > 1 && (
         <div className="flex h-10 items-center gap-2 border-b border-hairline px-4">
-          <label htmlFor="compose-from" className="w-14 shrink-0 text-[13px] font-normal text-muted">
+          <label htmlFor="compose-from" className="t-ui w-14 shrink-0 text-muted">
             {t("compose.from")}
           </label>
           {account && <AccountDot color={account.color} />}
@@ -722,7 +722,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
               }
               update({ accountId: sender.accountId, fromEmail: sender.primary ? "" : sender.email });
             }}
-            className="h-9 min-w-0 flex-1 bg-transparent text-[14px] outline-none"
+            className="t-ui h-9 min-w-0 flex-1 bg-transparent outline-none"
           >
             {workspaces
               ? sendersByWorkspace(senders, activeWorkspace, businessAccounts).map((group) => (
@@ -736,7 +736,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
       )}
 
       {companyFooter && (
-        <p className="border-b border-hairline px-4 py-1.5 text-[12px] text-muted" data-testid="company-footer-note">
+        <p className="t-secondary border-b border-hairline px-4 py-1.5 text-muted" data-testid="company-footer-note">
           {t("compose.companyFooter")}
         </p>
       )}
@@ -745,7 +745,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         <div
           aria-live="polite"
           data-testid="internal-only-note"
-          className="flex items-start gap-2 border-b border-hairline px-4 py-1.5 text-[12px] text-muted"
+          className="t-secondary flex items-start gap-2 border-b border-hairline px-4 py-1.5 text-muted"
         >
           <Icon icon={ICONS.server} size="xs" className="mt-0.5 shrink-0" />
           <div className="min-w-0">
@@ -756,7 +756,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
               )}
             </p>
             {undeliverable.length > 0 && (
-              <p className="font-medium text-danger-ink">
+              <p className="t-w-600 text-danger-ink">
                 {t("compose.internalOnly.blocked", { count: undeliverable.length, list: undeliverableList })}
               </p>
             )}
@@ -776,7 +776,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
           <button
             type="button"
             onClick={() => setShowCc(true)}
-            className="absolute top-1.5 right-4 rounded-full px-2 py-1 text-[12px] font-semibold text-muted hover:bg-pink-tint hover:text-pink-ink"
+            className="t-secondary t-w-600 absolute top-1.5 right-4 rounded-full px-2 py-1 text-muted hover:bg-pink-tint hover:text-pink-ink"
           >
             {t("compose.showCcBcc")}
           </button>
@@ -799,14 +799,14 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         </>
       )}
       <div className="flex h-10 items-center gap-2 border-b border-hairline px-4">
-        <label htmlFor="compose-subject" className="w-14 shrink-0 text-[13px] font-normal text-muted">
+        <label htmlFor="compose-subject" className="t-ui w-14 shrink-0 text-muted">
           {t("compose.subject")}
         </label>
         <input
           id="compose-subject"
           value={draft.subject}
           onChange={(event) => update({ subject: event.target.value })}
-          className="h-9 min-w-0 flex-1 bg-transparent text-[14px] font-semibold outline-none"
+          className="t-ui h-9 min-w-0 flex-1 bg-transparent outline-none"
         />
       </div>
 
@@ -882,7 +882,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
             body.current = event.currentTarget.innerHTML;
             setEdits((count) => count + 1);
           }}
-          className="min-h-full px-5 py-4 text-[14.5px] leading-relaxed outline-none empty:before:pointer-events-none empty:before:text-faint empty:before:content-[attr(data-placeholder)] [&_a]:text-pink-ink [&_a]:underline [&_blockquote]:my-2 [&_blockquote]:border-l-[3px] [&_blockquote]:border-pink-tint-strong [&_blockquote]:pl-3 [&_blockquote]:text-muted [&_p]:min-h-[1.4em] [&_ul]:list-disc [&_ul]:pl-6"
+          className="t-mail min-h-full px-5 py-4 outline-none empty:before:pointer-events-none empty:before:text-faint empty:before:content-[attr(data-placeholder)] [&_a]:text-pink-ink [&_a]:underline [&_blockquote]:my-2 [&_blockquote]:border-l-[3px] [&_blockquote]:border-pink-tint-strong [&_blockquote]:pl-3 [&_blockquote]:text-muted [&_p]:min-h-[1.4em] [&_ul]:list-disc [&_ul]:pl-6"
         />
       </div>
 
@@ -906,11 +906,11 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
           {attachments.map((attachment, index) => (
             <li
               key={`${attachment.filename}-${index}`}
-              className="flex h-8 items-center gap-2 rounded-full bg-canvas pr-1 pl-3 text-[12.5px]"
+              className="t-secondary flex h-8 items-center gap-2 rounded-full bg-canvas pr-1 pl-3"
             >
               <Icon icon={ICONS.attachment} size="xs" className="text-muted" />
-              <span className="max-w-[180px] truncate font-semibold">{attachment.filename}</span>
-              <span className="text-muted">{formatSize(attachment.size, i18n.language)}</span>
+              <span className="t-w-600 max-w-[180px] truncate">{attachment.filename}</span>
+              <span className="t-caption t-nums text-muted">{formatSize(attachment.size, i18n.language)}</span>
               <button
                 type="button"
                 aria-label={t("compose.removeAttachment", { name: attachment.filename })}
@@ -928,10 +928,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
       )}
 
       {error && (
-        <p
-          role="alert"
-          className="mx-4 mb-2 rounded-xl bg-danger-tint px-3 py-2 text-[13px] font-medium text-danger-ink"
-        >
+        <p role="alert" className="t-ui t-w-600 mx-4 mb-2 rounded-xl bg-danger-tint px-3 py-2 text-danger-ink">
           {error}
         </p>
       )}
@@ -1139,8 +1136,8 @@ function DraftStatus({ state }: { state: SaveState }) {
     <span
       role="status"
       className={clsx(
-        "mr-1 flex min-w-0 items-center gap-1 text-[12px]",
-        state.kind === "local" ? "font-semibold text-danger-ink" : "text-muted",
+        "t-secondary t-nums mr-1 flex min-w-0 items-center gap-1",
+        state.kind === "local" ? "t-w-600 text-danger-ink" : "text-muted",
       )}
     >
       {state.kind === "saved" && <Icon icon={ICONS.done} size="xs" className="shrink-0" />}

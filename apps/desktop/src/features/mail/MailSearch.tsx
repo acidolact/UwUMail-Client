@@ -46,8 +46,8 @@ export function MailSearch({ compact = false, className }: { compact?: boolean; 
         className={clsx(
           "w-full border placeholder:text-muted focus:border-pink focus:bg-surface focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden",
           compact
-            ? "h-7 rounded-[10px] border-hairline bg-canvas pr-16 pl-8 text-[12.5px]"
-            : "h-8 rounded-[10px] border-transparent bg-canvas pr-14 pl-8 text-[13px]",
+            ? "t-secondary h-7 rounded-[10px] border-hairline bg-canvas pr-16 pl-8"
+            : "t-ui h-8 rounded-[10px] border-transparent bg-canvas pr-14 pl-8",
         )}
       />
       {/*
@@ -57,7 +57,7 @@ export function MailSearch({ compact = false, className }: { compact?: boolean; 
        */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-end pr-1">
         {compact && !draft && (
-          <kbd className="pointer-events-none mr-1 rounded-md border border-hairline px-1.5 font-sans text-[10.5px] font-semibold text-muted">
+          <kbd className="t-badge pointer-events-none mr-1 rounded-md border border-hairline px-1.5 font-sans text-muted">
             {modKey} K
           </kbd>
         )}

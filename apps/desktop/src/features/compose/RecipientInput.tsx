@@ -73,7 +73,7 @@ export function RecipientInput({ label, value, onChange, autoFocus, isUndelivera
 
   return (
     <div className="relative flex min-h-10 items-start gap-2 border-b border-hairline px-4 py-1.5">
-      <label htmlFor={id} className="w-14 shrink-0 pt-2 text-[13px] font-normal text-muted">
+      <label htmlFor={id} className="t-ui w-14 shrink-0 pt-2 text-muted">
         {label}
       </label>
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
@@ -85,7 +85,7 @@ export function RecipientInput({ label, value, onChange, autoFocus, isUndelivera
               title={undeliverable ? t("compose.internalOnly.chip", { email: address.email }) : address.email}
               data-undeliverable={undeliverable || undefined}
               className={clsx(
-                "inline-flex h-6 items-center gap-1.5 rounded-md pr-1 pl-1 text-[13px] font-medium",
+                "t-ui inline-flex h-6 items-center gap-1.5 rounded-md pr-1 pl-1",
                 undeliverable
                   ? "bg-danger-tint text-danger-ink ring-1 ring-danger ring-inset"
                   : "bg-pink-tint text-pink-ink",
@@ -143,7 +143,7 @@ export function RecipientInput({ label, value, onChange, autoFocus, isUndelivera
               onChange(value.slice(0, -1));
             }
           }}
-          className="h-8 min-w-[140px] flex-1 bg-transparent text-[14px] outline-none"
+          className="t-ui h-8 min-w-[140px] flex-1 bg-transparent outline-none"
         />
       </div>
       {open && (
@@ -168,8 +168,8 @@ export function RecipientInput({ label, value, onChange, autoFocus, isUndelivera
             >
               <Avatar address={contact} size="sm" />
               <span className="min-w-0">
-                <span className="block truncate text-[13.5px] font-semibold">{displayName(contact)}</span>
-                <span className="block truncate text-[12px] text-muted">{contact.email}</span>
+                <span className="t-ui t-w-600 block truncate">{displayName(contact)}</span>
+                <span className="t-secondary block truncate text-muted">{contact.email}</span>
               </span>
             </li>
           ))}

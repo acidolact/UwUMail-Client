@@ -18,15 +18,18 @@ describe("MessageView flat card (Apple Mail style)", () => {
     expect(view).not.toContain("rounded-2xl border border-hairline bg-surface px-4 py-3");
   });
 
-  it("uses the type roles for name, address, recipients and date", () => {
-    expect(view).toContain("text-type-headline font-bold break-words");
-    expect(view).not.toContain("text-[15px] font-bold");
+  it("uses the type scale for name, address, recipients and date", () => {
+    expect(view).toContain("t-sender");
+    expect(view).toContain("break-words");
+    expect(view).not.toContain("text-[15px]");
     expect(view).not.toContain("text-[12.5px]");
-    expect(view.split("text-type-caption1").length - 1).toBeGreaterThanOrEqual(3);
+    expect(view.split("t-caption").length - 1).toBeGreaterThanOrEqual(2);
+    expect(view).toContain("t-nums");
   });
 
   it("keeps the address details on the canvas tone with radius 12", () => {
-    expect(view).toContain("rounded-xl bg-canvas px-4 py-3 text-type-subheadline");
+    expect(view).toContain("rounded-xl bg-canvas px-4 py-3");
+    expect(view).toContain("t-secondary");
   });
 
   it("puts no opacity suffix on text colours it changed", () => {
@@ -47,9 +50,11 @@ describe("AttachmentTiles soft tiles", () => {
     expect(tiles).toContain('? "border border-danger/40 bg-danger-tint hover:border-danger"');
   });
 
-  it("uses type roles for tile text", () => {
-    expect(tiles).toContain("text-type-subheadline font-semibold");
-    expect(tiles).toContain("block text-type-caption1");
+  it("uses the type scale for tile text and file sizes", () => {
+    expect(tiles).toContain("t-secondary");
+    expect(tiles).toContain("t-w-600");
+    expect(tiles).toContain("t-caption");
+    expect(tiles).toContain("t-nums");
     expect(tiles).not.toContain("text-[11.5px]");
     expect(tiles).not.toContain("text-[13px] font-semibold");
   });

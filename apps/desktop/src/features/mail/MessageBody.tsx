@@ -268,7 +268,7 @@ html,body{margin:0!important;padding:0!important;height:auto!important;min-heigh
   const html = `body{background:${dark ? "#1c171f" : "#ffffff"};color:${dark ? "#f8f2f6" : "#1c1420"};font-family:var(--uwu-font)}
 #${ROOT_ID}{padding:16px}
 a{color:${colors.link}}`;
-  const text = `body{color:${dark ? "#f8f2f6" : "#1c1420"};background:${dark ? "transparent" : "#ffffff"};font:15px/1.6 var(--uwu-font)}
+  const text = `body{color:${dark ? "#f8f2f6" : "#1c1420"};background:${dark ? "transparent" : "#ffffff"};font:14px/21px var(--uwu-font)}
 #${ROOT_ID}{overflow-wrap:anywhere;${dark ? "" : "padding:16px"}}
 a{color:${colors.link}}
 p{margin:0 0 12px}

@@ -37,8 +37,8 @@ describe("font settings", () => {
     useSettings.setState({ font: DEFAULT_SETTINGS.font, senderFonts: DEFAULT_SETTINGS.senderFonts });
   });
 
-  it("start with UwU Sans and serif fonts replaced", () => {
-    expect(DEFAULT_SETTINGS.font).toBe("uwu");
+  it("start with the system font and serif fonts replaced", () => {
+    expect(DEFAULT_SETTINGS.font).toBe("system");
     expect(DEFAULT_SETTINGS.senderFonts).toBe("replace");
   });
 
@@ -55,7 +55,7 @@ describe("font settings", () => {
   it("fall back to the defaults for values this version doesn't know", async () => {
     localStorage.setItem(KEY, JSON.stringify({ state: { font: "comic", senderFonts: 3 }, version: 1 }));
     await useSettings.persist.rehydrate();
-    expect(useSettings.getState()).toMatchObject({ font: "uwu", senderFonts: "replace" });
+    expect(useSettings.getState()).toMatchObject({ font: "system", senderFonts: "replace" });
   });
 
   it("keep a font picked before Manrope was there, and take Manrope", async () => {

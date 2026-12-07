@@ -1,0 +1,141 @@
+/*
+ * Mail type scale (T72, nine steps). Sizes are the Mac steps, not the package's platform scale.
+ * Weights are only 300 (empty states), 400, 500 (badges), 600 and 700. Tracking is 0 except the
+ * large title and the badge. Dates, times, counters and file sizes use .t-nums.
+ */
+:root {
+  --t-display: 22px;
+  --t-display-leading: 26px;
+  --t-panel: 17px;
+  --t-panel-leading: 22px;
+  --t-sender: 15px;
+  --t-sender-leading: 20px;
+  --t-mail: 14px;
+  --t-mail-leading: 21px;
+  --t-strong: 13px;
+  --t-strong-leading: 17px;
+  --t-ui: 13px;
+  --t-ui-leading: 16px;
+  --t-secondary: 12px;
+  --t-secondary-leading: 16px;
+  --t-caption: 11px;
+  --t-caption-leading: 14px;
+  --t-badge: 10px;
+  --t-badge-leading: 13px;
+}
+
+.t-display {
+  font-size: var(--t-display) !important;
+  line-height: var(--t-display-leading) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+}
+
+.t-panel {
+  font-size: var(--t-panel) !important;
+  line-height: var(--t-panel-leading) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+}
+
+.t-sender {
+  font-size: var(--t-sender) !important;
+  line-height: var(--t-sender-leading) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+}
+
+.t-mail {
+  font-size: var(--t-mail) !important;
+  line-height: var(--t-mail-leading) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+}
+
+.t-strong {
+  font-size: var(--t-strong) !important;
+  line-height: var(--t-strong-leading) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
+
+.t-ui {
+  font-size: var(--t-ui) !important;
+  line-height: var(--t-ui-leading) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+}
+
+.t-secondary {
+  font-size: var(--t-secondary) !important;
+  line-height: var(--t-secondary-leading) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+}
+
+.t-caption,
+.t-caption-strong {
+  font-size: var(--t-caption) !important;
+  line-height: var(--t-caption-leading) !important;
+  letter-spacing: 0 !important;
+}
+
+.t-caption {
+  font-weight: 400 !important;
+}
+
+.t-caption-strong {
+  font-weight: 600 !important;
+}
+
+.t-badge {
+  font-size: var(--t-badge) !important;
+  line-height: var(--t-badge-leading) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* Weight modifiers win over the step's own weight. */
+.t-w-300 {
+  font-weight: 300 !important;
+}
+.t-w-400 {
+  font-weight: 400 !important;
+}
+.t-w-500 {
+  font-weight: 500 !important;
+}
+.t-w-600 {
+  font-weight: 600 !important;
+}
+.t-w-700 {
+  font-weight: 700 !important;
+}
+
+.t-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Empty states in the list and the reader: panel size, weight 300. The package draws the title. */
+.t-empty > p:first-of-type {
+  font-size: var(--t-panel) !important;
+  line-height: var(--t-panel-leading) !important;
+  font-weight: 300 !important;
+  letter-spacing: 0 !important;
+}
+
+.t-empty > p:nth-of-type(2) {
+  font-size: var(--t-secondary) !important;
+  line-height: var(--t-secondary-leading) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+}
+
+/* Filter chips: the count is the small badge step. */
+.t-pill > span:last-child {
+  font-size: var(--t-badge) !important;
+  line-height: var(--t-badge-leading) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em !important;
+  font-variant-numeric: tabular-nums;
+}
