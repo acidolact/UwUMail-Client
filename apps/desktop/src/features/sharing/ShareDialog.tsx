@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Button, Icon, IconButton, ICONS, Select } from "@uwusuite/design";
+import { Button, Icon, IconButton, Select } from "@uwusuite/design";
 import { useState } from "react";
 import { backend, BackendError } from "@/backend/backend";
 import type { Person, ShareLevel } from "@/backend/types";
@@ -8,6 +8,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { translate, useT } from "@/i18n";
 import { queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
+import { MAIL } from "@/components/ui/MailIcon";
 
 export const SHARE_LEVELS: readonly ShareLevel[] = ["read", "write", "all"];
 
@@ -128,7 +129,7 @@ function ShareForm({
                   {levelOptions}
                 </Select>
                 <IconButton
-                  icon={ICONS.close}
+                  icon={MAIL.xmark}
                   size="sm"
                   label={t("sharing.remove", { name: person.name })}
                   disabled={busy !== null}
@@ -164,7 +165,7 @@ function ShareForm({
               <Button
                 variant="primary"
                 size="sm"
-                icon={ICONS.share}
+                icon={MAIL.share}
                 busy={busy === picked.id}
                 onClick={async () => {
                   if (await run(picked.id, level, t("sharing.shared", { name: picked.name }))) {
@@ -182,7 +183,7 @@ function ShareForm({
           <>
             <div className="relative">
               <Icon
-                icon={ICONS.search}
+                icon={MAIL.search}
                 className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted"
               />
               <input

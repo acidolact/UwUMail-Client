@@ -9,6 +9,7 @@ import { i18n, useT } from "@/i18n";
 import { displayName, formatFullDate, formatSize } from "@/lib/format";
 import { queryKeys } from "@/lib/queries";
 import { useServerAccountFeatures } from "../masked/useMasked";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** The server takes at most this many mails per restore. */
 const RESTORE_BATCH = 50;
@@ -181,7 +182,7 @@ function BackupSearchForm({ accountId }: { accountId: string }) {
             )}
           </Field>
         </div>
-        <Button type="submit" icon={ICONS.search} busy={busy === "search"} className="self-start">
+        <Button type="submit" icon={MAIL.search} busy={busy === "search"} className="self-start">
           {t("backups.search")}
         </Button>
       </form>
@@ -323,7 +324,7 @@ function BackupPreviewPane({ accountId, mail, onBack }: { accountId: string; mai
   const data = preview.data;
   return (
     <div className="flex flex-col gap-3 px-6 pt-1 pb-6">
-      <Button size="sm" variant="ghost" icon={ICONS.back} onClick={onBack} className="self-start" autoFocus>
+      <Button size="sm" variant="ghost" icon={MAIL.chevL} onClick={onBack} className="self-start" autoFocus>
         {t("backups.backToResults")}
       </Button>
       <h3 className="text-[16px] font-extrabold break-words">{mail.subject || t("backups.noSubject")}</h3>

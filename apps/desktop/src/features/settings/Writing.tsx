@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Button, IconButton, ICONS, Segmented, TextInput, Toggle } from "@uwusuite/design";
+import { Button, IconButton, Segmented, TextInput, Toggle } from "@uwusuite/design";
 import { useState, type FormEvent } from "react";
 import { backend } from "@/backend/backend";
 import type { Account, Identity } from "@/backend/types";
@@ -11,6 +11,7 @@ import { toast } from "@/state/toasts";
 import { Row, RowBox } from "./Row";
 import { Signatures } from "./Signatures";
 import { Templates } from "./Templates";
+import { MAIL } from "@/components/ui/MailIcon";
 
 export function Writing() {
   const { t } = useT();
@@ -127,7 +128,7 @@ function AccountSenders({ account, identities }: { account: Account; identities:
             />
             {!identity.primary && !identity.fromServer ? (
               <IconButton
-                icon={ICONS.close}
+                icon={MAIL.xmark}
                 size="sm"
                 label={t("settings.removeSender", { email: identity.email })}
                 onClick={() => void backend().removeIdentity(identity.id).then(refresh, failed)}
@@ -165,7 +166,7 @@ function AccountSenders({ account, identities }: { account: Account; identities:
           </Button>
         </form>
       ) : (
-        <Button size="sm" variant="ghost" icon={ICONS.add} className="mt-1" onClick={() => setAdding(true)}>
+        <Button size="sm" variant="ghost" icon={MAIL.plus} className="mt-1" onClick={() => setAdding(true)}>
           {t("settings.addSender")}
         </Button>
       )}

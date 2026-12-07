@@ -11,6 +11,7 @@ import { displayName, formatSize } from "@/lib/format";
 import { useAttachment } from "@/lib/queries";
 import { toast } from "@/state/toasts";
 import { AttachmentPreview } from "./previews";
+import { MAIL } from "@/components/ui/MailIcon";
 
 interface AttachmentViewerProps {
   attachments: Attachment[];
@@ -92,8 +93,8 @@ function ViewerBody({ attachments, index, sender, onIndexChange }: AttachmentVie
         </div>
         {count > 1 && (
           <>
-            <IconButton icon={ICONS.previous} label={t("attachment.previous")} onClick={() => go(-1)} />
-            <IconButton icon={ICONS.next} label={t("attachment.next")} onClick={() => go(1)} />
+            <IconButton icon={MAIL.chevL} label={t("attachment.previous")} onClick={() => go(-1)} />
+            <IconButton icon={MAIL.chevR} label={t("attachment.next")} onClick={() => go(1)} />
           </>
         )}
         {!blocked && (
@@ -101,16 +102,16 @@ function ViewerBody({ attachments, index, sender, onIndexChange }: AttachmentVie
             {t("attachment.open")}
           </Button>
         )}
-        <Button icon={ICONS.download} size="sm" busy={busy === "save"} onClick={() => void run("save")}>
+        <Button icon={MAIL.download} size="sm" busy={busy === "save"} onClick={() => void run("save")}>
           {t("attachment.save")}
         </Button>
-        <IconButton icon={ICONS.close} label={t("common.close")} onClick={() => onIndexChange(null)} />
+        <IconButton icon={MAIL.xmark} label={t("common.close")} onClick={() => onIndexChange(null)} />
       </header>
 
       {dangerous && (
         <div role="note" className="border-b border-danger/30 bg-danger-tint px-5 py-3 text-danger-ink">
           <p className="flex items-center gap-2 text-[14px] font-bold">
-            <Icon icon={ICONS.warning} size="lg" className="shrink-0" />
+            <Icon icon={MAIL.warn} size="lg" className="shrink-0" />
             {t("attachment.dangerTitle")}
           </p>
           <p className="pt-1 pl-7 text-[13px]">

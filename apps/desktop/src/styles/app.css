@@ -147,3 +147,36 @@ html.uwu-see-through dialog::backdrop {
 .drop-shadow-nyu:empty {
   display: none;
 }
+
+/* T72-p3 icons */
+.uwu-mail-icon {
+  display: block;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.uwu-mail-icon .f {
+  fill: currentColor;
+  stroke: none;
+}
+
+.uwu-mail-icon.uwu-mail-flag path {
+  fill: currentColor;
+}
+
+.uwu-mail-avatar-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(#b9bcc4, #8e9199);
+  color: #fff;
+}
+
+html[data-theme="dark"] .uwu-mail-avatar-fallback {
+  background: linear-gradient(#8e8e93, #636366);
+}

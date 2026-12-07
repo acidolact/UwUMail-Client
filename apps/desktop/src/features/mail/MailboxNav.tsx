@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import { Icon, IconButton, type IconProps, ICONS, Menu, type MenuEntry } from "@uwusuite/design";
+import { MAIL, MailIcon } from "@/components/ui/MailIcon";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type CSSProperties } from "react";
 import { AppWordmark } from "@/components/ui/Logo";
@@ -90,7 +91,7 @@ function NavItem({ icon: Glyph, label, count, active, onClick, title, menu }: Na
           items={menu.items}
           trigger={({ toggle, ...aria }) => (
             <IconButton
-              icon={ICONS.more}
+              icon={MAIL.more}
               size="sm"
               label={menu.label}
               onClick={toggle}
@@ -135,7 +136,7 @@ function folderMenuItems(
   if (folder.selectable) {
     items.push({
       label: t("markAllRead.folder"),
-      icon: ICONS.done,
+      icon: MAIL.check,
       onSelect: () =>
         void markAllRead(client, {
           kind: "view",
@@ -182,7 +183,7 @@ function folderMenuItems(
 }
 
 function NavGlyph({ icon, active }: { icon: IconProps["icon"]; active: boolean }) {
-  return <Icon icon={icon} size="md" className={clsx("shrink-0", active ? "text-pink" : "text-muted")} />;
+  return <Icon icon={icon} size="sm" className={clsx("shrink-0", active ? "text-pink" : "text-muted")} />;
 }
 
 function FolderItem({ node, account }: { node: FolderNode; account: Account }) {
@@ -274,7 +275,7 @@ function FolderItem({ node, account }: { node: FolderNode; account: Account }) {
             title={t("nav.toggleFolder", { name: label })}
             className="grid size-5 shrink-0 place-items-center rounded-md text-muted hover:bg-pink-tint-strong hover:text-ink"
           >
-            <Icon icon={ICONS.expand} size="xs" className={clsx("transition-transform", collapsed && "-rotate-90")} />
+            <MailIcon name="chevD" size={12} className={clsx("transition-transform", collapsed && "-rotate-90")} />
           </button>
         ) : (
           <span className="size-5 shrink-0" aria-hidden />
@@ -297,7 +298,7 @@ function FolderItem({ node, account }: { node: FolderNode; account: Account }) {
           items={folderMenuItems(folder, account, ref, place, t, client)}
           trigger={({ toggle, ...aria }) => (
             <IconButton
-              icon={ICONS.more}
+              icon={MAIL.more}
               size="sm"
               label={t("folders.more", { name: label })}
               onClick={toggle}
@@ -333,7 +334,7 @@ function accountMenuItems(
   const items: MenuEntry[] = [
     {
       label: t("markAllRead.account"),
-      icon: ICONS.done,
+      icon: MAIL.check,
       onSelect: () => void markAllRead(client, { kind: "account", accountId: account.id }),
     },
     {
@@ -448,7 +449,7 @@ function AccountSection({
             !nested && "normal-case",
           )}
         >
-          {nested ? <Icon icon={ICONS.people} size="xs" className="shrink-0" /> : <AccountDot color={account.color} />}
+          {nested ? <MailIcon name="people" size={12} className="shrink-0" /> : <AccountDot color={account.color} />}
           <span className="min-w-0 flex-1 truncate text-left tracking-normal normal-case">
             {nested ? sharedMailboxLabel(account) : accountLabel(account)}
           </span>
@@ -456,13 +457,13 @@ function AccountSection({
             <Icon icon={ICONS.loading} size="xs" className="animate-spin text-pink" label={statusLabel} />
           )}
           {status.state === "offline" && (
-            <Icon icon={ICONS.offline} size="xs" className="text-warning-ink" label={statusLabel} />
+            <MailIcon name="wifiOff" size={12} className="text-warning-ink" label={statusLabel} />
           )}
           {status.state === "error" && (
-            <Icon icon={ICONS.error} size="xs" className="text-danger-ink" label={statusLabel} />
+            <MailIcon name="warn" size={12} className="text-danger-ink" label={statusLabel} />
           )}
           {!open && foldedUnread > 0 && <Badge count={foldedUnread} />}
-          <Icon icon={ICONS.expand} size="xs" className={clsx("transition-transform", !open && "-rotate-90")} />
+          <MailIcon name="chevD" size={12} className={clsx("transition-transform", !open && "-rotate-90")} />
         </button>
         <IconButton
           icon={ICONS.newFolder}
@@ -479,7 +480,7 @@ function AccountSection({
           items={accountMenuItems(account, t, client, { leftOut, hasHidden, showHidden })}
           trigger={({ toggle, ...aria }) => (
             <IconButton
-              icon={ICONS.more}
+              icon={MAIL.more}
               size="sm"
               label={t("shared.accountMenu", { email: account.email })}
               onClick={toggle}
@@ -568,7 +569,7 @@ export function MailboxNav({
       <div className="flex items-center justify-between px-2">
         <AppWordmark className="text-[17px]" hop={hops} />
         <IconButton
-          icon={ICONS.compose}
+          icon={MAIL.compose}
           size="sm"
           label={t("nav.compose")}
           onClick={() => openCompose({ mode: "new" })}
@@ -599,7 +600,7 @@ export function MailboxNav({
                         items: [
                           {
                             label: t("markAllRead.view"),
-                            icon: ICONS.done,
+                            icon: MAIL.check,
                             onSelect: () => void markAllRead(client, viewScope(client, target)),
                           },
                         ],
@@ -632,7 +633,7 @@ export function MailboxNav({
                     items: [
                       {
                         label: t("markAllRead.folder"),
-                        icon: ICONS.done,
+                        icon: MAIL.check,
                         onSelect: () => void markAllRead(client, { kind: "view", view: target }),
                       },
                       {
@@ -665,8 +666,8 @@ export function MailboxNav({
       </div>
 
       <div className="flex flex-col gap-0.5 border-t border-hairline pt-2">
-        <NavItem icon={ICONS.add} label={t("nav.addAccount")} active={false} onClick={() => setAddAccountOpen(true)} />
-        <NavItem icon={ICONS.settings} label={t("nav.settings")} active={false} onClick={() => openSettings()} />
+        <NavItem icon={MAIL.plus} label={t("nav.addAccount")} active={false} onClick={() => setAddAccountOpen(true)} />
+        <NavItem icon={MAIL.gear} label={t("nav.settings")} active={false} onClick={() => openSettings()} />
       </div>
     </nav>
   );

@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Button, Field, IconButton, ICONS, Menu, Segmented, Select, TextInput, Toggle } from "@uwusuite/design";
+import { Button, Field, IconButton, Menu, Segmented, Select, TextInput, Toggle } from "@uwusuite/design";
 import { useState } from "react";
 import { useT } from "@/i18n";
 import { useFolders } from "@/lib/queries";
@@ -17,6 +17,7 @@ import type { AssistLabel } from "@/backend/types";
 import { useAccountLabels } from "../labels/useLabels";
 import { FolderPicker } from "./FolderPicker";
 import { folderDisplayPath } from "./folderPath";
+import { MAIL } from "@/components/ui/MailIcon";
 
 interface RuleEditorProps {
   accountId: string;
@@ -186,7 +187,7 @@ export function RuleEditor({ accountId, rule, isNew, busy, onSave, onCancel, onD
                   />
                 )}
                 <IconButton
-                  icon={ICONS.close}
+                  icon={MAIL.xmark}
                   size="sm"
                   label={t("rules.removeCondition")}
                   onClick={() => setDraft({ ...draft, conditions: draft.conditions.filter((_, i) => i !== index) })}
@@ -203,7 +204,7 @@ export function RuleEditor({ accountId, rule, isNew, busy, onSave, onCancel, onD
         <Button
           size="sm"
           variant="ghost"
-          icon={ICONS.add}
+          icon={MAIL.plus}
           className="self-start"
           onClick={() =>
             setDraft({ ...draft, conditions: [...draft.conditions, { field: "subject", op: "contains", value: "" }] })
@@ -252,7 +253,7 @@ export function RuleEditor({ accountId, rule, isNew, busy, onSave, onCancel, onD
               <Button
                 size="sm"
                 variant="ghost"
-                icon={ICONS.add}
+                icon={MAIL.plus}
                 onClick={menu.toggle}
                 aria-haspopup={menu["aria-haspopup"]}
                 aria-expanded={menu["aria-expanded"]}
@@ -322,7 +323,7 @@ function ActionRow({
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-[13.5px] font-semibold">{t(`rules.action.${action.type}`)}</span>
         {action.type === "move" && (
-          <Button size="sm" icon={ICONS.move} onClick={onPickFolder} className="max-w-full min-w-0">
+          <Button size="sm" icon={MAIL.folder} onClick={onPickFolder} className="max-w-full min-w-0">
             <span className="truncate">
               {action.mailboxId ? folderLabel(action.mailboxId, action.mailboxName) : t("rules.chooseFolder")}
             </span>
@@ -339,7 +340,7 @@ function ActionRow({
           />
         )}
         <span className="flex-1" />
-        <IconButton icon={ICONS.close} size="sm" label={t("rules.removeAction")} onClick={onRemove} />
+        <IconButton icon={MAIL.xmark} size="sm" label={t("rules.removeAction")} onClick={onRemove} />
       </div>
       {action.type === "forward" && (
         <div className="flex flex-col gap-2">

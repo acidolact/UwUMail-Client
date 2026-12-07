@@ -1,9 +1,9 @@
-import { AvatarBlob } from "@uwusuite/design";
 import clsx from "clsx";
 import { useState } from "react";
 import type { AccountColor, Address } from "@/backend/types";
 import { cachedLook, lookOfImage } from "@/lib/pictureLook";
 import { useSenderPicture } from "@/lib/queries";
+import { MailIcon } from "./MailIcon";
 
 /** The account dot per colour, from the package's account tokens. */
 export const COLOR_CLASSES: Record<AccountColor, string> = {
@@ -20,6 +20,9 @@ interface AvatarProps {
   size?: "xs" | "sm" | "list" | "md" | "lg";
   className?: string;
 }
+
+/** Person mark when there is no photo. Not a generated face. */
+const FALLBACK_ICON = { xs: 12, sm: 16, list: 16, md: 18, lg: 22 } as const;
 
 export function Avatar({ address, size = "md", className }: AvatarProps) {
   const picture = useSenderPicture(address.email);
@@ -49,8 +52,12 @@ export function Avatar({ address, size = "md", className }: AvatarProps) {
         className,
       )}
     >
-      {/* The blob waits underneath until the picture is there, and comes back if it can't load. */}
-      {!ready && <AvatarBlob seed={address.email} />}
+      {/* A line icon until a real picture is there, and again if that picture can't load. */}
+      {!ready && (
+        <span className="uwu-mail-avatar-fallback absolute inset-0">
+          <MailIcon name="person" size={FALLBACK_ICON[size]} />
+        </span>
+      )}
       {shown && (
         <span
           className={clsx(

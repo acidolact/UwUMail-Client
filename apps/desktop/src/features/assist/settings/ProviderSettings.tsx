@@ -32,6 +32,7 @@ import {
 import { assistErrorDetail, assistErrorText, useAssistProviders, useAssistScope } from "../useAssist";
 import { useSettled } from "../estimate";
 import { ModelInput, Note, Section } from "./common";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** The server's providers the person may use, and their own ones with add, change, test and remove. */
 export function ProviderSettings({ options }: { options: AssistOptions }) {
@@ -58,7 +59,7 @@ export function ProviderSettings({ options }: { options: AssistOptions }) {
       action={
         options.mayAddProviders &&
         editing !== "new" && (
-          <Button size="sm" icon={ICONS.add} disabled={!room} onClick={() => setEditing("new")}>
+          <Button size="sm" icon={MAIL.plus} disabled={!room} onClick={() => setEditing("new")}>
             {t("assist.providers.add")}
           </Button>
         )
@@ -182,7 +183,7 @@ function LocalModelOffer({ server }: { server: LocalModelServer }) {
       ) : (
         <span className="text-[12.5px] text-muted">{t("assist.local.noModels")}</span>
       )}
-      <Button size="sm" variant="primary" icon={ICONS.add} busy={busy} onClick={add}>
+      <Button size="sm" variant="primary" icon={MAIL.plus} busy={busy} onClick={add}>
         {t("assist.local.add")}
       </Button>
     </li>
@@ -190,7 +191,7 @@ function LocalModelOffer({ server }: { server: LocalModelServer }) {
 }
 
 function ProviderIcon({ provider }: { provider: AssistProvider }) {
-  const Glyph = provider.scope === "server" ? ICONS.server : ICONS.account;
+  const Glyph = provider.scope === "server" ? ICONS.server : MAIL.person;
   return (
     <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-canvas text-muted">
       <Icon icon={Glyph} />
@@ -324,7 +325,7 @@ function OwnProvider({
                 provider.connected ? "text-success-ink" : "text-warning-ink",
               )}
             >
-              {provider.connected ? <Icon icon={ICONS.success} size="xs" /> : <Icon icon={ICONS.maybe} size="xs" />}
+              {provider.connected ? <Icon icon={MAIL.checkCircle} size="xs" /> : <Icon icon={ICONS.maybe} size="xs" />}
               {status}
             </span>
             {kind.key !== "none" && (
@@ -340,13 +341,13 @@ function OwnProvider({
         </div>
         <div className="flex shrink-0 items-start gap-0.5">
           <IconButton
-            icon={ICONS.edit}
+            icon={MAIL.pencilLine}
             size="sm"
             label={t("assist.providers.edit", { name: provider.name })}
             onClick={onEdit}
           />
           <IconButton
-            icon={ICONS.delete}
+            icon={MAIL.trash}
             size="sm"
             label={t("assist.providers.delete", { name: provider.name })}
             onClick={() => setConfirmDelete(true)}
@@ -359,7 +360,7 @@ function OwnProvider({
           <Button size="sm" variant="ghost" onClick={() => setConfirmDelete(false)}>
             {t("common.cancel")}
           </Button>
-          <Button size="sm" variant="danger" icon={ICONS.delete} busy={deleting} onClick={remove}>
+          <Button size="sm" variant="danger" icon={MAIL.trash} busy={deleting} onClick={remove}>
             {t("assist.providers.deleteShort")}
           </Button>
         </div>
@@ -742,7 +743,7 @@ function ChatgptSignIn({ provider, onClose }: { provider: AssistProvider; onClos
               {login.userCode}
             </code>
             <IconButton
-              icon={ICONS.copy}
+              icon={MAIL.copy}
               size="sm"
               label={t("assist.chatgpt.copyCode")}
               onClick={() =>

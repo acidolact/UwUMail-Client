@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Button, Icon, ICONS } from "@uwusuite/design";
+import { Button, Icon } from "@uwusuite/design";
 import { useMemo, useState } from "react";
 import type { Folder } from "@/backend/types";
 import { Dialog } from "@/components/ui/Dialog";
@@ -8,6 +8,7 @@ import { useFolders, useMessageActions } from "@/lib/queries";
 import { useUi, type MoveRequest } from "@/state/ui";
 import { buildFolderTree, type FolderNode } from "./folderTree";
 import { folderIcon, folderLabel } from "./view";
+import { MAIL } from "@/components/ui/MailIcon";
 
 function flatten(nodes: FolderNode[]): FolderNode[] {
   return nodes.flatMap((node) => [node, ...flatten(node.children)]);
@@ -53,7 +54,7 @@ function MoveChoices({ request, onDone }: { request: MoveRequest; onDone: () => 
     <div className="flex flex-col gap-2 px-4 pb-4">
       <div className="relative">
         <Icon
-          icon={ICONS.search}
+          icon={MAIL.search}
           className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted"
         />
         <input

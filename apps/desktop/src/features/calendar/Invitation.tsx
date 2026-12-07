@@ -9,13 +9,14 @@ import { useT } from "@/i18n";
 import { visibleText } from "@/lib/links";
 import { queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
+import { MAIL } from "@/components/ui/MailIcon";
 
 type Answer = Exclude<ParticipationStatus, "needs-action">;
 
 const ANSWERS: { status: Answer; icon: IconProps["icon"] }[] = [
-  { status: "accepted", icon: ICONS.done },
+  { status: "accepted", icon: MAIL.check },
   { status: "tentative", icon: ICONS.maybe },
-  { status: "declined", icon: ICONS.close },
+  { status: "declined", icon: MAIL.xmark },
 ];
 
 /** The most characters a comment for the organizer takes (the core cuts there too). */
@@ -140,7 +141,7 @@ function InvitationAnswer({ messageId, found }: { messageId: string; found: Mail
             onClick={() => setCommenting(true)}
             className="inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-semibold text-muted hover:bg-pink-tint/60 hover:text-ink"
           >
-            <Icon icon={ICONS.comment} size="xs" />
+            <Icon icon={MAIL.bubble} size="xs" />
             {t("invitation.commentAdd")}
           </button>
         )}
@@ -212,26 +213,26 @@ function Details({ found }: { found: MailScheduling }) {
     <div className="flex flex-col gap-1.5 text-[13px]">
       {found.location && (
         <p className="flex items-start gap-2">
-          <Icon icon={ICONS.location} size="xs" className="mt-0.5 shrink-0 text-muted" label={t("invitation.where")} />
+          <Icon icon={MAIL.pin} size="xs" className="mt-0.5 shrink-0 text-muted" label={t("invitation.where")} />
           <span className="min-w-0 break-words">{found.location}</span>
         </p>
       )}
       {found.repeats && !occurrence && (
         <p className="flex items-center gap-2 text-muted">
-          <Icon icon={ICONS.repeat} size="xs" className="shrink-0" />
+          <Icon icon={MAIL.repeat} size="xs" className="shrink-0" />
           {t("invitation.repeats")}
         </p>
       )}
       {occurrence && (
         <p className="flex items-start gap-2 text-muted">
-          <Icon icon={ICONS.repeat} size="xs" className="mt-0.5 shrink-0" />
+          <Icon icon={MAIL.repeat} size="xs" className="mt-0.5 shrink-0" />
           <span>{t("invitation.occurrence", { date: occurrence })}</span>
         </p>
       )}
       {people > 0 && (
         <details className="group">
           <summary className="flex cursor-pointer list-none items-center gap-2 text-muted select-none hover:text-ink">
-            <Icon icon={ICONS.people} size="xs" className="shrink-0" />
+            <Icon icon={MAIL.people} size="xs" className="shrink-0" />
             <span>
               {t("invitation.attendees")} · {people}
             </span>
@@ -348,7 +349,7 @@ function SenderUnconfirmed() {
   const { t } = useT();
   return (
     <p role="note" className="flex gap-2 rounded-xl bg-warning-tint px-3 py-2 text-[12.5px] text-warning-ink">
-      <Icon icon={ICONS.warning} size="xs" className="mt-0.5 shrink-0" />
+      <Icon icon={MAIL.warn} size="xs" className="mt-0.5 shrink-0" />
       <span>{t("invitation.senderUnconfirmed")}</span>
     </p>
   );
@@ -368,7 +369,7 @@ function Unverified({ found }: { found: MailScheduling }) {
   // either would let one read as the other, so they are shown, not obeyed (security-audit W-34).
   return (
     <div role="note" className="flex gap-2.5 rounded-xl bg-warning-tint px-3 py-2.5 text-[13px] text-warning-ink">
-      <Icon icon={ICONS.warning} className="mt-0.5 shrink-0" />
+      <Icon icon={MAIL.warn} className="mt-0.5 shrink-0" />
       <div className="flex min-w-0 flex-col gap-1">
         <p className="font-semibold">{text}</p>
         <p className="break-words">

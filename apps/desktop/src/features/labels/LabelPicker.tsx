@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Icon, ICONS } from "@uwusuite/design";
+import { Icon } from "@uwusuite/design";
 import { useEffect, useId, useRef, useState } from "react";
 import { backend } from "@/backend/backend";
 import type { Message } from "@/backend/types";
@@ -13,10 +13,11 @@ import { assistErrorText, useAssistScopes } from "../assist/useAssist";
 import { filterLabelEntries, labelState, useLabelActions, type LabelState } from "./labelActions";
 import { LabelDot } from "./LabelNav";
 import { useLabelDirectory } from "./useLabels";
+import { MAIL } from "@/components/ui/MailIcon";
 
 function PresenceMark({ state }: { state: LabelState }) {
-  if (state === "all") return <Icon icon={ICONS.done} size="xs" className="shrink-0 text-pink" />;
-  if (state === "some") return <Icon icon={ICONS.mixed} size="xs" className="shrink-0 text-muted" />;
+  if (state === "all") return <Icon icon={MAIL.check} size="xs" className="shrink-0 text-pink" />;
+  if (state === "some") return <Icon icon={MAIL.minus} size="xs" className="shrink-0 text-muted" />;
   return <span className="size-3.5 shrink-0" aria-hidden />;
 }
 
@@ -137,7 +138,7 @@ function PickerBody({ request }: { request: LabelRequest }) {
     <div className="flex flex-col gap-2 px-5 pt-1 pb-5">
       <p className="text-[12.5px] text-muted">{t("labels.quick.for", { count: request.threadIds.length })}</p>
       <div className="relative">
-        <Icon icon={ICONS.search} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
+        <Icon icon={MAIL.search} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
         <input
           ref={input}
           role="combobox"
@@ -214,7 +215,7 @@ function PickerBody({ request }: { request: LabelRequest }) {
               busy && "opacity-60",
             )}
           >
-            <Icon icon={ICONS.add} size="xs" className="shrink-0" />
+            <Icon icon={MAIL.plus} size="xs" className="shrink-0" />
             <span className="min-w-0 flex-1 truncate">{t("labels.quick.create", { name })}</span>
           </li>
         )}

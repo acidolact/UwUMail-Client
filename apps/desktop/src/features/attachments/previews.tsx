@@ -7,6 +7,7 @@ import { parseCsv, parseIcs, parseVcf, type AttachmentKind } from "@/lib/attachm
 import { draftFromCard } from "../contacts/format";
 import { startNewContact } from "../contacts/state";
 import { useContactsAvailable } from "../contacts/useContactsData";
+import { MAIL } from "@/components/ui/MailIcon";
 
 const TEXT_LIMIT = 1024 * 1024;
 const CSV_ROWS = 500;
@@ -128,7 +129,7 @@ function CalendarPreview({ file }: { file: AttachmentContent }) {
           className="selectable w-full max-w-[520px] rounded-[20px] border border-line bg-surface p-6"
         >
           <p className="flex items-center gap-2 text-[12px] font-bold tracking-wide text-pink-ink uppercase">
-            <Icon icon={ICONS.calendar} />
+            <Icon icon={MAIL.calendar} />
             {event.method === "REQUEST" ? t("attachment.invitation") : t("attachment.event")}
           </p>
           <h3 className="pt-2 text-[20px] font-extrabold">{event.summary}</h3>
@@ -144,7 +145,7 @@ function CalendarPreview({ file }: { file: AttachmentContent }) {
               <>
                 <dt className="text-muted">{t("attachment.where")}</dt>
                 <dd className="flex items-center gap-1.5">
-                  <Icon icon={ICONS.location} className="text-muted" />
+                  <Icon icon={MAIL.pin} className="text-muted" />
                   {event.location}
                 </dd>
               </>
@@ -181,7 +182,7 @@ function ContactPreview({ file }: { file: AttachmentContent }) {
           className="selectable flex w-full max-w-[420px] flex-col items-center gap-3 rounded-[20px] border border-line bg-surface p-6 text-center"
         >
           <span className="grid size-16 place-items-center rounded-full bg-pink-tint text-pink-ink">
-            <Icon icon={ICONS.contact} size="xl" />
+            <Icon icon={MAIL.person} size="xl" />
           </span>
           <div>
             <h3 className="text-[20px] font-extrabold">{card.name}</h3>
@@ -192,13 +193,13 @@ function ContactPreview({ file }: { file: AttachmentContent }) {
           <ul className="flex w-full flex-col gap-2 pt-2 text-[14px]">
             {card.emails.map((email) => (
               <li key={email} className="flex items-center gap-2 rounded-xl bg-canvas px-3 py-2">
-                <Icon icon={ICONS.mail} className="text-muted" label={t("attachment.email")} />
+                <Icon icon={MAIL.envelope} className="text-muted" label={t("attachment.email")} />
                 {email}
               </li>
             ))}
             {card.phones.map((phone) => (
               <li key={phone} className="flex items-center gap-2 rounded-xl bg-canvas px-3 py-2">
-                <Icon icon={ICONS.phone} className="text-muted" label={t("attachment.phone")} />
+                <Icon icon={MAIL.phone} className="text-muted" label={t("attachment.phone")} />
                 {phone}
               </li>
             ))}

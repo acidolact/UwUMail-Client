@@ -1,4 +1,4 @@
-import { Button, IconButton, ICONS, TextInput } from "@uwusuite/design";
+import { Button, IconButton, TextInput } from "@uwusuite/design";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { backend } from "@/backend/backend";
@@ -8,6 +8,7 @@ import { useT } from "@/i18n";
 import { accountLabel, hasOwnName } from "@/lib/accountLabel";
 import { queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /**
  * A mailbox in the settings: its name (renamed in place), its address when the name is another,
@@ -79,7 +80,7 @@ export function AccountName({ account, details }: { account: Account; details: R
           <span className="flex min-w-0 items-center gap-1">
             <span className="truncate text-sm font-semibold">{accountLabel(account)}</span>
             <IconButton
-              icon={ICONS.edit}
+              icon={MAIL.pencilLine}
               size="sm"
               label={t("settings.renameAccount")}
               onClick={start}

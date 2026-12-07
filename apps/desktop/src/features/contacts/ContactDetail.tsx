@@ -10,6 +10,7 @@ import { describeDay, reminderLabel } from "./DateFields";
 import { addressLines, formatBirthday } from "./format";
 import { useContactsUi } from "./state";
 import { useAddressBooks, useContacts } from "./useContactsData";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** Writes to an address of a contact. */
 export function writeTo(contact: ContactRecord, email: string) {
@@ -80,7 +81,7 @@ export function ContactDetail({
       <header className="flex items-center gap-1 px-3 pt-3">
         {onBack && (
           <IconButton
-            icon={ICONS.back}
+            icon={MAIL.chevL}
             label={t("contacts.back")}
             onClick={onBack}
             className={backWide ? undefined : "lg:hidden"}
@@ -88,9 +89,9 @@ export function ContactDetail({
         )}
         <span className="flex-1" />
         {writable && !contact.isGroup && (
-          <IconButton icon={ICONS.edit} label={t("contacts.edit")} onClick={() => openEditor({ contact })} />
+          <IconButton icon={MAIL.pencilLine} label={t("contacts.edit")} onClick={() => openEditor({ contact })} />
         )}
-        {writable && <IconButton icon={ICONS.delete} label={t("contacts.delete")} onClick={() => askDelete(contact)} />}
+        {writable && <IconButton icon={MAIL.trash} label={t("contacts.delete")} onClick={() => askDelete(contact)} />}
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 sm:px-8">
         <div className="flex flex-col items-center gap-3 pt-2 pb-5 text-center">
@@ -102,7 +103,7 @@ export function ContactDetail({
             {subtitle && <p className="selectable text-[14px] text-muted">{subtitle}</p>}
           </div>
           {firstEmail && (
-            <Button variant="primary" size="sm" icon={ICONS.compose} onClick={() => writeTo(contact, firstEmail)}>
+            <Button variant="primary" size="sm" icon={MAIL.compose} onClick={() => writeTo(contact, firstEmail)}>
               {t("contacts.writeMail")}
             </Button>
           )}
@@ -112,7 +113,7 @@ export function ContactDetail({
           {contact.emails.map((email) => (
             <Row
               key={`e-${email.id}`}
-              icon={ICONS.mail}
+              icon={MAIL.envelope}
               label={t("contacts.email")}
               kind={t(`contacts.kinds.${email.kind}`)}
             >
@@ -128,7 +129,7 @@ export function ContactDetail({
           {contact.phones.map((phone) => (
             <Row
               key={`p-${phone.id}`}
-              icon={ICONS.phone}
+              icon={MAIL.phone}
               label={t("contacts.phone")}
               kind={t(`contacts.kinds.${phone.kind}`)}
             >
@@ -140,7 +141,7 @@ export function ContactDetail({
           {contact.addresses.map((postal) => (
             <Row
               key={`a-${postal.id}`}
-              icon={ICONS.location}
+              icon={MAIL.pin}
               label={t("contacts.address")}
               kind={t(`contacts.kinds.${postal.kind}`)}
             >
@@ -168,7 +169,7 @@ export function ContactDetail({
             </Row>
           )}
           {(contact.reminders?.length ?? 0) > 0 && (contact.birthday || contact.anniversary) && (
-            <Row icon={ICONS.reminder} label={t("contacts.reminders")} kind={t("contacts.reminders")}>
+            <Row icon={MAIL.bell} label={t("contacts.reminders")} kind={t("contacts.reminders")}>
               {contact.reminders!.map((reminder) => reminderLabel(reminder, t)).join(", ")}
             </Row>
           )}
@@ -178,7 +179,7 @@ export function ContactDetail({
             </Row>
           )}
           {book && books.length > 1 && (
-            <Row icon={ICONS.contacts} label={t("contacts.addressBook")} kind={t("contacts.addressBook")}>
+            <Row icon={MAIL.book} label={t("contacts.addressBook")} kind={t("contacts.addressBook")}>
               {book.name}
             </Row>
           )}

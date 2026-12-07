@@ -10,6 +10,7 @@ import { mailKey, threadKey, useAssistReader } from "./readerState";
 import { SpamCheckCard } from "./SpamCheckCard";
 import { SummaryCard } from "./SummaryCard";
 import { useAssistFeatures } from "./useAssist";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** What the assistant can do in the reader for this mail: only the own account's mail has it. */
 export function useReaderAssist(own: boolean) {
@@ -87,7 +88,7 @@ export function useMessageAssistItems(message: Message, own: boolean, fromMe: bo
           {
             label: (
               <ItemLabel
-                icon={ICONS.summary}
+                icon={MAIL.summary}
                 text={t("assist.summary.summarizeMail")}
                 estimate={summaryEstimate(message, "mail", i18n.language)}
               />
@@ -111,7 +112,7 @@ export function useMessageAssistItems(message: Message, own: boolean, fromMe: bo
           {
             label: (
               <ItemLabel
-                icon={ICONS.spamCheck}
+                icon={MAIL.shield}
                 text={t("assist.spam.check")}
                 estimate={spamEstimate(message, i18n.language)}
               />
@@ -125,7 +126,7 @@ export function useMessageAssistItems(message: Message, own: boolean, fromMe: bo
           {
             label: (
               <ItemLabel
-                icon={ICONS.labels}
+                icon={MAIL.tag}
                 text={t("assist.labelAgain.menu")}
                 estimate={labelsEstimate(message, i18n.language)}
               />
@@ -168,7 +169,7 @@ export function ThreadAssistButton({ threadId, messages, own, mine, align }: Thr
             {
               label: (
                 <ItemLabel
-                  icon={ICONS.summary}
+                  icon={MAIL.summary}
                   text={t("assist.summary.summarizeThread")}
                   estimate={summaryEstimate({ ...messages.at(-1)!, threadId }, "thread", language)}
                 />
@@ -180,7 +181,7 @@ export function ThreadAssistButton({ threadId, messages, own, mine, align }: Thr
                   {
                     label: (
                       <ItemLabel
-                        icon={ICONS.summary}
+                        icon={MAIL.summary}
                         text={t("assist.summary.summarizeLatest")}
                         estimate={summaryEstimate(newest, "mail", language)}
                       />
@@ -194,7 +195,7 @@ export function ThreadAssistButton({ threadId, messages, own, mine, align }: Thr
             {
               label: (
                 <ItemLabel
-                  icon={ICONS.summary}
+                  icon={MAIL.summary}
                   text={t("assist.summary.summarizeMail")}
                   estimate={summaryEstimate(messages[0]!, "mail", language)}
                 />
@@ -221,11 +222,7 @@ export function ThreadAssistButton({ threadId, messages, own, mine, align }: Thr
       ? [
           {
             label: (
-              <ItemLabel
-                icon={ICONS.spamCheck}
-                text={t("assist.spam.check")}
-                estimate={spamEstimate(newest, language)}
-              />
+              <ItemLabel icon={MAIL.shield} text={t("assist.spam.check")} estimate={spamEstimate(newest, language)} />
             ),
             onSelect: () => showSpamCheck(newest.id),
           },
@@ -236,7 +233,7 @@ export function ThreadAssistButton({ threadId, messages, own, mine, align }: Thr
           {
             label: (
               <ItemLabel
-                icon={ICONS.labels}
+                icon={MAIL.tag}
                 text={t(messages.length > 1 ? "assist.labelAgain.menuLatest" : "assist.labelAgain.menu")}
                 estimate={labelsEstimate(forEvents, language)}
               />
@@ -253,7 +250,7 @@ export function ThreadAssistButton({ threadId, messages, own, mine, align }: Thr
       items={items}
       trigger={(menu) => (
         <IconButton
-          icon={ICONS.ai}
+          icon={MAIL.summary}
           label={t("assist.reader.button")}
           onClick={menu.toggle}
           aria-haspopup={menu["aria-haspopup"]}

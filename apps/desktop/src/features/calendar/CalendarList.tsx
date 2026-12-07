@@ -16,6 +16,7 @@ import { defaultCalendarAccount, groupByAccount, useCalendarAccounts } from "./a
 import { BirthdayHint, BirthdayImportDialog, useBirthdayImportAccounts } from "./BirthdayImport";
 import { CALENDAR_COLORS, DEFAULT_COLOR } from "./format";
 import { useCalendars } from "./useCalendarData";
+import { MAIL } from "@/components/ui/MailIcon";
 
 const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -121,7 +122,7 @@ export function CalendarList() {
           {t("calendar.calendars")}
         </h2>
         {creatable.length > 0 && (
-          <IconButton icon={ICONS.add} size="sm" label={t("calendar.newCalendar")} onClick={() => setEditing("new")} />
+          <IconButton icon={MAIL.plus} size="sm" label={t("calendar.newCalendar")} onClick={() => setEditing("new")} />
         )}
       </div>
       {sources
@@ -274,7 +275,7 @@ function CalendarRow({
           style={{ borderColor: color, background: calendar.isVisible ? color : "transparent" }}
           aria-hidden
         >
-          {calendar.isVisible && <Icon icon={ICONS.done} size="xs" strokeWidth={3.5} className="size-3 text-white" />}
+          {calendar.isVisible && <Icon icon={MAIL.check} size="xs" strokeWidth={3.5} className="size-3 text-white" />}
         </span>
         {calendar.isBirthdays && <Icon icon={ICONS.birthday} size="xs" className="shrink-0 text-muted" />}
         <span className={clsx("min-w-0 flex-1 truncate", !calendar.isVisible && "text-muted")}>
@@ -287,7 +288,7 @@ function CalendarRow({
         </span>
         {Object.keys(calendar.sharedWith ?? {}).length > 0 && (
           <Icon
-            icon={ICONS.people}
+            icon={MAIL.people}
             size="xs"
             className="shrink-0 text-muted"
             label={t("sharing.sharedWithCount", { count: Object.keys(calendar.sharedWith ?? {}).length })}
@@ -305,7 +306,7 @@ function CalendarRow({
           items={items}
           trigger={({ toggle, ...aria }) => (
             <IconButton
-              icon={ICONS.more}
+              icon={MAIL.more}
               size="sm"
               label={t("calendar.calendarActions", { name: calendar.name })}
               onClick={toggle}
@@ -396,7 +397,7 @@ function CalendarForm({
             )}
             style={{ background: swatch }}
           >
-            {color === swatch && <Icon icon={ICONS.done} strokeWidth={3} className="text-white" />}
+            {color === swatch && <Icon icon={MAIL.check} strokeWidth={3} className="text-white" />}
           </button>
         ))}
       </div>

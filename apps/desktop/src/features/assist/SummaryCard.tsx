@@ -7,6 +7,7 @@ import { useT } from "@/i18n";
 import { Caret, Thinking } from "./ComposeAssist";
 import { mailKey, summaryParts, threadKey, useAssistReader } from "./readerState";
 import { assistErrorDetail, assistErrorText, providerLabel, useAssistSettings, useAssistStream } from "./useAssist";
+import { MAIL } from "@/components/ui/MailIcon";
 
 interface SummaryCardProps {
   kind: "mail" | "thread";
@@ -75,14 +76,11 @@ export function SummaryCard({ kind, id, count }: SummaryCardProps) {
           onClick={() => setOpen(!open)}
           className="flex min-w-0 flex-1 items-center gap-2 rounded-lg text-left focus-visible:shadow-focus focus-visible:outline-none"
         >
-          <Icon icon={ICONS.ai} className="shrink-0 text-pink" />
+          <Icon icon={MAIL.summary} className="shrink-0 text-pink" />
           <span className="truncate text-[13.5px] font-bold">
             {kind === "mail" ? t("assist.summary.mail") : t("assist.summary.threadCount", { count: count ?? 0 })}
           </span>
-          <Icon
-            icon={ICONS.expand}
-            className={clsx("shrink-0 text-muted transition-transform", !open && "-rotate-90")}
-          />
+          <Icon icon={MAIL.chevD} className={clsx("shrink-0 text-muted transition-transform", !open && "-rotate-90")} />
         </button>
         {used && (
           <span className="hidden min-w-0 truncate text-[11.5px] font-semibold text-muted sm:inline">
@@ -92,9 +90,9 @@ export function SummaryCard({ kind, id, count }: SummaryCardProps) {
         {working ? (
           <IconButton icon={ICONS.stop} size="sm" label={t("assist.stop")} onClick={stop} />
         ) : (
-          <IconButton icon={ICONS.refresh} size="sm" label={t("assist.summary.again")} onClick={summarize} />
+          <IconButton icon={MAIL.refresh} size="sm" label={t("assist.summary.again")} onClick={summarize} />
         )}
-        <IconButton icon={ICONS.close} size="sm" label={t("assist.summary.close")} onClick={() => hide(key)} />
+        <IconButton icon={MAIL.xmark} size="sm" label={t("assist.summary.close")} onClick={() => hide(key)} />
       </header>
       {open && (
         <div id={bodyId} role="status" aria-live="polite" aria-busy={working} className="selectable pt-2 text-[13.5px]">
@@ -119,7 +117,7 @@ export function SummaryCard({ kind, id, count }: SummaryCardProps) {
                   <span className="block text-[12px] opacity-80">{assistErrorDetail(state.error)}</span>
                 )}
               </span>
-              <Button size="sm" variant="ghost" icon={ICONS.refresh} onClick={summarize}>
+              <Button size="sm" variant="ghost" icon={MAIL.refresh} onClick={summarize}>
                 {t("assist.retry")}
               </Button>
             </div>

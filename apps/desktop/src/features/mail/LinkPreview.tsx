@@ -4,6 +4,7 @@ import { useT } from "@/i18n";
 import { urlParts, visibleText, type LinkCheck } from "@/lib/links";
 import { requestOpenChecked, useLinks } from "@/state/links";
 import { copyLink, LinkAddress, LinkFacts, markAutofocus } from "./LinkWarning";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** Host and path of a redirect target, short enough for one line. */
 function shortTarget(href: string) {
@@ -16,7 +17,7 @@ function StatusExtra({ check }: { check: LinkCheck }) {
   if (check.misleading) {
     return (
       <span className="flex shrink-0 items-center gap-1 font-bold">
-        <Icon icon={ICONS.warning} size="xs" />
+        <Icon icon={MAIL.warn} size="xs" />
         {t("link.otherTarget")}
       </span>
     );

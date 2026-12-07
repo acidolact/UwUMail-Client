@@ -39,6 +39,7 @@ import { fillText, templateHtml, templateValues } from "@/lib/templates";
 import type { MailTemplate } from "@/state/settings";
 import { AssistForAccount } from "../assist/useAssist";
 import { useComposeAssist } from "../assist/useComposeAssist";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** Quiet for this long after the last change, then the draft goes to the server. */
 const DRAFT_SAVE_DELAY = 2500;
@@ -570,7 +571,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
     const names = [...draft.to, ...draft.cc, ...draft.bcc].map((a) => a.name || a.email).join(", ");
     return (
       <div className="fixed inset-x-3 bottom-[84px] z-30 flex animate-slide-up items-center gap-2 rounded-2xl bg-toast py-1.5 pr-1.5 pl-4 text-toast-ink shadow-float dark:bg-elevated dark:text-ink">
-        <Icon icon={ICONS.compose} className="shrink-0 text-toast-accent dark:text-pink" />
+        <Icon icon={MAIL.compose} className="shrink-0 text-toast-accent dark:text-pink" />
         <button type="button" onClick={() => setMinimized(false)} className="min-w-0 flex-1 py-1 text-left">
           <span className="block truncate text-[13.5px] font-bold">
             {names ? t("mobile.draft.to", { names }) : title}
@@ -585,7 +586,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
           title={t("compose.discard")}
           className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-current/10"
         >
-          <Icon icon={ICONS.close} />
+          <Icon icon={MAIL.xmark} />
         </button>
         {discardDialog}
       </div>
@@ -599,9 +600,9 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         onClick={() => setMinimized(false)}
         className="fixed right-6 bottom-0 z-40 flex h-12 w-80 items-center gap-3 rounded-t-2xl bg-toast px-4 text-left text-[13.5px] font-semibold text-toast-ink shadow-float dark:bg-elevated dark:text-ink"
       >
-        <Icon icon={ICONS.compose} className="text-toast-accent dark:text-pink" />
+        <Icon icon={MAIL.compose} className="text-toast-accent dark:text-pink" />
         <span className="min-w-0 flex-1 truncate">{title}</span>
-        <Icon icon={ICONS.expand} className="rotate-180" />
+        <Icon icon={MAIL.chevD} className="rotate-180" />
       </button>
     );
   }
@@ -644,7 +645,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
             title={t("compose.minimize")}
             className="grid size-10 place-items-center rounded-full hover:bg-current/10"
           >
-            <Icon icon={ICONS.back} size="lg" />
+            <Icon icon={MAIL.chevL} size="lg" />
           </button>
         )}
         <h2 className="min-w-0 flex-1 truncate text-[13px] font-semibold text-muted">{title}</h2>
@@ -657,7 +658,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
               title={t("compose.minimize")}
               className="grid size-7 place-items-center rounded-full text-muted hover:bg-elevated hover:text-ink"
             >
-              <Icon icon={ICONS.expand} />
+              <Icon icon={MAIL.chevD} />
             </button>
             <button
               type="button"
@@ -677,7 +678,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
           title={t("compose.close")}
           className="grid size-7 place-items-center rounded-full text-muted hover:bg-elevated hover:text-ink"
         >
-          <Icon icon={ICONS.close} />
+          <Icon icon={MAIL.xmark} />
         </button>
         <button
           type="button"
@@ -908,7 +909,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
               key={`${attachment.filename}-${index}`}
               className="flex h-8 items-center gap-2 rounded-full bg-canvas pr-1 pl-3 text-[12.5px]"
             >
-              <Icon icon={ICONS.attachment} size="xs" className="text-muted" />
+              <Icon icon={MAIL.paperclip} size="xs" className="text-muted" />
               <span className="max-w-[180px] truncate font-semibold">{attachment.filename}</span>
               <span className="text-muted">{formatSize(attachment.size, i18n.language)}</span>
               <button
@@ -920,7 +921,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
                 }}
                 className="grid size-6 place-items-center rounded-full hover:bg-pink-tint"
               >
-                <Icon icon={ICONS.close} size="xs" />
+                <Icon icon={MAIL.xmark} size="xs" />
               </button>
             </li>
           ))}
@@ -1018,7 +1019,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
             onClick={() => format("createLink")}
           />
           <IconButton
-            icon={ICONS.attachment}
+            icon={MAIL.paperclip}
             size="sm"
             label={t("compose.attach")}
             onClick={() => fileInput.current?.click()}
@@ -1034,7 +1035,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
             ]}
             trigger={(menu) => (
               <IconButton
-                icon={ICONS.signature}
+                icon={MAIL.signature}
                 size="sm"
                 label={t("compose.signature")}
                 onMouseDown={(e) => e.preventDefault()}
@@ -1118,7 +1119,7 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         />
         <span className="flex-1" />
         <DraftStatus state={saveState} />
-        <IconButton icon={ICONS.delete} size="sm" label={t("compose.discard")} onClick={askDiscard} />
+        <IconButton icon={MAIL.trash} size="sm" label={t("compose.discard")} onClick={askDiscard} />
       </footer>
     </section>
   );
@@ -1143,7 +1144,7 @@ function DraftStatus({ state }: { state: SaveState }) {
         state.kind === "local" ? "font-semibold text-danger-ink" : "text-muted",
       )}
     >
-      {state.kind === "saved" && <Icon icon={ICONS.done} size="xs" className="shrink-0" />}
+      {state.kind === "saved" && <Icon icon={MAIL.check} size="xs" className="shrink-0" />}
       <span className="truncate">{text}</span>
     </span>
   );

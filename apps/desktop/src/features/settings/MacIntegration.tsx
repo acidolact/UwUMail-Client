@@ -1,9 +1,10 @@
-import { Button, ICONS, Toggle } from "@uwusuite/design";
+import { Button, Toggle } from "@uwusuite/design";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { backend, type MacIntegration as Integration } from "@/backend/backend";
 import { useT } from "@/i18n";
 import { toast } from "@/state/toasts";
 import { Row, RowBox } from "./Row";
+import { MAIL } from "@/components/ui/MailIcon";
 
 const KEY = ["macIntegration"];
 
@@ -36,7 +37,7 @@ export function MacIntegration() {
         ) : (
           <Button
             size="sm"
-            icon={ICONS.mail}
+            icon={MAIL.envelope}
             className="self-start"
             onClick={() => void apply(() => backend().macMakeDefaultMail(), t("settings.mac.madeDefaultMail"))}
           >

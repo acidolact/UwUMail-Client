@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Button, Field, Icon, ICONS, Select, Toggle } from "@uwusuite/design";
+import { Button, Field, Icon, Select, Toggle } from "@uwusuite/design";
 import { backend } from "@/backend/backend";
 import {
   ASSIST_FEATURES,
@@ -30,6 +30,7 @@ import {
 import { ModelInput, Note, Section } from "./common";
 import { ProviderSettings } from "./ProviderSettings";
 import { UsageSettings } from "./UsageSettings";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /**
  * Settings → Assistant: one section per UwUMail account whose server has the assistant, and one
@@ -51,7 +52,7 @@ export function AssistantSettings() {
     <div className="flex flex-col gap-5 py-4">
       <div className="flex gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-pink-tint text-pink">
-          <Icon icon={ICONS.ai} size="lg" />
+          <Icon icon={MAIL.summary} size="lg" />
         </span>
         <div>
           <p className="text-sm font-semibold">{t("assist.settings.title")}</p>

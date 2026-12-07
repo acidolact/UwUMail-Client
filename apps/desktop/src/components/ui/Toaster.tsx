@@ -1,6 +1,5 @@
 import {
   Icon,
-  ICONS,
   MobileToaster as PackageMobileToaster,
   type Toast as PackageToast,
   Toaster as PackageToaster,
@@ -12,9 +11,10 @@ import { LogoSymbol } from "@/components/ui/Logo";
 import { useT } from "@/i18n";
 import { useIsPhone } from "@/lib/device";
 import { type Toast, useToasts } from "@/state/toasts";
+import { MAIL } from "@/components/ui/MailIcon";
 
 // Most of UwUMail's notes are about a mail (archived, sent, moved), so "info" shows the envelope.
-const TONE_ICONS = { info: ICONS.mail, success: ICONS.success, error: ICONS.error } as const;
+const TONE_ICONS = { info: MAIL.envelope, success: MAIL.checkCircle, error: MAIL.warn } as const;
 
 function toastIcon(item: Toast) {
   return (

@@ -10,6 +10,7 @@ import { ContactAvatar } from "./ContactAvatar";
 import { letterOf, matchesSearch, sortContacts, subtitleOf } from "./format";
 import { startNewContact, useContactsUi } from "./state";
 import { useContacts } from "./useContactsData";
+import { MAIL } from "@/components/ui/MailIcon";
 
 export const CONTACT_SEARCH_ID = "uwu-contact-search";
 
@@ -47,7 +48,7 @@ export function ContactList({ className, header }: { className?: string; header?
         {header}
         <div className="relative">
           <Icon
-            icon={ICONS.search}
+            icon={MAIL.search}
             className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted"
           />
           <input
@@ -67,7 +68,7 @@ export function ContactList({ className, header }: { className?: string; header?
           />
           {search && (
             <IconButton
-              icon={ICONS.close}
+              icon={MAIL.xmark}
               size="sm"
               label={t("list.clearSearch")}
               onClick={() => setSearch("")}

@@ -47,6 +47,7 @@ import { codeFor } from "../verification/format";
 import { useBackupSearch, useBackupsFor } from "../backups/BackupSearch";
 import { SwipeRow } from "./SwipeRow";
 import { useThreadActions } from "./threadActions";
+import { MAIL } from "@/components/ui/MailIcon";
 
 const FILTERS: ListFilter[] = ["all", "unread", "flagged", "attachments"];
 
@@ -254,7 +255,7 @@ export function MobileList({
     <>
       {emptiable && (
         <NavButton
-          icon={ICONS.delete}
+          icon={MAIL.trash}
           label={emptiable.role === "junk" ? t("folders.emptyJunk") : t("folders.emptyTrash")}
           disabled={emptiable.total === 0}
           platform={platform}
@@ -272,7 +273,7 @@ export function MobileList({
       {/* iPhone: writing starts top right; Android has it in the tab bar (MobileShell). */}
       {platform !== "android" && accounts.length > 0 && (
         <NavButton
-          icon={ICONS.compose}
+          icon={MAIL.compose}
           label={t("nav.compose")}
           platform={platform}
           onClick={() => openCompose({ mode: "new" })}
@@ -327,7 +328,7 @@ export function MobileList({
             title={t("list.error.title")}
             body={t("list.error.body")}
             action={
-              <Button icon={ICONS.refresh} busy={query.isRefetching} onClick={() => void query.refetch()}>
+              <Button icon={MAIL.refresh} busy={query.isRefetching} onClick={() => void query.refetch()}>
                 {t("list.error.retry")}
               </Button>
             }
@@ -340,11 +341,11 @@ export function MobileList({
             body={t(`list.empty.${empty}.body`)}
             action={
               empty === "noAccount" ? (
-                <Button variant="primary" icon={ICONS.add} onClick={() => setAddAccountOpen(true)}>
+                <Button variant="primary" icon={MAIL.plus} onClick={() => setAddAccountOpen(true)}>
                   {t("nav.addAccount")}
                 </Button>
               ) : empty === "workspace" ? (
-                <Button variant="primary" icon={ICONS.account} onClick={() => openSettings("accounts")}>
+                <Button variant="primary" icon={MAIL.person} onClick={() => openSettings("accounts")}>
                   {t("workspace.assign")}
                 </Button>
               ) : (
@@ -400,7 +401,7 @@ export function MobileList({
                               : clsx("top-3 left-[26px]", layout === "pro" ? "size-9" : "size-10"),
                           )}
                         >
-                          <Icon icon={ICONS.done} size={density === "compact" ? "sm" : "lg"} />
+                          <Icon icon={MAIL.check} size={density === "compact" ? "sm" : "lg"} />
                         </span>
                       )}
                     </div>
@@ -427,7 +428,7 @@ export function MobileList({
           >
             <div className="flex items-center gap-1">
               <IconButton
-                icon={ICONS.close}
+                icon={MAIL.xmark}
                 label={t("mobile.selection.clear")}
                 onClick={() => setSelected(new Set())}
               />
@@ -437,7 +438,7 @@ export function MobileList({
               {/* A search bar stands in place of the app bar, so the folder's own buttons are here. */}
               {searchBar && emptiable && (
                 <IconButton
-                  icon={ICONS.delete}
+                  icon={MAIL.trash}
                   label={emptiable.role === "junk" ? t("folders.emptyJunk") : t("folders.emptyTrash")}
                   disabled={emptiable.total === 0}
                   onClick={() => useFolderEdit.getState().open({ kind: "empty", folder: emptiable })}
@@ -452,15 +453,15 @@ export function MobileList({
               )}
             </div>
             <div className="flex items-center justify-around">
-              <IconButton icon={ICONS.unread} label={t("mobile.swipe.read")} onClick={() => runOnSelection("read")} />
-              <IconButton icon={ICONS.favorite} label={t("reader.flag")} onClick={() => runOnSelection("flag")} />
-              <IconButton icon={ICONS.archive} label={t("reader.archive")} onClick={() => runOnSelection("archive")} />
+              <IconButton icon={MAIL.unread} label={t("mobile.swipe.read")} onClick={() => runOnSelection("read")} />
+              <IconButton icon={MAIL.flag} label={t("reader.flag")} onClick={() => runOnSelection("flag")} />
+              <IconButton icon={MAIL.archive} label={t("reader.archive")} onClick={() => runOnSelection("archive")} />
               <IconButton
-                icon={ICONS.delete}
+                icon={MAIL.trash}
                 label={info.isTrash ? t("reader.deleteForever") : t("reader.trash")}
                 onClick={() => runOnSelection("trash")}
               />
-              <IconButton icon={ICONS.move} label={t("reader.move")} onClick={moveSelection} />
+              <IconButton icon={MAIL.folder} label={t("reader.move")} onClick={moveSelection} />
             </div>
           </div>
         </ShellPortal>

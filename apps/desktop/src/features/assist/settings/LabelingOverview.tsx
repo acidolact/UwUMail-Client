@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Button, ICONS } from "@uwusuite/design";
+import { Button } from "@uwusuite/design";
 import type { ReactNode } from "react";
 import { backend } from "@/backend/backend";
 import { DEVICE_ASSIST_SCOPE, type AiDestinationState, type AssistSettings } from "@/backend/types";
@@ -10,6 +10,7 @@ import { useUi } from "@/state/ui";
 import { confirmAiDestination } from "../consent";
 import { assistErrorText, providerLabel, useAssistLabels, useAssistScope } from "../useAssist";
 import { Note } from "./common";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** The new mails of a mailbox this device looks at in one go (the engine's `LABELS_AT_ONCE`). */
 const MAILS_AT_ONCE = 20;
@@ -128,7 +129,13 @@ export function LabelingOverview({ available, settings }: { available: boolean; 
           </Button>
         )}
         {/* Switching the section would drop a label being edited, so not while one is open. */}
-        <Button size="sm" variant="ghost" icon={ICONS.ai} disabled={dirty} onClick={() => openSettings("assistant")}>
+        <Button
+          size="sm"
+          variant="ghost"
+          icon={MAIL.summary}
+          disabled={dirty}
+          onClick={() => openSettings("assistant")}
+        >
           {t("labels.how.change")}
         </Button>
       </div>

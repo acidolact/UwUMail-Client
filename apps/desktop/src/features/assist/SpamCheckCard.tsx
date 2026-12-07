@@ -11,17 +11,18 @@ import { useUi } from "@/state/ui";
 import { Thinking } from "./ComposeAssist";
 import { authTone, certainty, percent, scoreShare, useAssistReader, type SignalTone } from "./readerState";
 import { assistErrorDetail, assistErrorText, isAbort, providerLabel } from "./useAssist";
+import { MAIL } from "@/components/ui/MailIcon";
 
 const VERDICT_LOOK: Record<AssistVerdict, { icon: IconProps["icon"]; className: string; bar: string }> = {
   legitimate: { icon: ICONS.notSpam, className: "bg-success-tint text-success-ink", bar: "bg-success" },
-  suspicious: { icon: ICONS.spamCheck, className: "bg-warning-tint text-warning-ink", bar: "bg-warning" },
-  spam: { icon: ICONS.spam, className: "bg-danger-tint text-danger-ink", bar: "bg-danger" },
-  phishing: { icon: ICONS.spam, className: "bg-danger text-white", bar: "bg-danger" },
+  suspicious: { icon: MAIL.shield, className: "bg-warning-tint text-warning-ink", bar: "bg-warning" },
+  spam: { icon: MAIL.junk, className: "bg-danger-tint text-danger-ink", bar: "bg-danger" },
+  phishing: { icon: MAIL.junk, className: "bg-danger text-white", bar: "bg-danger" },
 };
 
 const TONE_LOOK: Record<SignalTone, { icon: IconProps["icon"]; className: string }> = {
-  good: { icon: ICONS.success, className: "text-success-ink" },
-  bad: { icon: ICONS.error, className: "text-danger-ink" },
+  good: { icon: MAIL.checkCircle, className: "text-success-ink" },
+  bad: { icon: MAIL.warn, className: "text-danger-ink" },
   neutral: { icon: ICONS.maybe, className: "text-muted" },
 };
 
@@ -87,15 +88,15 @@ export function SpamCheckCard({ message, inJunk }: SpamCheckCardProps) {
       className="flex animate-fade flex-col gap-3 rounded-[18px] border border-line bg-canvas px-4 py-3"
     >
       <header className="flex items-center gap-2">
-        <Icon icon={ICONS.spamCheck} className="shrink-0 text-pink" />
+        <Icon icon={MAIL.shield} className="shrink-0 text-pink" />
         <h3 className="min-w-0 flex-1 truncate text-[13.5px] font-bold">{t("assist.spam.title")}</h3>
         {saved && !state.working && (
           <span className="hidden min-w-0 truncate text-[11.5px] font-semibold text-muted sm:inline">
             {providerLabel(saved)}
           </span>
         )}
-        {!state.working && <IconButton icon={ICONS.refresh} size="sm" label={t("assist.spam.again")} onClick={check} />}
-        <IconButton icon={ICONS.close} size="sm" label={t("assist.spam.close")} onClick={() => hide(message.id)} />
+        {!state.working && <IconButton icon={MAIL.refresh} size="sm" label={t("assist.spam.again")} onClick={check} />}
+        <IconButton icon={MAIL.xmark} size="sm" label={t("assist.spam.close")} onClick={() => hide(message.id)} />
       </header>
 
       {state.working && (
@@ -111,7 +112,7 @@ export function SpamCheckCard({ message, inJunk }: SpamCheckCardProps) {
               <span className="block text-[12px] opacity-80">{assistErrorDetail(state.error)}</span>
             )}
           </span>
-          <Button size="sm" variant="ghost" icon={ICONS.refresh} onClick={check}>
+          <Button size="sm" variant="ghost" icon={MAIL.refresh} onClick={check}>
             {t("assist.retry")}
           </Button>
         </div>
@@ -127,7 +128,7 @@ export function SpamCheckCard({ message, inJunk }: SpamCheckCardProps) {
           variant={
             saved && (saved.verdict === "spam" || saved.verdict === "phishing") && !inJunk ? "primary" : "secondary"
           }
-          icon={ICONS.spam}
+          icon={MAIL.junk}
           disabled={inJunk}
           onClick={() => report(true)}
         >
@@ -195,7 +196,7 @@ function Verdict({ result }: { result: AssistSpamCheck }) {
         // The model's own words, kept apart from what the server found: they are not checked facts.
         <div className="flex flex-col gap-1.5 rounded-xl border border-dashed border-line px-3 py-2">
           <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-muted uppercase">
-            <Icon icon={ICONS.ai} size="xs" />
+            <Icon icon={MAIL.summary} size="xs" />
             <span>{t("assist.spam.modelWordsTitle")}</span>
           </p>
           <p className="text-[11.5px] text-muted">{t("assist.spam.modelWordsHint")}</p>
@@ -244,7 +245,7 @@ function Facts({ facts, language }: { facts: AssistSpamFacts; language: string }
   return (
     <div className="flex flex-col gap-2">
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold tracking-wide text-muted uppercase">
-        <Icon icon={ICONS.info} size="xs" />
+        <Icon icon={MAIL.info} size="xs" />
         <span>{t("assist.spam.factsTitle")}</span>
         <span
           className={clsx(
@@ -354,10 +355,10 @@ function Signals({ result, language }: { result: AssistSpamCheck; language: stri
             </span>
           )}
         </Signal>
-        <Signal icon={ICONS.inbox} label={t("assist.spam.folder")}>
+        <Signal icon={MAIL.inbox} label={t("assist.spam.folder")}>
           {result.signals.inJunk ? t("assist.spam.inJunk") : t("assist.spam.notInJunk")}
         </Signal>
-        <Signal icon={ICONS.mail} label={t("assist.spam.sender")}>
+        <Signal icon={MAIL.envelope} label={t("assist.spam.sender")}>
           <span className="selectable block break-all">{sender.address}</span>
           <span className="block text-muted">
             {sender.earlierMessages === 0
@@ -367,12 +368,12 @@ function Signals({ result, language }: { result: AssistSpamCheck; language: stri
                 : t("assist.spam.earlier", { count: sender.earlierMessages })}
           </span>
         </Signal>
-        <Signal icon={ICONS.send} label={t("assist.spam.writtenToLabel")}>
+        <Signal icon={MAIL.plane} label={t("assist.spam.writtenToLabel")}>
           {sender.writtenTo === 0
             ? t("assist.spam.neverWritten")
             : t("assist.spam.writtenTo", { count: sender.writtenTo })}
         </Signal>
-        <Signal icon={ICONS.contacts} label={t("assist.spam.contactsLabel")}>
+        <Signal icon={MAIL.book} label={t("assist.spam.contactsLabel")}>
           {sender.inContacts ? t("assist.spam.inContacts") : t("assist.spam.notInContacts")}
         </Signal>
         {sender.firstSeen && (

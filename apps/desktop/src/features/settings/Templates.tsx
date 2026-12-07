@@ -17,6 +17,7 @@ import { useSettings, type MailTemplate } from "@/state/settings";
 import { toast } from "@/state/toasts";
 import { useUi } from "@/state/ui";
 import { Row } from "./Row";
+import { MAIL } from "@/components/ui/MailIcon";
 
 const EMPTY: MailTemplate = { name: "", subject: "", html: "" };
 
@@ -62,13 +63,13 @@ export function Templates() {
                 </span>
               </span>
               <IconButton
-                icon={ICONS.edit}
+                icon={MAIL.pencilLine}
                 size="sm"
                 label={t("templates.edit", { name: template.name })}
                 onClick={() => setEditing(id)}
               />
               <IconButton
-                icon={ICONS.delete}
+                icon={MAIL.trash}
                 size="sm"
                 label={t("templates.delete", { name: template.name })}
                 onClick={() => {
@@ -86,7 +87,7 @@ export function Templates() {
             onCancel={() => setEditing(null)}
           />
         ) : (
-          <Button size="sm" variant="ghost" icon={ICONS.add} className="self-start" onClick={() => setEditing("new")}>
+          <Button size="sm" variant="ghost" icon={MAIL.plus} className="self-start" onClick={() => setEditing("new")}>
             {t("templates.add")}
           </Button>
         )}

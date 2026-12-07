@@ -16,6 +16,7 @@ import { useSettings, type MailTemplate } from "@/state/settings";
 import { toast } from "@/state/toasts";
 import { useUi } from "@/state/ui";
 import { splitDraft } from "../assist/draftText";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** The composer's template button: put one in, keep the draft as one, or manage them. */
 export function TemplatesMenu({
@@ -43,7 +44,7 @@ export function TemplatesMenu({
               { heading: t("templates.title") },
               ...list.map(([id, template]) => ({
                 label: template.name,
-                icon: ICONS.document,
+                icon: MAIL.doc,
                 onSelect: () => onPick(templates[id]!),
               })),
               "separator" as const,
@@ -52,7 +53,7 @@ export function TemplatesMenu({
         { label: t("templates.saveDraft"), icon: ICONS.save, onSelect: onSaveDraft },
         {
           label: t("templates.manage"),
-          icon: ICONS.edit,
+          icon: MAIL.pencilLine,
           onSelect: () => useUi.getState().openSettings("compose"),
         },
       ]}

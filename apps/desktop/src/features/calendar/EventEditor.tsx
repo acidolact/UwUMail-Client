@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Button, Field, ICONS, Segmented, Select, TextInput, Toggle } from "@uwusuite/design";
+import { Button, Field, Segmented, Select, TextInput, Toggle } from "@uwusuite/design";
 import { useState } from "react";
 import type { CalendarOccurrence, EventInput, Recurrence, Weekday } from "@/backend/types";
 import { ConfirmDiscardDialog } from "@/components/ui/ConfirmDiscardDialog";
@@ -23,6 +23,7 @@ import { groupByAccount } from "./accounts";
 import { describeRecurrence, formatWeekdayNarrow, formatWeekdayShort } from "./format";
 import { useCalendarUi, type EditorRequest } from "./state";
 import { useCalendars, useEventActions } from "./useCalendarData";
+import { MAIL } from "@/components/ui/MailIcon";
 
 type Frequency = Recurrence["frequency"] | "none";
 type Ends = "never" | "until" | "count";
@@ -438,7 +439,7 @@ function EditorDialog({ request, onClose }: { request: EditorRequest | null; onC
             {occurrence && !occurrence.readOnly && (
               <Button
                 variant="danger"
-                icon={ICONS.delete}
+                icon={MAIL.trash}
                 onClick={() =>
                   void actions.remove(occurrence).then((removed) => {
                     if (removed) onClose();

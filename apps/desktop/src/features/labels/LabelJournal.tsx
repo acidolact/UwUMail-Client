@@ -1,4 +1,4 @@
-import { Button, ICONS, Toggle } from "@uwusuite/design";
+import { Button, Toggle } from "@uwusuite/design";
 import clsx from "clsx";
 import { useState } from "react";
 import { backend } from "@/backend/backend";
@@ -24,6 +24,7 @@ import {
   useLabelLogList,
   useLabelRuns,
 } from "../assist/useAssist";
+import { MAIL } from "@/components/ui/MailIcon";
 
 const SOURCES: readonly LabelSource[] = ["ai", "rule", "sender", "detector", "classifier", "similar"];
 
@@ -249,7 +250,7 @@ function JournalLabel({
         {entry && <p className="text-[12.5px] break-words">{labelReason(entry, t)}</p>}
       </div>
       {logId && (
-        <Button size="sm" icon={ICONS.undo} busy={busy} onClick={() => undo(logId)}>
+        <Button size="sm" icon={MAIL.undo} busy={busy} onClick={() => undo(logId)}>
           {t("assist.labels.undo")}
         </Button>
       )}

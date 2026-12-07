@@ -1,11 +1,12 @@
 import clsx from "clsx";
-import { Icon, ICONS } from "@uwusuite/design";
+import { Icon } from "@uwusuite/design";
 import { useEffect, useId, useState } from "react";
 import { backend } from "@/backend/backend";
 import type { Address, Contact } from "@/backend/types";
 import { Avatar } from "@/components/ui/Avatar";
 import { useT } from "@/i18n";
 import { displayName, parseAddress } from "@/lib/format";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** Milliseconds of quiet typing before suggestions are asked for. */
 const SUGGEST_DELAY = 180;
@@ -92,7 +93,7 @@ export function RecipientInput({ label, value, onChange, autoFocus, isUndelivera
               )}
             >
               {undeliverable ? (
-                <Icon icon={ICONS.error} size="xs" className="ml-1" />
+                <Icon icon={MAIL.warn} size="xs" className="ml-1" />
               ) : (
                 <Avatar address={address} size="xs" />
               )}
@@ -109,7 +110,7 @@ export function RecipientInput({ label, value, onChange, autoFocus, isUndelivera
                   undeliverable ? "hover:bg-current/10" : "hover:bg-pink-tint-strong",
                 )}
               >
-                <Icon icon={ICONS.close} size="xs" />
+                <Icon icon={MAIL.xmark} size="xs" />
               </button>
             </span>
           );

@@ -12,13 +12,14 @@ import type { Anchor } from "../calendar/state";
 import { useDismissedDates } from "./dismissed";
 import { swappedDay, whenLabel } from "./format";
 import { isUpcoming, type MailEvents } from "./useMailEvents";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** Where an appointment came from, when it wasn't simply the mail's text. */
 function SourceBadge({ event }: { event: DetectedEvent }) {
   const { t } = useT();
   if (event.source === "text" && !event.refined) return null;
   const ai = event.source === "ai" || event.refined;
-  const Glyph = ai ? ICONS.ai : ICONS.image;
+  const Glyph = ai ? MAIL.summary : MAIL.photo;
   return (
     <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-pink-tint px-2 py-0.5 align-middle text-[11.5px] font-semibold text-pink-ink">
       <Icon icon={Glyph} size="xs" />
@@ -34,7 +35,7 @@ function Doubts({ event, locale }: { event: DetectedEvent; locale: string }) {
   if (!swapped && !event.weekdayMismatch) return null;
   return (
     <span className="flex items-start gap-1 text-[12px] text-warning-ink">
-      <Icon icon={ICONS.warning} size="xs" className="mt-0.5 shrink-0" />
+      <Icon icon={MAIL.warn} size="xs" className="mt-0.5 shrink-0" />
       <span>
         {swapped ? t("dates.ambiguous", { other: swapped }) : null}
         {swapped && event.weekdayMismatch ? " " : null}
@@ -94,7 +95,7 @@ export function EventsBar({ messageId, accountId, found, onAdd }: EventsBarProps
       <Button
         size="sm"
         variant="ghost"
-        icon={ICONS.ai}
+        icon={MAIL.summary}
         busy={found.refining}
         busyIndicator={<NyuThinking size="sm" fallback={<Spinner />} />}
         onClick={found.refine}
@@ -132,7 +133,7 @@ export function EventsBar({ messageId, accountId, found, onAdd }: EventsBarProps
             className="flex min-w-[min(100%,12rem)] flex-1 items-center gap-1.5 rounded-lg text-left font-bold hover:text-pink-ink focus-visible:shadow-focus focus-visible:outline-none"
           >
             {t("dates.found", { count: events.length })}
-            <Icon icon={ICONS.expand} size="xs" className={clsx("transition-transform", expanded && "rotate-180")} />
+            <Icon icon={MAIL.chevD} size="xs" className={clsx("transition-transform", expanded && "rotate-180")} />
           </button>
         )}
         <span className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
@@ -148,7 +149,7 @@ export function EventsBar({ messageId, accountId, found, onAdd }: EventsBarProps
             </Button>
           )}
           <IconButton
-            icon={ICONS.close}
+            icon={MAIL.xmark}
             size="sm"
             label={t("dates.dismiss")}
             title={t("dates.dismiss")}
@@ -227,13 +228,13 @@ function SearchStatus({
       <span className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
         {found.refineFailed && !found.refining && (
           <EstimateTip request={estimate}>
-            <Button size="sm" variant="ghost" icon={ICONS.ai} onClick={found.refine}>
+            <Button size="sm" variant="ghost" icon={MAIL.summary} onClick={found.refine}>
               {t("dates.refineAgain")}
             </Button>
           </EstimateTip>
         )}
         <IconButton
-          icon={ICONS.close}
+          icon={MAIL.xmark}
           size="sm"
           label={t("dates.dismiss")}
           title={t("dates.dismiss")}
@@ -272,7 +273,7 @@ export function DatePopover({ event, anchor, onAdd, onClose }: DatePopoverProps)
             <p className="text-[13.5px]">{whenLabel(event, locale)}</p>
             {event.location && (
               <p className="flex items-start gap-1.5 text-[13px] text-muted">
-                <Icon icon={ICONS.location} size="xs" className="mt-0.5 shrink-0" />
+                <Icon icon={MAIL.pin} size="xs" className="mt-0.5 shrink-0" />
                 <span className="min-w-0 break-words">{event.location}</span>
               </p>
             )}
@@ -290,7 +291,7 @@ export function DatePopover({ event, anchor, onAdd, onClose }: DatePopoverProps)
         </Button>
         {/* After the main button, so that one takes the focus first. */}
         <IconButton
-          icon={ICONS.close}
+          icon={MAIL.xmark}
           size="sm"
           label={t("common.close")}
           onClick={onClose}

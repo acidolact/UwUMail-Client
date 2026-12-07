@@ -11,6 +11,7 @@ import { queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
 import { formatBirthday } from "../contacts/format";
 import { useContacts } from "../contacts/useContactsData";
+import { MAIL } from "@/components/ui/MailIcon";
 
 const SCAN_KEY = ["birthdayScan"] as const;
 const HINT_KEY = "uwu.birthdayHint.dismissed";
@@ -75,7 +76,7 @@ export function BirthdayHint({ accountId, onOpen }: { accountId: string; onOpen:
       className="relative flex flex-col gap-2 rounded-2xl border border-line bg-pink-tint/35 px-3.5 pt-3 pb-3"
     >
       <IconButton
-        icon={ICONS.close}
+        icon={MAIL.xmark}
         size="sm"
         label={t("calendar.birthdays.hintDismiss")}
         className="absolute top-1.5 right-1.5 size-7"
@@ -300,7 +301,7 @@ function ImportBody({ accountId, onClose }: { accountId: string; onClose: () => 
       <div className="flex flex-col gap-3 border-t border-hairline pt-4">
         {deleting > 0 && (
           <p role="note" className="flex gap-2 text-[13px] font-semibold text-danger-ink">
-            <Icon icon={ICONS.delete} className="mt-0.5 shrink-0" />
+            <Icon icon={MAIL.trash} className="mt-0.5 shrink-0" />
             {t("calendar.birthdays.deleteWarning", { count: deleting })}
           </p>
         )}
@@ -324,7 +325,7 @@ function EventFate({ candidate }: { candidate: BirthdayCandidate }) {
   const { t } = useT();
   return candidate.mayDeleteEvent ? (
     <span className="mt-1 flex items-center gap-1.5 text-[12px] font-semibold text-danger-ink">
-      <Icon icon={ICONS.delete} size="xs" className="shrink-0" />
+      <Icon icon={MAIL.trash} size="xs" className="shrink-0" />
       {t("calendar.birthdays.willDelete")}
     </span>
   ) : (

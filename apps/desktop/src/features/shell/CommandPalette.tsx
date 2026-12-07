@@ -1,11 +1,12 @@
 import clsx from "clsx";
-import { Icon, ICONS } from "@uwusuite/design";
+import { Icon } from "@uwusuite/design";
 import { useMemo, useState } from "react";
 import { Dialog } from "@/components/ui/Dialog";
 import { useT } from "@/i18n";
 import { useUi } from "@/state/ui";
 import type { Command } from "./commands";
 import { KeyHint } from "./ShortcutsDialog";
+import { MAIL } from "@/components/ui/MailIcon";
 
 export function CommandPalette({ commands }: { commands: Command[] }) {
   const { t } = useT();
@@ -54,7 +55,7 @@ function PaletteBody({
   return (
     <div className="flex flex-col">
       <div className="flex items-center gap-3 border-b border-hairline px-5">
-        <Icon icon={ICONS.search} size="md" className="text-muted" />
+        <Icon icon={MAIL.search} size="md" className="text-muted" />
         <input
           autoFocus
           value={query}

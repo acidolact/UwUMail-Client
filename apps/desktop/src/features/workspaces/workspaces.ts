@@ -7,8 +7,9 @@ import { queryKeys } from "@/lib/queries";
 import { workspaceOf } from "@/lib/workspaces";
 import { useSettings, type Workspace } from "@/state/settings";
 import { useUi } from "@/state/ui";
+import { MAIL } from "@/components/ui/MailIcon";
 
-export const WORKSPACE_ICONS: Record<Workspace, IconProps["icon"]> = { private: ICONS.home, business: ICONS.work };
+export const WORKSPACE_ICONS: Record<Workspace, IconProps["icon"]> = { private: ICONS.home, business: MAIL.briefcase };
 
 /** "g p" and "g b", next to "g i" for the inbox. */
 export const WORKSPACE_KEYS: Record<Workspace, string> = { private: "g p", business: "g b" };

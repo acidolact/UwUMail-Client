@@ -40,6 +40,7 @@ import {
   type Appearance,
 } from "./MessageBody";
 import { useMailDates } from "../dates/useMailDates";
+import { MAIL } from "@/components/ui/MailIcon";
 
 interface AppearanceToggleProps {
   message: Message;
@@ -117,7 +118,7 @@ function RemoteImagesBanner({ email, onLoad }: { email: string; onLoad: () => vo
             trigger={({ open, toggle, ...menu }) => (
               <Button size="sm" variant="ghost" onClick={toggle} {...menu}>
                 {t("reader.remoteTrust")}
-                <Icon icon={ICONS.expand} size="xs" className={clsx("transition-transform", open && "rotate-180")} />
+                <Icon icon={MAIL.chevD} size="xs" className={clsx("transition-transform", open && "rotate-180")} />
               </Button>
             )}
           />
@@ -142,7 +143,7 @@ function TrustedImagesNote({ entries, onUntrust }: { entries: string[]; onUntrus
 
   return (
     <p className="-mt-1 flex flex-wrap items-center gap-x-1.5 px-1 text-[12px] text-muted">
-      <Icon icon={ICONS.image} size="xs" className="shrink-0" />
+      <Icon icon={MAIL.photo} size="xs" className="shrink-0" />
       <span className="min-w-0 break-words">{t(`reader.remoteLoading${key}`, who)}</span>
       <span aria-hidden>·</span>
       <button
@@ -245,7 +246,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
           )}
         </span>
         <span className="min-w-0 flex-1 truncate text-[13px] text-muted">{message.snippet}</span>
-        {message.flags.draft && <Icon icon={ICONS.drafts} className="shrink-0 text-muted" />}
+        {message.flags.draft && <Icon icon={MAIL.doc} className="shrink-0 text-muted" />}
         <span className="shrink-0 text-[12px] text-muted">
           {formatListDate(message.date, i18n.language, t("common.yesterday"))}
         </span>
@@ -286,7 +287,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
                   className="grid size-6 shrink-0 place-items-center rounded-full text-muted hover:bg-pink-tint hover:text-pink-ink focus-visible:shadow-focus focus-visible:outline-none"
                 >
                   <Icon
-                    icon={ICONS.expand}
+                    icon={MAIL.chevD}
                     size="xs"
                     className={clsx("transition-transform", showDetails && "rotate-180")}
                   />
@@ -299,7 +300,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
                   <span className="rounded-full bg-danger-tint px-2 py-0.5 text-[12px] font-bold text-danger-ink">
                     {t("reader.draft")}
                   </span>
-                  <Button size="sm" icon={ICONS.compose} onClick={() => void openDraftMessage(message.id)}>
+                  <Button size="sm" icon={MAIL.compose} onClick={() => void openDraftMessage(message.id)}>
                     {t("reader.continueDraft")}
                   </Button>
                 </>
@@ -427,7 +428,7 @@ function AddressDetails({ id, message }: { id: string; message: Message }) {
                   onClick={() => copy(address.email)}
                   className="grid size-6 shrink-0 place-items-center rounded-full text-faint hover:bg-pink-tint hover:text-pink-ink focus-visible:shadow-focus focus-visible:outline-none"
                 >
-                  <Icon icon={ICONS.copy} size="xs" />
+                  <Icon icon={MAIL.copy} size="xs" />
                 </button>
               </span>
             ))}
@@ -462,7 +463,7 @@ function MessageMenu({ message, accounts, onPrint }: { message: Message; account
     // No phone web view prints; the system share sheet will do that later.
     ...(nativeMobile ? [] : [{ icon: ICONS.print, label: t("reader.print"), onSelect: onPrint }]),
     {
-      icon: ICONS.download,
+      icon: MAIL.download,
       label: t("reader.saveMessage"),
       onSelect: () =>
         void backend()
@@ -476,7 +477,7 @@ function MessageMenu({ message, accounts, onPrint }: { message: Message; account
           ...(known
             ? [
                 {
-                  icon: ICONS.contact,
+                  icon: MAIL.person,
                   label: t("contacts.showContact"),
                   onSelect: () => {
                     useUi.getState().setSection("contacts");
@@ -512,7 +513,7 @@ function MessageMenu({ message, accounts, onPrint }: { message: Message; account
       items={items}
       trigger={(menu) => (
         <IconButton
-          icon={ICONS.more}
+          icon={MAIL.more}
           size="sm"
           label={t("reader.more")}
           onClick={menu.toggle}

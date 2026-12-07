@@ -5,6 +5,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { useT } from "@/i18n";
 import { isIos } from "@/lib/device";
 import { fromLocalInput, sendLaterPresets, sendLaterProblem, toLocalInput } from "@/lib/sendLater";
+import { MAIL } from "@/components/ui/MailIcon";
 
 interface SendLaterDialogProps {
   open: boolean;
@@ -63,7 +64,7 @@ function SendLaterForm({ info, initial, confirmLabel, onClose, onPick }: Omit<Se
               onClick={() => onPick(at.toISOString())}
               className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-[13.5px] hover:bg-pink-tint/60"
             >
-              <Icon icon={ICONS.time} className="shrink-0 text-muted" />
+              <Icon icon={MAIL.clock} className="shrink-0 text-muted" />
               <span className="min-w-0 flex-1 truncate font-semibold">{t(`compose.later.${preset}`)}</span>
               <span className="shrink-0 text-[12.5px] text-muted">{format(at)}</span>
             </button>

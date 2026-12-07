@@ -1,5 +1,6 @@
 import clsx from "clsx";
-import { Icon, IconButton, ICONS } from "@uwusuite/design";
+import { IconButton } from "@uwusuite/design";
+import { MAIL, MailIcon } from "@/components/ui/MailIcon";
 import { useState } from "react";
 import type { MailboxView } from "@/backend/types";
 import { useT } from "@/i18n";
@@ -22,29 +23,18 @@ export function labelView(entry: LabelEntry): MailboxView {
   };
 }
 
-/** A label's colour as a small dot; a ring without one. */
+/** A label as the tag glyph. `color` stays in the props so callers do not move. */
 export function LabelDot({
-  color,
   className,
-  muted,
+  size = 16,
 }: {
   color: string | null;
   className?: string;
-  /** Grey instead of the label's color, for the quiet sidebar. */
+  /** Kept so older call sites still type-check. The glyph is not a coloured dot. */
   muted?: boolean;
+  size?: 12 | 16;
 }) {
-  const shown = muted ? null : color;
-  return (
-    <span
-      aria-hidden
-      className={clsx(
-        "size-2.5 shrink-0 rounded-full border",
-        muted ? "border-faint bg-faint" : !color && "border-muted",
-        className,
-      )}
-      style={shown ? { backgroundColor: shown, borderColor: shown } : undefined}
-    />
-  );
+  return <MailIcon name="tag" size={size} className={clsx("shrink-0", className)} />;
 }
 
 function LabelItem({ entry, unread }: { entry: LabelEntry; unread: number }) {
@@ -133,10 +123,10 @@ export function LabelNav() {
           className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-md px-2.5 text-[11px] font-semibold text-muted hover:text-ink"
         >
           <span className="min-w-0 flex-1 truncate text-left">{t("labels.title")}</span>
-          <Icon icon={ICONS.expand} size="xs" className={clsx("transition-transform", collapsed && "-rotate-90")} />
+          <MailIcon name="chevD" size={12} className={clsx("transition-transform", collapsed && "-rotate-90")} />
         </button>
         <IconButton
-          icon={ICONS.settings}
+          icon={MAIL.gear}
           size="sm"
           label={t("labels.manage")}
           onClick={() => openSettings("labels")}
@@ -150,7 +140,7 @@ export function LabelNav() {
             onClick={() => openSettings("labels")}
             className="flex h-7 items-center gap-2.5 rounded-md px-2.5 text-left text-[13px] text-muted hover:bg-pink-tint/50 hover:text-ink"
           >
-            <Icon icon={ICONS.add} size="md" className="shrink-0" />
+            <MailIcon name="plus" size={18} className="shrink-0" />
             {t("labels.create")}
           </button>
         ) : (
@@ -175,9 +165,9 @@ export function LabelNav() {
                       className="flex min-w-0 items-center gap-2 rounded-md px-2.5 pt-1 text-left text-[11px] font-semibold text-faint hover:text-ink"
                     >
                       <span className="min-w-0 flex-1 truncate">{placeName(scope)}</span>
-                      <Icon
-                        icon={ICONS.expand}
-                        size="xs"
+                      <MailIcon
+                        name="chevD"
+                        size={12}
                         className={clsx("transition-transform", folded && "-rotate-90")}
                       />
                     </button>

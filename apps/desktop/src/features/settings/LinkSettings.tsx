@@ -3,6 +3,7 @@ import { Icon, IconButton, ICONS, Toggle } from "@uwusuite/design";
 import { useT } from "@/i18n";
 import { useSettings } from "@/state/settings";
 import { Row, RowBox } from "./Row";
+import { MAIL } from "@/components/ui/MailIcon";
 
 /** "Ask before opening links" and the sites whose links open without asking. */
 export function LinkSettings() {
@@ -43,7 +44,7 @@ export function LinkSettings() {
                 <Icon icon={ICONS.link} className="shrink-0 text-faint" />
                 <span className="selectable min-w-0 flex-1 truncate text-[13.5px] font-semibold">{domain}</span>
                 <IconButton
-                  icon={ICONS.close}
+                  icon={MAIL.xmark}
                   size="sm"
                   label={t("settings.forgetLinkDomain", { domain })}
                   onClick={() => forgetLinkDomains([domain])}

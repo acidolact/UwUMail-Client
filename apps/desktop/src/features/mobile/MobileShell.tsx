@@ -1,7 +1,6 @@
 import {
   currentDeviceKind,
   GroupedList,
-  ICONS,
   ListRow,
   ListSection,
   MobileShell as Shell,
@@ -31,6 +30,7 @@ import { MobileList } from "./MobileList";
 import { MobileMailboxes } from "./MobileMailboxes";
 import { MobileReader } from "./MobileReader";
 import { MobileSettings } from "./MobileSettings";
+import { MAIL } from "@/components/ui/MailIcon";
 
 type Tab = AppSection | "compose" | "settings";
 
@@ -71,7 +71,7 @@ function AccountSheet({
       open={open}
       onClose={onClose}
       title={t("nav.accounts")}
-      leading={<NavButton label={t("common.close")} icon={ICONS.close} platform={platform} onClick={onClose} />}
+      leading={<NavButton label={t("common.close")} icon={MAIL.xmark} platform={platform} onClick={onClose} />}
       detents={["medium", "large"]}
       platform={platform}
     >
@@ -100,7 +100,7 @@ function AccountSheet({
         </ListSection>
         <ListSection>
           <ListRow
-            icon={ICONS.account}
+            icon={MAIL.person}
             iconTone="neutral"
             title={t("settings.accounts")}
             onClick={() => {
@@ -177,7 +177,7 @@ export function MobileShell() {
   // Android: writing sits in the tab bar, just before the settings. The iPhone has it top right.
   const compose: TabItem<Tab>[] =
     platform === "android" && accounts.length > 0
-      ? [{ id: "compose", icon: ICONS.compose, label: t("nav.compose") }]
+      ? [{ id: "compose", icon: MAIL.compose, label: t("nav.compose") }]
       : [];
   const tabs: TabItem<Tab>[] = [
     ...SECTIONS.filter(({ id }) => available.includes(id)).map(({ id, icon }) => ({
@@ -188,7 +188,7 @@ export function MobileShell() {
     ...compose,
     {
       id: "settings",
-      icon: ICONS.settings,
+      icon: MAIL.gear,
       // Android can have five tabs: on a narrow phone each is too narrow for "Einstellungen".
       label: t(platform === "android" ? "nav.settingsTab" : "nav.settings"),
     },
@@ -255,7 +255,7 @@ export function MobileShell() {
               trailing={
                 platform === "ios" ? (
                   <NavButton
-                    icon={ICONS.compose}
+                    icon={MAIL.compose}
                     label={t("nav.compose")}
                     platform={platform}
                     onClick={() => useUi.getState().openCompose({ mode: "new" })}

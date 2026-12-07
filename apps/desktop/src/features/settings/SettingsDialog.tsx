@@ -57,21 +57,22 @@ import { Writing } from "./Writing";
 import { useUi, type SettingsSection } from "@/state/ui";
 import { FontPicker, SenderFontsSetting } from "./FontPicker";
 import { WorkspacePicker, WorkspaceSettings } from "../workspaces/WorkspaceSettings";
+import { MAIL } from "@/components/ui/MailIcon";
 
 const PROTOCOL_NAMES: Record<Protocol, string> = { imap: "IMAP", jmap: "JMAP" };
 
 const SECTIONS: { id: SettingsSection; icon: IconProps["icon"]; phoneOnly?: boolean }[] = [
-  { id: "appearance", icon: ICONS.appearance },
-  { id: "mail", icon: ICONS.mail },
-  { id: "compose", icon: ICONS.compose },
-  { id: "profile", icon: ICONS.profile },
-  { id: "rules", icon: ICONS.rules },
+  { id: "appearance", icon: MAIL.halfCircle },
+  { id: "mail", icon: MAIL.envelope },
+  { id: "compose", icon: MAIL.compose },
+  { id: "profile", icon: MAIL.person },
+  { id: "rules", icon: MAIL.filter },
   { id: "masked", icon: ICONS.maskedAddress },
-  { id: "labels", icon: ICONS.labels },
-  { id: "assistant", icon: ICONS.ai },
-  { id: "security", icon: ICONS.locked, phoneOnly: true },
-  { id: "accounts", icon: ICONS.account },
-  { id: "about", icon: ICONS.info },
+  { id: "labels", icon: MAIL.tag },
+  { id: "assistant", icon: MAIL.summary },
+  { id: "security", icon: MAIL.lock, phoneOnly: true },
+  { id: "accounts", icon: MAIL.at },
+  { id: "about", icon: MAIL.info },
 ];
 
 // The rules editor loads when the section is first opened.
@@ -208,7 +209,7 @@ function TrustedSenders() {
         >
           {entries.map((entry) => (
             <li key={entry} className="flex items-center gap-3 rounded-xl py-1 pr-1 pl-3 hover:bg-elevated">
-              <Icon icon={ICONS.image} className="shrink-0 text-faint" />
+              <Icon icon={MAIL.photo} className="shrink-0 text-faint" />
               <span className="selectable min-w-0 flex-1 truncate text-[13.5px]">
                 {isDomainEntry(entry) ? (
                   <>
@@ -220,7 +221,7 @@ function TrustedSenders() {
                 )}
               </span>
               <IconButton
-                icon={ICONS.close}
+                icon={MAIL.xmark}
                 size="sm"
                 label={t("settings.untrustSender", { sender: entry })}
                 onClick={() => untrustSenders([entry])}
@@ -513,7 +514,7 @@ function Accounts() {
                 {nested.length > 1 && (
                   <span className="flex gap-1">
                     <IconButton
-                      icon={ICONS.moveUp}
+                      icon={MAIL.arrowUp}
                       size="sm"
                       label={t("settings.accountUp", { email: name })}
                       disabled={!above || accountAddress(above) === accountAddress(account)}
@@ -577,7 +578,7 @@ function Accounts() {
           );
         })}
       </ul>
-      <Button icon={ICONS.add} onClick={() => setAddAccountOpen(true)} className="self-start">
+      <Button icon={MAIL.plus} onClick={() => setAddAccountOpen(true)} className="self-start">
         {t("nav.addAccount")}
       </Button>
     </div>
@@ -604,7 +605,7 @@ function SharedMailboxesOf({ account, shared }: { account: Account; shared: Acco
   return (
     <div className="flex basis-full flex-col gap-2 border-t border-hairline pt-2.5">
       <span className="flex items-center gap-1.5 text-[13px] font-semibold text-muted">
-        <Icon icon={ICONS.people} size="xs" />
+        <Icon icon={MAIL.people} size="xs" />
         {t("shared.title")}
       </span>
       {shared.length > 0 && (
@@ -638,7 +639,7 @@ function SharedMailboxesOf({ account, shared }: { account: Account; shared: Acco
       )}
       {takesSharedMailboxes(account) && (
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" icon={ICONS.add} onClick={() => openShared({ kind: "add", parent: account })}>
+          <Button size="sm" icon={MAIL.plus} onClick={() => openShared({ kind: "add", parent: account })}>
             {t("shared.add")}
           </Button>
           {state === "needsSignIn" ? (
@@ -839,7 +840,7 @@ export function SettingsDialog() {
                   section === id ? "bg-pink-tint text-pink-ink" : "text-ink hover:bg-ink/5",
                 )}
               >
-                <Icon icon={Glyph} size="md" />
+                <Icon icon={Glyph} size="md" className="size-[22px]!" />
                 {t(`settings.${id}`)}
               </button>
             ))}

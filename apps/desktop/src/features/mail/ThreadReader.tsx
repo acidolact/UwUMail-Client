@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import { Button, EmptyState, IconButton, ICONS } from "@uwusuite/design";
+import { MAIL } from "@/components/ui/MailIcon";
 import { useEffect, useMemo, useState } from "react";
 import type { Message } from "@/backend/types";
 import { NyuScene } from "@/components/nyu/scenes";
@@ -90,7 +91,7 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
           title={t("reader.error.title")}
           body={t("reader.error.body")}
           action={
-            <Button icon={ICONS.refresh} busy={isRefetching} onClick={() => void refetch()}>
+            <Button icon={MAIL.refresh} busy={isRefetching} onClick={() => void refetch()}>
               {t("reader.error.retry")}
             </Button>
           }
@@ -126,21 +127,21 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
     >
       <header className="flex flex-wrap items-center gap-2 border-b border-hairline bg-surface px-3 py-2">
         {variant === "simple" && (
-          <IconButton icon={ICONS.back} label={t("reader.back")} onClick={() => selectThread(null)} className="mr-1" />
+          <IconButton icon={MAIL.chevL} label={t("reader.back")} onClick={() => selectThread(null)} className="mr-1" />
         )}
         <div role="group" className={capsule}>
           <IconButton
-            icon={ICONS.reply}
+            icon={MAIL.reply}
             label={t("reader.reply")}
             onClick={() => openCompose({ mode: "reply", source: latest })}
           />
           <IconButton
-            icon={ICONS.replyAll}
+            icon={MAIL.replyAll}
             label={t("reader.replyAll")}
             onClick={() => openCompose({ mode: "replyAll", source: latest })}
           />
           <IconButton
-            icon={ICONS.forward}
+            icon={MAIL.forward}
             label={t("reader.forward")}
             onClick={() => openCompose({ mode: "forward", source: latest })}
           />
@@ -149,47 +150,47 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
           <>
             <div role="group" className={capsule}>
               <IconButton
-                icon={ICONS.archive}
+                icon={MAIL.archive}
                 label={t("reader.archive")}
                 onClick={() => void actions.archive(ids).then(() => selectThread(null))}
               />
               <IconButton
-                icon={ICONS.delete}
+                icon={trashed ? MAIL.junk : MAIL.trash}
                 label={trashed ? t("reader.deleteForever") : t("reader.trash")}
                 onClick={() => void actions.trash(data.thread.id, all, () => closeThread(data.thread.id))}
               />
               <IconButton
-                icon={ICONS.move}
+                icon={MAIL.folder}
                 label={t("reader.move")}
                 onClick={() => requestMove(all, () => selectThread(null))}
               />
             </div>
             <div role="group" className={capsule}>
               <IconButton
-                icon={ICONS.reminder}
+                icon={MAIL.bell}
                 label={t("snooze.action")}
                 onClick={() => requestSnooze(all, () => selectThread(null))}
               />
               {snoozed && (
                 <IconButton
-                  icon={ICONS.inbox}
+                  icon={MAIL.inbox}
                   label={t("snooze.unsnooze")}
                   onClick={() => void unsnooze(all, [data.thread.id]).then(() => selectThread(null))}
                 />
               )}
               <IconButton
-                icon={inJunk ? ICONS.notSpam : ICONS.spam}
+                icon={inJunk ? ICONS.notSpam : MAIL.junk}
                 label={inJunk ? t("reader.notSpam") : t("reader.spam")}
                 onClick={() => void actions.spam(ids, !inJunk).then(() => selectThread(null))}
               />
               <IconButton
-                icon={ICONS.favorite}
+                icon={MAIL.flag}
                 label={flagged ? t("reader.unflag") : t("reader.flag")}
                 active={flagged}
                 onClick={() => void actions.setFlags(flagged ? ids : [latest.id], { flagged: !flagged })}
               />
               <IconButton
-                icon={ICONS.unread}
+                icon={MAIL.unread}
                 label={t("reader.markUnread")}
                 onClick={() => void actions.setFlags([latest.id], { seen: false }).then(() => selectThread(null))}
               />

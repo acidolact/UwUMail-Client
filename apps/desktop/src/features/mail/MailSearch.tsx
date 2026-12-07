@@ -1,11 +1,12 @@
 import clsx from "clsx";
-import { Icon, IconButton, ICONS } from "@uwusuite/design";
+import { Icon, IconButton } from "@uwusuite/design";
 import { useEffect, useState } from "react";
 import { useT } from "@/i18n";
 import { withSearchTerm } from "@/lib/searchQuery";
 import { modKey } from "@/lib/platform";
 import { useUi } from "@/state/ui";
 import { SearchHelp } from "./SearchHelp";
+import { MAIL } from "@/components/ui/MailIcon";
 
 export const SEARCH_INPUT_ID = "uwu-search";
 
@@ -26,7 +27,7 @@ export function MailSearch({ compact = false, className }: { compact?: boolean; 
   return (
     <div className={clsx("group/search relative", className)}>
       <Icon
-        icon={ICONS.search}
+        icon={MAIL.search}
         size="sm"
         className={clsx("pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted", "left-2.5")}
       />
@@ -73,7 +74,7 @@ export function MailSearch({ compact = false, className }: { compact?: boolean; 
         )}
         {draft && (
           <IconButton
-            icon={ICONS.close}
+            icon={MAIL.xmark}
             size="sm"
             label={t("list.clearSearch")}
             onClick={() => setDraft("")}
