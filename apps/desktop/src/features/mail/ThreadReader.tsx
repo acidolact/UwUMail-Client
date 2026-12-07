@@ -76,6 +76,7 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
           compact={variant === "pro"}
           title={t("reader.empty.title")}
           body={t("reader.empty.body")}
+          className="t-empty"
         />
       </section>
     );
@@ -89,6 +90,7 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
           compact={variant === "pro"}
           title={t("reader.error.title")}
           body={t("reader.error.body")}
+          className="t-empty"
           action={
             <Button icon={ICONS.refresh} busy={isRefetching} onClick={() => void refetch()}>
               {t("reader.error.retry")}
@@ -101,7 +103,7 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
 
   if (isPending || !data) {
     return (
-      <section className={clsx("flex h-full items-center justify-center bg-canvas text-[13px] text-muted", className)}>
+      <section className={clsx("t-ui flex h-full items-center justify-center bg-canvas text-muted", className)}>
         {t("reader.loading")}
       </section>
     );
@@ -209,7 +211,7 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
       <div data-reader-scroll className="min-h-0 flex-1 overflow-y-auto bg-surface">
         {/* The mail fills the pane; only very wide windows get a cap, so lines stay readable. */}
         <div className={clsx("mx-auto flex w-full max-w-[1400px] flex-col", variant === "pro" ? "pb-4" : "pb-3")}>
-          <h2 className="selectable px-6 pt-5 pb-3 text-[26px] leading-tight font-extrabold tracking-[-0.015em] phone:px-4">
+          <h2 className="t-display selectable px-6 pt-5 pb-3 phone:px-4">
             {data.thread.subject || t("reader.noSubject")}
           </h2>
           <div className="mx-6 flex flex-col gap-3 empty:hidden phone:mx-4">
@@ -222,7 +224,7 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
             <button
               type="button"
               onClick={() => expand(ids)}
-              className="mx-6 mb-2 self-start rounded-full bg-pink-tint px-3 py-1 text-[12.5px] font-semibold text-pink-ink hover:bg-pink-tint-strong"
+              className="t-secondary t-w-600 t-nums mx-6 mb-2 self-start rounded-full bg-pink-tint px-3 py-1 text-pink-ink hover:bg-pink-tint-strong"
             >
               {t("reader.earlier", { count: hiddenCount })}
             </button>

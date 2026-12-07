@@ -53,7 +53,7 @@ describe("the … button of a sidebar row", () => {
   it("draws a compact row with solid text and a 44 px … button on a phone", () => {
     setup();
     const drafts = screen.getByText("Drafts").closest("button")!;
-    expect([...drafts.classList]).toEqual(expect.arrayContaining(["h-7", "rounded-md", "text-[13px]", "text-ink"]));
+    expect([...drafts.classList]).toEqual(expect.arrayContaining(["h-7", "rounded-md", "t-ui", "text-ink"]));
     expect(drafts.classList.contains("text-ink/85")).toBe(false);
     const more = screen.getByRole("button", { name: "More for Inbox" });
     expect([...more.classList]).toEqual(expect.arrayContaining(["size-7!", "phone:size-11!"]));
@@ -61,7 +61,7 @@ describe("the … button of a sidebar row", () => {
 
   it("keeps the section headings at 11 px semibold and the text without alpha", () => {
     const source = readFileSync(resolve("src/features/mail/MailboxNav.tsx"), "utf8");
-    expect(source.split("text-[11px] font-semibold").length - 1).toBe(3);
+    expect(source.split("t-caption-strong").length - 1).toBe(3);
     expect(source).not.toContain("text-[12px] font-bold");
     expect(source).not.toContain("text-ink/85");
   });

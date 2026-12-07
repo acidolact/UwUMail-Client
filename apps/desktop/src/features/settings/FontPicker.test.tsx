@@ -15,7 +15,7 @@ describe("font picker", () => {
     useSettings.setState({ font: DEFAULT_SETTINGS.font, senderFonts: DEFAULT_SETTINGS.senderFonts });
   });
 
-  it("shows every choice in its own font, UwU Sans picked", () => {
+  it("shows every choice in its own font, the system font picked", () => {
     render(<FontPicker />);
     const options = screen.getAllByRole("radio");
     expect(options.map((option) => option.querySelector("span")!.textContent)).toEqual([
@@ -27,7 +27,7 @@ describe("font picker", () => {
     ]);
     expect(options[1]!.style.fontFamily).toContain("Manrope Variable");
     expect(options[2]!.style.fontFamily).toContain("Rubik Variable");
-    expect(options[0]!.getAttribute("aria-checked")).toBe("true");
+    expect(options[4]!.getAttribute("aria-checked")).toBe("true");
   });
 
   it("switches the font", () => {

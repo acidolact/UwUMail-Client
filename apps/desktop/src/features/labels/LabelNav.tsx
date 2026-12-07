@@ -81,11 +81,11 @@ function LabelItem({ entry, unread }: { entry: LabelEntry; unread: number }) {
           void setOnThreads(threadIds, entry, true).catch(() => {});
         }}
         className={clsx(
-          "flex h-7 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-[13px] transition-colors",
+          "t-ui flex h-7 w-full items-center gap-2.5 rounded-md px-2.5 text-left transition-colors",
           dropping
             ? "bg-pink-tint-strong text-pink-ink ring-2 ring-pink"
             : active
-              ? "bg-pink-tint font-medium text-pink-ink"
+              ? "t-w-600 bg-pink-tint text-pink-ink"
               : "text-ink hover:bg-pink-tint/50",
         )}
         aria-label={unread > 0 ? t("labels.navUnread", { name: entry.label.name, count: unread }) : undefined}
@@ -94,9 +94,7 @@ function LabelItem({ entry, unread }: { entry: LabelEntry; unread: number }) {
           <LabelDot color={entry.label.color} muted />
         </span>
         <span className="min-w-0 flex-1 truncate">{entry.label.name}</span>
-        {unread > 0 && (
-          <span className="shrink-0 text-[12px] text-muted tabular-nums">{unread > 999 ? "999+" : unread}</span>
-        )}
+        {unread > 0 && <span className="t-secondary t-nums shrink-0 text-muted">{unread > 999 ? "999+" : unread}</span>}
       </button>
     </li>
   );
@@ -130,7 +128,7 @@ export function LabelNav() {
           type="button"
           onClick={() => update({ labelsCollapsed: !collapsed })}
           aria-expanded={!collapsed}
-          className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-md px-2.5 text-[11px] font-semibold text-muted hover:text-ink"
+          className="t-caption-strong flex h-7 min-w-0 flex-1 items-center gap-2 rounded-md px-2.5 text-muted hover:text-ink"
         >
           <span className="min-w-0 flex-1 truncate text-left">{t("labels.title")}</span>
           <Icon icon={ICONS.expand} size="xs" className={clsx("transition-transform", collapsed && "-rotate-90")} />
@@ -148,7 +146,7 @@ export function LabelNav() {
           <button
             type="button"
             onClick={() => openSettings("labels")}
-            className="flex h-7 items-center gap-2.5 rounded-md px-2.5 text-left text-[13px] text-muted hover:bg-pink-tint/50 hover:text-ink"
+            className="t-ui flex h-7 items-center gap-2.5 rounded-md px-2.5 text-left text-muted hover:bg-pink-tint/50 hover:text-ink"
           >
             <Icon icon={ICONS.add} size="md" className="shrink-0" />
             {t("labels.create")}
@@ -160,7 +158,7 @@ export function LabelNav() {
               <div key={scope} className="flex flex-col gap-0.5">
                 {scopes.length > 1 &&
                   (scopeIndex === 0 ? (
-                    <p className="truncate px-2.5 pt-1 text-[11px] font-semibold text-faint">{placeName(scope)}</p>
+                    <p className="t-caption-strong truncate px-2.5 pt-1 text-faint">{placeName(scope)}</p>
                   ) : (
                     <button
                       type="button"
@@ -172,7 +170,7 @@ export function LabelNav() {
                           return next;
                         })
                       }
-                      className="flex min-w-0 items-center gap-2 rounded-md px-2.5 pt-1 text-left text-[11px] font-semibold text-faint hover:text-ink"
+                      className="t-caption-strong flex min-w-0 items-center gap-2 rounded-md px-2.5 pt-1 text-left text-faint hover:text-ink"
                     >
                       <span className="min-w-0 flex-1 truncate">{placeName(scope)}</span>
                       <Icon

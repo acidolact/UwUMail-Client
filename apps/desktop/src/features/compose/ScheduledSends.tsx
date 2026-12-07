@@ -22,7 +22,7 @@ export function ScheduledNavItem() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="group flex h-9 w-full items-center gap-3 rounded-xl px-3 text-left text-[13.5px] text-ink/85 transition-colors hover:bg-pink-tint/50"
+        className="t-ui group flex h-9 w-full items-center gap-3 rounded-xl px-3 text-left text-ink transition-colors hover:bg-pink-tint/50"
       >
         <Icon icon={ICONS.sendLater} size="md" className="shrink-0 text-muted" />
         <span className="min-w-0 flex-1 truncate">{t("nav.scheduled")}</span>

@@ -76,7 +76,7 @@ function AppearanceToggle({ message, appearance, autoDark }: AppearanceTogglePro
         rememberAppearance(message.from.email, isDark ? "light" : "dark");
         toast(t("reader.appearanceRemembered", { email: message.from.email }), "info");
       }}
-      className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 text-[12px] font-semibold text-muted transition-colors hover:border-pink hover:bg-pink-tint hover:text-pink-ink"
+      className="t-secondary t-w-600 inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 text-muted transition-colors hover:border-pink hover:bg-pink-tint hover:text-pink-ink"
     >
       <Icon icon={Glyph} size="xs" />
       {isDark ? t("reader.appearanceLight") : t("reader.appearanceDark")}
@@ -100,7 +100,7 @@ function RemoteImagesBanner({ email, onLoad }: { email: string; onLoad: () => vo
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-pink-tint/70 px-4 py-2.5 text-[13px] text-pink-ink">
+    <div className="t-ui flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-pink-tint/70 px-4 py-2.5 text-pink-ink">
       <Icon icon={ICONS.imagesBlocked} className="shrink-0" />
       <span className="min-w-[min(100%,14rem)] flex-1">{t("reader.remoteBlocked")}</span>
       <span className="ml-auto flex items-center gap-2">
@@ -141,7 +141,7 @@ function TrustedImagesNote({ entries, onUntrust }: { entries: string[]; onUntrus
   const key = isDomainEntry(entry) ? "Domain" : "Address";
 
   return (
-    <p className="-mt-1 flex flex-wrap items-center gap-x-1.5 px-1 text-[12px] text-muted">
+    <p className="t-secondary -mt-1 flex flex-wrap items-center gap-x-1.5 px-1 text-muted">
       <Icon icon={ICONS.image} size="xs" className="shrink-0" />
       <span className="min-w-0 break-words">{t(`reader.remoteLoading${key}`, who)}</span>
       <span aria-hidden>·</span>
@@ -152,7 +152,7 @@ function TrustedImagesNote({ entries, onUntrust }: { entries: string[]; onUntrus
           onUntrust();
           toast(t(`reader.remoteUntrusted${key}`, who), "info");
         }}
-        className="rounded font-semibold text-pink-ink hover:underline focus-visible:shadow-focus focus-visible:outline-none"
+        className="t-w-600 rounded text-pink-ink hover:underline focus-visible:shadow-focus focus-visible:outline-none"
       >
         {t("reader.remoteUntrust")}
       </button>
@@ -177,10 +177,10 @@ function TeamsMeetingBar({ message }: { message: Message }) {
   return (
     <section
       aria-label={t("reader.teamsMeeting")}
-      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-hairline bg-canvas px-4 py-2.5 text-[13px]"
+      className="t-ui flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-hairline bg-canvas px-4 py-2.5"
     >
       <Icon icon={ICONS.videoCall} className="shrink-0 text-pink" />
-      <p className="min-w-0 flex-1 font-semibold">{t("reader.teamsMeeting")}</p>
+      <p className="t-w-600 min-w-0 flex-1">{t("reader.teamsMeeting")}</p>
       <Button size="sm" icon={ICONS.videoCall} onClick={() => requestOpenLink(link, link)}>
         {t("reader.teamsJoin")}
       </Button>
@@ -235,18 +235,16 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
         className="flex w-full items-center gap-3 rounded-none border-b border-hairline bg-surface px-6 py-2.5 text-left hover:bg-elevated"
       >
         <Avatar address={message.from} size="sm" />
-        <span
-          className={clsx("w-36 shrink-0 truncate text-[13.5px]", message.flags.seen ? "font-semibold" : "font-bold")}
-        >
+        <span className={clsx("t-secondary w-36 shrink-0 truncate", message.flags.seen ? "t-w-600" : "t-w-700")}>
           {message.flags.draft ? (
             <span className="text-danger-ink">{t("reader.draft")}</span>
           ) : (
             displayName(message.from)
           )}
         </span>
-        <span className="min-w-0 flex-1 truncate text-[13px] text-muted">{message.snippet}</span>
+        <span className="t-secondary min-w-0 flex-1 truncate text-muted">{message.snippet}</span>
         {message.flags.draft && <Icon icon={ICONS.drafts} className="shrink-0 text-muted" />}
-        <span className="shrink-0 text-[12px] text-muted">
+        <span className="t-secondary t-nums shrink-0 text-muted">
           {formatListDate(message.date, i18n.language, t("common.yesterday"))}
         </span>
       </button>
@@ -264,15 +262,15 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
                 <Tooltip
                   content={fullAddress(message.from)}
                   onActivate={toggleDetails}
-                  className="min-w-0 text-type-headline font-bold break-words"
+                  className="t-sender min-w-0 break-words"
                 >
                   {displayName(message.from)}
                 </Tooltip>
-                <span className="selectable min-w-0 truncate text-type-caption1 text-muted">
+                <span className="t-caption selectable min-w-0 truncate text-muted">
                   {visibleText(message.from.email)}
                 </span>
               </p>
-              <p className="flex min-w-0 items-center gap-0.5 text-type-caption1 text-muted">
+              <p className="t-secondary flex min-w-0 items-center gap-0.5 text-muted">
                 <span className="min-w-0 truncate">
                   <RecipientNames recipients={message.to} mine={myAddresses} onActivate={toggleDetails} />
                 </span>
@@ -296,7 +294,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
             <div className="ml-auto flex shrink-0 items-center gap-3">
               {message.flags.draft && (
                 <>
-                  <span className="rounded-full bg-danger-tint px-2 py-0.5 text-[12px] font-bold text-danger-ink">
+                  <span className="t-secondary t-w-700 rounded-full bg-danger-tint px-2 py-0.5 text-danger-ink">
                     {t("reader.draft")}
                   </span>
                   <Button size="sm" icon={ICONS.compose} onClick={() => void openDraftMessage(message.id)}>
@@ -315,7 +313,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
                   onPrint={() => printMessage(message, allowRemote, inlineImages.urls, imageProxy)}
                 />
               )}
-              <time dateTime={message.date} className="text-type-caption1 text-muted">
+              <time dateTime={message.date} className="t-caption t-nums text-muted">
                 {formatFullDate(message.date, i18n.language)}
               </time>
             </div>
@@ -411,7 +409,7 @@ function AddressDetails({ id, message }: { id: string; message: Message }) {
   return (
     <dl
       id={id}
-      className="-mt-1 grid animate-fade grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-xl bg-canvas px-4 py-3 text-type-subheadline"
+      className="t-secondary -mt-1 grid animate-fade grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-xl bg-canvas px-4 py-3"
     >
       {addressRows(message).map((row) => (
         <Fragment key={row.role}>
@@ -435,7 +433,7 @@ function AddressDetails({ id, message }: { id: string; message: Message }) {
         </Fragment>
       ))}
       <dt className="text-muted">{t("reader.date")}</dt>
-      <dd className="selectable">{formatLongDate(message.date, i18n.language)}</dd>
+      <dd className="t-nums selectable">{formatLongDate(message.date, i18n.language)}</dd>
     </dl>
   );
 }

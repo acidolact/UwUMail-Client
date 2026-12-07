@@ -44,7 +44,7 @@ function Thumbnail({ attachment, onOpen }: { attachment: Attachment; onOpen: () 
       ) : (
         <Icon icon={ICONS.imageFile} size="xl" className="absolute inset-0 m-auto text-muted" />
       )}
-      <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/60 to-transparent px-2 pt-4 pb-1 text-left text-type-caption2 font-semibold text-white">
+      <span className="t-caption t-nums absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/60 to-transparent px-2 pt-4 pb-1 text-left text-white">
         {formatSize(attachment.size, i18n.language)}
       </span>
     </button>
@@ -77,8 +77,8 @@ function Tile({ attachment, onOpen }: { attachment: Attachment; onOpen: () => vo
         <Icon icon={Glyph} />
       </span>
       <span className="min-w-0">
-        <span className="block truncate text-type-subheadline font-semibold">{attachment.filename}</span>
-        <span className={clsx("block text-type-caption1", dangerous ? "font-semibold text-danger-ink" : "text-muted")}>
+        <span className="t-secondary t-w-600 block truncate">{attachment.filename}</span>
+        <span className={clsx("t-caption t-nums block", dangerous ? "t-w-600 text-danger-ink" : "text-muted")}>
           {dangerous
             ? t("attachment.dangerTag")
             : packed
@@ -104,7 +104,7 @@ export function AttachmentTiles({ attachments, sender }: { attachments: Attachme
 
   return (
     <footer className="flex flex-col gap-1.5 pt-1">
-      <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-muted">
+      <p className="t-secondary t-w-600 t-nums flex items-center gap-1.5 text-muted">
         <Icon icon={ICONS.attachment} size="xs" />
         {t("reader.attachments", { count: visible.length })}
       </p>

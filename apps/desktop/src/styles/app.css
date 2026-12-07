@@ -11,6 +11,7 @@
 @import "./accents.css";
 @import "./ios-motion.css";
 @import "../components/nyu/nyu.css";
+@import "./type.css";
 
 /*
  * Phones and tablets don't zoom the app: panning stays, pinch and double-tap zoom go. The viewport

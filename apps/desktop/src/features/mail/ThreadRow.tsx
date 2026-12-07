@@ -164,24 +164,20 @@ export function ThreadRow({
         <span className="flex items-baseline gap-2">
           <span
             className={clsx(
-              "min-w-0 flex-1 truncate leading-snug font-semibold",
+              "min-w-0 flex-1 truncate",
               sel ? onSel : "text-ink",
-              compact ? "text-type-callout" : "text-type-headline",
+              compact ? "t-secondary t-w-700" : "t-strong",
             )}
           >
             {thread.hasDraft && (
-              <span className={clsx("mr-1.5 font-semibold", sel ? onSel : "text-danger-ink")}>
+              <span className={clsx("t-w-600 mr-1.5", sel ? onSel : "text-danger-ink")}>
                 {t("reader.draft")}
                 {names && ","}
               </span>
             )}
             {names}
             {thread.messageCount > 1 && (
-              <span
-                className={clsx("ml-1.5 text-type-caption1 font-semibold tabular-nums", sel ? onSel : "text-muted")}
-              >
-                {thread.messageCount}
-              </span>
+              <span className={clsx("t-caption t-nums ml-1.5", sel ? onSel : "text-muted")}>{thread.messageCount}</span>
             )}
           </span>
           <span className="flex shrink-0 items-center gap-1.5 self-center transition-opacity group-hover:opacity-0">
@@ -194,12 +190,7 @@ export function ThreadRow({
               />
             )}
             {snoozedUntil && <Icon icon={ICONS.reminder} size="xs" className={sel ? onSel : "text-pink-ink"} />}
-            <span
-              className={clsx(
-                "text-type-subheadline tabular-nums",
-                sel ? onSel : snoozedUntil ? "text-pink-ink" : "text-muted",
-              )}
-            >
+            <span className={clsx("t-secondary t-nums", sel ? onSel : snoozedUntil ? "text-pink-ink" : "text-muted")}>
               {date}
             </span>
             <Icon icon={ICONS.next} size="xs" className={clsx("-ml-0.5", sel ? onSel : "text-faint")} />
@@ -207,10 +198,10 @@ export function ThreadRow({
         </span>
 
         {compact ? (
-          <span className="flex min-w-0 items-center gap-1.5 text-type-subheadline">
+          <span className="t-secondary flex min-w-0 items-center gap-1.5">
             {code && <SubjectCodeChip code={code} />}
             <span className="min-w-0 truncate">
-              <span className={clsx(sel ? onSel : "text-ink", unread && "font-semibold")}>{subject}</span>
+              <span className={clsx(sel ? onSel : "text-ink", unread && "t-w-600")}>{subject}</span>
               <span className={sel ? onSel : "text-muted"}> · {thread.snippet}</span>
             </span>
           </span>
@@ -218,19 +209,11 @@ export function ThreadRow({
           <>
             <span className="flex min-w-0 items-center gap-1.5">
               {code && <SubjectCodeChip code={code} />}
-              <span
-                className={clsx(
-                  "min-w-0 truncate text-type-subheadline leading-snug",
-                  sel ? onSel : "text-ink",
-                  unread && "font-semibold",
-                )}
-              >
+              <span className={clsx("t-secondary min-w-0 truncate", sel ? onSel : "text-ink", unread && "t-w-600")}>
                 {subject}
               </span>
             </span>
-            <span className={clsx("line-clamp-2 text-type-subheadline leading-snug", sel ? onSel : "text-muted")}>
-              {thread.snippet}
-            </span>
+            <span className={clsx("t-secondary line-clamp-2", sel ? onSel : "text-muted")}>{thread.snippet}</span>
           </>
         )}
       </span>
