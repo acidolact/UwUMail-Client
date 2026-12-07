@@ -1473,7 +1473,7 @@ export const DEMO_BASE_LABELS: Record<
   personal: {
     de: "Persönlich",
     en: "Personal",
-    color: "#ec4899",
+    color: "#007aff",
     stems: ["persönlich", "privat", "familie", "freunde", "personal", "private", "family", "friends"],
     deDescription:
       "Von einem privaten Menschen an dich persönlich geschrieben: Freunde, Familie, Bekannte. Nicht massenhaft, nicht von einer Firma oder einem System. Nicht: Mails von Firmen mit deinem Namen in der Anrede, Benachrichtigungen, Kolleginnen und Geschäftliches (Arbeit/Geschäftlich).",

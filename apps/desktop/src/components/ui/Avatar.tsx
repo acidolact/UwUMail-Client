@@ -1,7 +1,7 @@
-import { AvatarBlob } from "@uwusuite/design";
 import clsx from "clsx";
 import { useState } from "react";
 import type { AccountColor, Address } from "@/backend/types";
+import { initials } from "@/lib/format";
 import { cachedLook, lookOfImage } from "@/lib/pictureLook";
 import { useSenderPicture } from "@/lib/queries";
 
@@ -49,8 +49,21 @@ export function Avatar({ address, size = "md", className }: AvatarProps) {
         className,
       )}
     >
-      {/* The blob waits underneath until the picture is there, and comes back if it can't load. */}
-      {!ready && <AvatarBlob seed={address.email} />}
+      {/* A grey monogram waits underneath until the picture is there, and comes back if it can't load. */}
+      {!ready && (
+        <span
+          className={clsx(
+            "absolute inset-0 grid place-items-center bg-[linear-gradient(180deg,var(--uwu-avatar-pink),var(--uwu-avatar-violet))] leading-none font-semibold text-[var(--uwu-avatar-pink-ink)]",
+            size === "xs" && "text-[8px]",
+            size === "list" && "text-[13px]",
+            size === "sm" && "text-[11px]",
+            size === "md" && "text-[15px]",
+            size === "lg" && "text-[17px]",
+          )}
+        >
+          {initials(address)}
+        </span>
+      )}
       {shown && (
         <span
           className={clsx(

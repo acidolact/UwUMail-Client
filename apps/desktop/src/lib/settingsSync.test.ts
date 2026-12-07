@@ -302,13 +302,16 @@ describe("the accent color", () => {
     });
 
   it("takes only the app's accents, under appearance.accent", () => {
-    for (const accent of ["neutral", "blue", "teal", "violet", "pink"]) {
+    for (const accent of ["neutral", "blue", "teal", "violet"]) {
       expect(isSyncable("appearance.accent", accent)).toBe(true);
     }
+    expect(isSyncable("appearance.accent", "pink")).toBe(false);
     for (const junk of ["Pink", "rainbow", "#ff0000", "", 1, true, ["blue"]]) {
       expect(isSyncable("appearance.accent", junk)).toBe(false);
       expect(applyToSettings(base, { "appearance.accent": junk })).toEqual({});
     }
+    expect(syncableValues({ "appearance.accent": "pink" })).toEqual({ "appearance.accent": "blue" });
+    expect(applyToSettings(base, { "appearance.accent": "pink" })).toEqual({ accent: "blue" });
     expect(isSyncable("accent", "blue")).toBe(false);
     expect(settingsToValues({ ...base, accent: "violet" })["appearance.accent"]).toBe("violet");
     expect(applyToSettings(base, { "appearance.accent": "teal" })).toEqual({ accent: "teal" });
@@ -328,7 +331,7 @@ describe("the accent color", () => {
   it("sends a color the server lacks and takes the server's", () => {
     expect(merge({}, "teal")).toEqual({ apply: {}, pending: { "appearance.accent": "teal" } });
     expect(merge({ "appearance.accent": "violet" }, "neutral").apply).toEqual({ "appearance.accent": "violet" });
-    expect(merge({ "appearance.accent": "neutral" }, "pink").apply).toEqual({ "appearance.accent": "neutral" });
+    expect(merge({ "appearance.accent": "neutral" }, "violet").apply).toEqual({ "appearance.accent": "neutral" });
   });
 
   it("sends the default one when it was picked here", () => {

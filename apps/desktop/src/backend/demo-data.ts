@@ -227,8 +227,8 @@ export const SAMPLE_THREADS: SampleThread[] = [
         minutesAgo: 95,
         flagged: true,
         body: p(
-          "Hallo Mini,\n\nwir haben uns die drei Varianten angesehen. Variante B gefällt dem Team am besten, nur das Pink dürfte etwas kräftiger sein. Schaffst du eine Überarbeitung bis Mittwoch?\n\nViele Grüße\nEmma",
-          "Hi Mini,\n\nwe looked at the three options. The team likes option B best, the pink could just be a bit bolder. Could you manage a revision by Wednesday?\n\nBest\nEmma",
+          "Hallo Mini,\n\nwir haben uns die drei Varianten angesehen. Variante B gefällt dem Team am besten, nur das Blau dürfte etwas kräftiger sein. Schaffst du eine Überarbeitung bis Mittwoch?\n\nViele Grüße\nEmma",
+          "Hi Mini,\n\nwe looked at the three options. The team likes option B best, the blue could just be a bit stronger. Could you manage a revision by Wednesday?\n\nBest\nEmma",
         ),
         attachments: [
           { filename: "logo-varianten.pdf", mimeType: "application/pdf", size: 1_204_331, inline: false },

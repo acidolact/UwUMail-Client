@@ -34,6 +34,10 @@ describe("the accent before the first paint", () => {
     expect(boot({ theme: "dark" })).toBe("blue");
   });
 
+  it("reads a saved pink accent as blue", () => {
+    expect(boot({ accent: "pink" })).toBe("blue");
+  });
+
   it.each(["rainbow", "Pink", "", 3, null, ["blue"]])("is blue for the unknown value %j", (accent) => {
     expect(boot({ accent })).toBe("blue");
   });

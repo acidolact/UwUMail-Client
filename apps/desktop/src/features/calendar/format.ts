@@ -4,11 +4,11 @@ import { i18n } from "@/i18n";
 import { addDays, dateOf, wallMs, weekStartFor, type DateKey, type WallTime } from "@/lib/calendarDates";
 import { WEEKDAYS } from "@/lib/recurrence";
 
-/** The calendar's pink, for calendars and events without a colour of their own. */
-export const DEFAULT_COLOR = "#ff4d8d";
+/** Calendars and events without a colour of their own. */
+export const DEFAULT_COLOR = "#007aff";
 
-/** Colours offered for calendars: the app's account colours and two calmer ones. */
-export const CALENDAR_COLORS = ["#ff4d8d", "#8b5cf6", "#0ea5e9", "#10b981", "#f59e0b", "#f97360", "#64748b", "#a16207"];
+/** Colours offered for calendars: blue, green, orange, purple, grey. */
+export const CALENDAR_COLORS = ["#007aff", "#34c759", "#ff9500", "#5856d6", "#8e8e93"];
 
 /** The language tag dates are written in: German, Russian, or the browser's English (US, UK …). */
 export function calendarLocale(): string {

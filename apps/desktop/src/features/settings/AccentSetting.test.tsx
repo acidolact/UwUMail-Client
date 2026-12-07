@@ -59,8 +59,8 @@ describe("the accent setting", () => {
     expect(document.documentElement.dataset.accent).toBe("blue");
     pick("teal");
     expect(document.documentElement.dataset.accent).toBe("teal");
-    pick("pink");
-    expect(document.documentElement.dataset.accent).toBe("pink");
+    pick("violet");
+    expect(document.documentElement.dataset.accent).toBe("violet");
   });
 
   it("reaches a mail that is already open, in a new frame", () => {

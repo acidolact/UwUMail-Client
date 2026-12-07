@@ -18,7 +18,7 @@ const CALENDARS: CalendarInfo[] = [
     id: "home",
     accountId: "acc",
     name: "Home",
-    color: "#ff4d8d",
+    color: "#007aff",
     isDefault: true,
     isVisible: true,
     sortOrder: 0,

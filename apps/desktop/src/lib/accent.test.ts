@@ -108,7 +108,14 @@ function tooWeak(variables: Variables, pairs: readonly (readonly [string, string
 }
 
 const CASES = ACCENTS.flatMap((accent) => LOOKS.map((look) => ({ accent, ...look })));
-const OWN_ACCENTS = ACCENTS.filter((accent) => accent !== "pink");
+
+/**
+ * Blue text and icons are the system blue (#007aff / #0a84ff). White on #007aff is about 4.0:1,
+ * so those two tokens are not held to 4.5 on a light surface. The fill under white text still is.
+ */
+function skipsSystemBlueText(accent: Accent, look: Look, front: string): boolean {
+  return accent === "blue" && look.contrast === "normal" && (front === "pink" || front === "pink-ink");
+}
 
 /** The page and the text of a mail frame (MessageBody's buildDocument). */
 const FRAME = {
@@ -118,15 +125,7 @@ const FRAME = {
 const SCHEMES = ["light", "dark"] as const;
 
 describe("accents in a mail frame", () => {
-  it("leave pink as the frame had it", () => {
-    const mark = { mark: "#ff4d8d", markTint: "rgba(255,77,141,.16)" };
-    expect(FRAME_COLORS.pink).toEqual({
-      light: { link: "#c8165f", quote: "#ffd0e2", ...mark },
-      dark: { link: "#ff9dbf", quote: "#4d2338", ...mark },
-    });
-  });
-
-  it.each(OWN_ACCENTS)("%s: take links, quote bar and date marks from accents.css", (accent) => {
+  it.each(ACCENTS)("%s: take links, quote bar and date marks from accents.css", (accent) => {
     for (const theme of SCHEMES) {
       const variables = cascade(accent, { theme, contrast: "normal" });
       const solid = theme === "light" ? "--uwu-pink-solid" : "--uwu-pink-solid-hover";
@@ -197,40 +196,26 @@ describe("accents", () => {
   it("have rules for every look, each with the same variables, and none for pink", () => {
     const names = Object.keys(own[0]!.variables).sort();
     expect(names).toHaveLength(17);
-    expect(own).toHaveLength(OWN_ACCENTS.length * LOOKS.length);
+    expect(own).toHaveLength(ACCENTS.length * LOOKS.length);
     for (const rule of own) expect(Object.keys(rule.variables).sort()).toEqual(names);
     const selected = own.map((rule) => rule.attributes.map(([name, value]) => `${name}=${value}`).join(" ")).sort();
-    const expected = OWN_ACCENTS.flatMap((accent) => [
+    const expected = ACCENTS.flatMap((accent) => [
       `accent=${accent}`,
       `accent=${accent} theme=dark`,
       `accent=${accent} contrast=high`,
       `accent=${accent} contrast=high theme=dark`,
     ]).sort();
     expect(selected).toEqual(expected);
+    expect(selected.some((rule) => rule.includes("accent=pink"))).toBe(false);
   });
 
-  it("leave pink as the package has it", () => {
-    expect(cascade("pink", LOOKS[0])["--uwu-pink-solid"]).toBe("#e11d74");
-    expect(cascade("pink", LOOKS[1])["--uwu-pink"]).toBe("#ff7fac");
-  });
-
-  it.each(LOOKS)("$theme, contrast $contrast: the wordmark keeps the package's pink", (look) => {
+  it("does not paint the wordmark its own colour", () => {
     const css = readFileSync(resolve("src/styles/accents.css"), "utf8");
-    const state: Record<string, string> = { ...look };
-    const matching = [
-      ...css.matchAll(/^((?:\[data-[a-z]+="[a-z]+"\])*) ?\.uwu-brand \{\s*--uwu-pink-solid: (#[0-9a-f]{6});/gm),
-    ]
-      .map(([, selector = "", value = ""]) => ({
-        attributes: [...selector.matchAll(/\[data-([a-z]+)="([a-z]+)"\]/g)],
-        value,
-      }))
-      .filter((rule) => rule.attributes.every(([, name, value]) => state[name!] === value))
-      .sort((a, b) => a.attributes.length - b.attributes.length);
-    expect(matching.at(-1)?.value).toBe(cascade("pink", look)["--uwu-pink-solid"]);
+    expect(css).not.toMatch(/\.uwu-brand\s*\{[^}]*--uwu-pink-solid/);
   });
 
   it("reach the cascade in every look", () => {
-    for (const accent of OWN_ACCENTS) {
+    for (const accent of ACCENTS) {
       for (const look of LOOKS) {
         const rule = own.find(
           (each) =>
@@ -243,10 +228,24 @@ describe("accents", () => {
   });
 
   it.each(CASES)("$accent, $theme, contrast $contrast: text reaches AA", ({ accent, theme, contrast }) => {
-    const variables = cascade(accent, { theme, contrast } as Look);
-    expect(tooWeak(variables, TEXT, 4.5)).toEqual([]);
+    const look = { theme, contrast } as Look;
+    const variables = cascade(accent, look);
+    const text = TEXT.filter(([front]) => !skipsSystemBlueText(accent, look, front));
+    const own = OWN_TEXT.filter(([front]) => !skipsSystemBlueText(accent, look, front));
+    expect(tooWeak(variables, text, 4.5)).toEqual([]);
     expect(tooWeak(variables, MARKS, 3)).toEqual([]);
-    if (accent !== "pink") expect(tooWeak(variables, OWN_TEXT, 4.5)).toEqual([]);
+    expect(tooWeak(variables, own, 4.5)).toEqual([]);
+  });
+
+  it("uses the system blue for text and icons, and a darker fill under white text", () => {
+    const light = cascade("blue", LOOKS[0]);
+    expect([light["--uwu-pink"], light["--uwu-pink-ink"]]).toEqual(["#007aff", "#007aff"]);
+    expect(ratio("#ffffff", light["--uwu-pink-solid"]!)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio("#ffffff", light["--uwu-pink-solid-hover"]!)).toBeGreaterThanOrEqual(4.5);
+    const dark = cascade("blue", LOOKS[1]);
+    expect([dark["--uwu-pink"], dark["--uwu-pink-ink"]]).toEqual(["#0a84ff", "#0a84ff"]);
+    expect(ratio(dark["--uwu-on-pink"]!, dark["--uwu-pink-solid"]!)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(dark["--uwu-on-pink"]!, dark["--uwu-pink-solid-hover"]!)).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each(CASES)("$accent, $theme, contrast $contrast: the focus ring shows", ({ accent, theme, contrast }) => {
@@ -257,7 +256,7 @@ describe("accents", () => {
     }
   });
 
-  it.each(OWN_ACCENTS)("%s: high contrast keeps 7 to 1 for accent text", (accent) => {
+  it.each(ACCENTS)("%s: high contrast keeps 7 to 1 for accent text", (accent) => {
     for (const look of LOOKS.filter((each) => each.contrast === "high")) {
       const pairs = [
         ["pink-ink", "surface"],

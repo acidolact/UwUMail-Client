@@ -14,7 +14,7 @@ function calendar(id: string, accountId: string, name: string, extra: Partial<Ca
     id,
     accountId,
     name,
-    color: "#ff4d8d",
+    color: "#007aff",
     isDefault: false,
     isVisible: true,
     sortOrder: 0,

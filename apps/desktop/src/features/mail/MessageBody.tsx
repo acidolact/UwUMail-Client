@@ -3,7 +3,7 @@ import DOMPurify from "dompurify";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ImageSizeProbe, Message } from "@/backend/types";
 import { useT } from "@/i18n";
-import { FRAME_COLORS, type Accent } from "@/lib/accent";
+import { DEFAULT_ACCENT, FRAME_COLORS, type Accent } from "@/lib/accent";
 import { markMail, type Mark } from "@/lib/dates";
 import type { FontChoice, SenderFonts } from "@/lib/fonts";
 import { escapeHtml, textToHtml } from "@/lib/format";
@@ -230,7 +230,7 @@ export function buildDocument(
   dateMarks: readonly Mark[] = [],
   deferPictures = false,
   fonts: MailFonts = SYSTEM_FONTS,
-  accent: Accent = "pink",
+  accent: Accent = DEFAULT_ACCENT,
 ) {
   const isHtml = message.bodyHtml !== null;
   const dark = variant === "dark";
