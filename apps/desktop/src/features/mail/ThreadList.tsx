@@ -1,12 +1,13 @@
 import clsx from "clsx";
-import { Button, EmptyState, IconButton, ICONS, Menu as PopupMenu, type MenuItem, Pill } from "@uwusuite/design";
-import { MAIL, MailIcon } from "@/components/ui/MailIcon";
+import { Button, EmptyState, IconButton, ICONS, Menu as PopupMenu, type MenuItem } from "@uwusuite/design";
+import { MAIL, MailIcon, type MailIconName } from "@/components/ui/MailIcon";
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
+import { backend } from "@/backend/backend";
 import type { LabelRef, ListFilter, ThreadSummary } from "@/backend/types";
 import type { SceneName } from "@/components/nyu/scenes";
 import { NyuScene } from "@/components/nyu/scenes";
 import { useT } from "@/i18n";
-import { chipLabelKey, chipShows, useChipCounts } from "@/lib/chipCounts";
+import { chipShows, useChipCounts } from "@/lib/chipCounts";
 import {
   flattenThreads,
   useAccounts,
@@ -19,13 +20,14 @@ import {
 import { canEmpty, useFolderEdit } from "@/state/folderEdit";
 import { useBackupSearch, useBackupsFor } from "../backups/BackupSearch";
 import { groupByDay } from "@/lib/dayGroups";
-import { groupByLabel, labelGroups, labelRef, splitLabelSearch, type LabelEntry } from "@/lib/labelFilter";
+import { usePaneWidths } from "@/lib/paneWidths";
+import { groupByLabel, labelGroups, splitLabelSearch, type LabelEntry } from "@/lib/labelFilter";
 import { useSettings } from "@/state/settings";
 import { toast } from "@/state/toasts";
 import { useUi } from "@/state/ui";
 import { openDraftThread } from "../compose/openDraft";
 import { LabelDot } from "../labels/LabelNav";
-import { labelsFor, useLabelDirectory } from "../labels/useLabels";
+import { useLabelDirectory } from "../labels/useLabels";
 import { WorkspaceSwitch } from "../workspaces/WorkspaceSwitch";
 import { useWorkspaceName } from "../workspaces/workspaces";
 import { codeFor } from "../verification/format";
@@ -38,6 +40,13 @@ import { ThreadRow } from "./ThreadRow";
 import { useViewInfo } from "./view";
 
 const FILTERS: ListFilter[] = ["all", "unread", "flagged", "attachments"];
+
+const FILTER_ICONS: Record<ListFilter, MailIconName> = {
+  all: "inbox",
+  unread: "unread",
+  flagged: "flag",
+  attachments: "paperclip",
+};
 
 const EMPTY_SCENES = {
   noAccount: "noAccount",
@@ -87,35 +96,21 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
   const setAnchor = useUi((s) => s.setSelectionAnchor);
 
   const { entries: labelEntries, loaded: labelsLoaded } = useLabelDirectory();
-  const labelFilter = useUi((s) => s.labelFilter);
-  const setLabelFilter = useUi((s) => s.setLabelFilter);
   const groupedByLabel = useSettings((s) => s.groupByLabel);
   const updateSettings = useSettings((s) => s.update);
-  // The label chips: the labels this view's mail can carry.
-  const chipEntries =
-    view.kind === "label"
-      ? []
-      : view.kind === "folder"
-        ? labelsFor(labelEntries, view.accountId)
-        : labelEntries.filter((entry) => shown.some((account) => entry.accountIds.includes(account.id)));
-  const chipEntry = labelFilter
-    ? chipEntries.find((entry) => entry.scope === labelFilter.scope && entry.label.id === labelFilter.labelId)
-    : undefined;
   const { text: searchText, names: labelNames } = splitLabelSearch(search);
-  const labelFilters: LabelRef[][] = [
-    ...labelGroups(labelNames, labelEntries),
-    ...(chipEntry ? [[labelRef(chipEntry)]] : []),
-  ];
+  const labelFilters: LabelRef[][] = labelGroups(labelNames, labelEntries);
   // `label:` waits for the labels, rather than briefly finding nothing.
   const query = useThreads(view, filter, searchText, labelFilters, labelNames.length === 0 || labelsLoaded);
   // Called after the list: the engine counts synchronously, so the rows are asked for first.
-  const counts = useChipCounts(view, chipEntries);
-  // Empty chips hide; "All" and the picked ones stay.
+  const counts = useChipCounts(view);
+  // The header's second line: how many mails the view holds and how many are unread.
+  const summary = counts.filters
+    ? t("list.summary", { count: counts.filters.all, unread: counts.filters.unread })
+    : info.subtitle;
+  // Empty filters hide; "All" and the picked one stay.
   const filterChips = FILTERS.filter((item) =>
     chipShows(counts, counts.filters?.[item], item === "all" || filter === item),
-  );
-  const labelChips = chipEntries.filter((entry) =>
-    chipShows(counts, counts.labels[chipLabelKey(entry)], chipEntry === entry),
   );
   const loaded = flattenThreads(query.data?.pages);
   const sections = groupedByLabel ? groupByLabel(loaded, labelEntries) : null;
@@ -240,7 +235,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
       ? "noAccount"
       : accountsLoaded && shown.length === 0
         ? "workspace"
-        : search || chipEntry
+        : search
           ? "search"
           : shown.length > 0 && shown.every((account) => account.status.state === "offline")
             ? "offline"
@@ -254,8 +249,22 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
       style={style}
       aria-label={info.title}
     >
-      <header className={clsx("flex flex-col gap-2 pt-3", variant === "pro" ? "px-4 pb-2" : "px-4 pb-1.5")}>
-        <div className="flex items-center gap-2">
+      <header className={clsx("flex flex-col gap-2", variant === "pro" ? "px-4 pb-2" : "px-4 pt-3 pb-1.5")}>
+        <div
+          className={clsx(
+            "flex items-center gap-2",
+            variant === "pro" && "-mx-4 h-[52px] shrink-0 border-b border-hairline px-4",
+          )}
+        >
+          {variant === "pro" && (
+            <IconButton
+              icon={MAIL.sidebar}
+              size="sm"
+              label={t("nav.menu")}
+              onClick={() => usePaneWidths.getState().toggleNav()}
+              className="-ml-1"
+            />
+          )}
           {variant === "simple" && (
             <IconButton
               icon={ICONS.menu}
@@ -265,9 +274,20 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
             />
           )}
           <div className="min-w-0 flex-1">
-            <h1 className="t-strong truncate">{info.title}</h1>
-            {info.subtitle && <p className="t-caption truncate text-muted">{info.subtitle}</p>}
+            <h1 className="t-strong truncate">
+              {info.title}
+              {backend().kind === "demo" && <span className="font-normal text-muted"> · {t("status.demoShort")}</span>}
+            </h1>
+            {summary && <p className="t-caption t-nums truncate text-muted">{summary}</p>}
           </div>
+          {variant === "simple" && (
+            <IconButton
+              icon={MAIL.compose}
+              size="sm"
+              label={t("nav.compose")}
+              onClick={() => useUi.getState().openCompose({ mode: "new" })}
+            />
+          )}
           {emptiable && (
             <Button
               size="sm"
@@ -289,69 +309,61 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
               {t("backups.open")}
             </Button>
           )}
-          {labelEntries.length > 0 && (
-            <IconButton
-              icon={MAIL.tag}
-              label={groupedByLabel ? t("labels.ungroup") : t("labels.group")}
-              active={groupedByLabel}
-              className="bg-transparent!"
-              aria-pressed={groupedByLabel}
-              onClick={() => updateSettings({ groupByLabel: !groupedByLabel })}
-            />
-          )}
-          <IconButton
-            icon={MAIL.refresh}
-            label={t("list.refresh")}
-            className={clsx("bg-transparent!", refreshing && "[&>svg]:animate-spin")}
-            onClick={async () => {
-              setRefreshing(true);
-              await refresh();
-              setRefreshing(false);
-            }}
-          />
+          <div className="uwu-capsule">
+            {labelEntries.length > 0 && (
+              <button
+                type="button"
+                title={groupedByLabel ? t("labels.ungroup") : t("labels.group")}
+                aria-label={groupedByLabel ? t("labels.ungroup") : t("labels.group")}
+                aria-pressed={groupedByLabel}
+                onClick={() => updateSettings({ groupByLabel: !groupedByLabel })}
+              >
+                <MailIcon name="tag" size={18} />
+              </button>
+            )}
+            <button
+              type="button"
+              title={t("list.refresh")}
+              aria-label={t("list.refresh")}
+              onClick={async () => {
+                setRefreshing(true);
+                await refresh();
+                setRefreshing(false);
+              }}
+            >
+              <MailIcon name="refresh" size={18} className={clsx(refreshing && "animate-spin")} />
+            </button>
+          </div>
         </div>
 
         {/* Pro has the switch in the sidebar; here the sidebar is folded away. */}
         {variant === "simple" && <WorkspaceSwitch />}
 
-        {!searchInTitleBar && <MailSearch />}
+        {/* The pro layout has the search in the toolbar over the reader (ReaderToolbar). */}
+        {variant === "simple" && !searchInTitleBar && <MailSearch />}
 
-        {/* The chips stay in place under the selection bar: they alone give the row its height (a sideways
-            scrollbar adds to it), so ticking mails never moves the list. */}
+        {/* The capsules stay in place under the selection bar: they alone give the row its height,
+            so ticking mails never moves the list. */}
         <div className="relative">
           <div
-            className={clsx("-mx-1 flex gap-1 overflow-x-auto px-1 pb-0.5", checked.length > 0 && "invisible")}
+            className={clsx("flex min-w-0 gap-1.5", checked.length > 0 && "invisible")}
             role="toolbar"
             aria-label={t("list.search")}
           >
             {filterChips.map((item) => (
-              <Pill
+              <button
                 key={item}
-                className={PILL}
-                active={filter === item}
-                count={counts.filters?.[item]}
+                type="button"
+                title={t(`filter.${item}`)}
+                aria-label={t(`filter.${item}`)}
+                aria-pressed={filter === item}
+                className={FILTER_PILL}
                 onClick={() => setFilter(item)}
               >
-                {t(`filter.${item}`)}
-              </Pill>
+                <MailIcon name={FILTER_ICONS[item]} size={16} />
+                {filter === item && <span className="min-w-0 truncate">{t(`filter.${item}`)}</span>}
+              </button>
             ))}
-            {labelChips.length > 0 && <span className="mx-0.5 h-5 w-px shrink-0 self-center bg-line" aria-hidden />}
-            {labelChips.map((entry) => {
-              const active = chipEntry === entry;
-              return (
-                <Pill
-                  key={`${entry.scope}:${entry.label.id}`}
-                  className={PILL}
-                  active={active}
-                  count={counts.labels[chipLabelKey(entry)]}
-                  title={entry.label.description || undefined}
-                  onClick={() => setLabelFilter(active ? null : { scope: entry.scope, labelId: entry.label.id })}
-                >
-                  <LabelDot color={entry.label.color} size={12} />
-                  {entry.label.name}
-                </Pill>
-              );
-            })}
           </div>
           {checked.length > 0 && (
             <div
@@ -509,9 +521,9 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
   );
 }
 
-/** Apple Mail segments: the active one filled, the rest bare grey text with small grey counts. */
-const PILL =
-  "t-pill t-secondary t-w-600 h-7! gap-1! border-0! px-2.5! [&:not([aria-pressed=true])]:bg-transparent [&:not([aria-pressed=true])]:hover:bg-canvas [&[aria-pressed=true]]:bg-pink-solid! [&[aria-pressed=true]]:text-on-pink! [&>span:last-child]:h-auto! [&>span:last-child]:min-w-0! [&>span:last-child]:bg-transparent! [&>span:last-child]:px-0! [&>span:last-child]:text-current! [&>span:last-child]:opacity-60";
+/** A filter capsule: an icon on a grey fill; the one that is on is filled with the accent, names itself and takes the free room. */
+const FILTER_PILL =
+  "t-secondary t-w-600 flex h-7 min-w-9 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full bg-[var(--uwu-fill)] px-2.5 whitespace-nowrap text-muted transition-colors hover:bg-[var(--uwu-fill-strong)] aria-pressed:min-w-0 aria-pressed:flex-1 aria-pressed:bg-pink-solid aria-pressed:text-on-pink";
 
 /** The heading of a section of the list grouped by label. */
 function SectionHeading({ entry, count }: { entry: LabelEntry | null; count: number }) {

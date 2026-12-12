@@ -3,7 +3,9 @@ import { Button, Icon, type IconProps } from "@uwusuite/design";
 import { AppWordmark } from "@/components/ui/Logo";
 import { useT } from "@/i18n";
 import { addMinutes, localWall, withClock } from "@/lib/calendarDates";
+import { useIsPhone } from "@/lib/device";
 import { useUi } from "@/state/ui";
+import { SidebarFooter } from "../shell/SidebarFooter";
 import { CalendarList } from "./CalendarList";
 import { MiniMonth } from "./MiniMonth";
 import { useCalendarUi } from "./state";
@@ -37,29 +39,38 @@ function SidebarLink({ icon: Glyph, label, onClick }: { icon: IconProps["icon"];
 export function CalendarSidebar({ className, onNavigate }: { className?: string; onNavigate?: () => void }) {
   const { t } = useT();
   const openSettings = useUi((s) => s.openSettings);
+  const phone = useIsPhone();
   return (
     <nav className={clsx("flex h-full flex-col gap-4 px-3 pt-4 pb-3", className)} aria-label={t("calendar.title")}>
-      <div className="flex items-center justify-between px-2">
-        <AppWordmark className="text-[19px]" />
-      </div>
-      <Button
-        variant="primary"
-        size="lg"
-        icon={MAIL.plus}
-        onClick={() => {
-          onNavigate?.();
-          startNewEvent();
-        }}
-        className="w-full"
-      >
-        {t("calendar.newEvent")}
-      </Button>
+      {phone && (
+        <>
+          <div className="flex items-center justify-between px-2">
+            <AppWordmark className="text-[19px]" />
+          </div>
+          <Button
+            variant="primary"
+            size="lg"
+            icon={MAIL.plus}
+            onClick={() => {
+              onNavigate?.();
+              startNewEvent();
+            }}
+            className="w-full"
+          >
+            {t("calendar.newEvent")}
+          </Button>
+        </>
+      )}
       <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-1">
         <MiniMonth onPick={onNavigate} />
         <CalendarList />
       </div>
       <div className="flex flex-col gap-0.5 border-t border-hairline pt-3">
-        <SidebarLink icon={MAIL.gear} label={t("nav.settings")} onClick={() => openSettings()} />
+        {phone ? (
+          <SidebarLink icon={MAIL.gear} label={t("nav.settings")} onClick={() => openSettings()} />
+        ) : (
+          <SidebarFooter />
+        )}
       </div>
     </nav>
   );

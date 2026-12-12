@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { loadBackend } from "@/backend/backend";
 import { i18n } from "@/i18n";
-import { ThreadList } from "./ThreadList";
+import { ReaderToolbar } from "../shell/MailToolbar";
 
 // jsdom paints nothing: these check the classes that decide what lies on top and how wide the popup gets.
 
@@ -16,15 +16,15 @@ const POSITIONED = ["absolute", "relative", "fixed", "sticky"];
 function openHelp() {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <ThreadList variant="pro" />
+      <ReaderToolbar searchInTitleBar={false} />
     </QueryClientProvider>,
   );
   fireEvent.click(screen.getByRole("button", { name: "Search tips" }));
   const menu = screen.getByRole("menu");
-  const list = menu.closest("section")!;
+  const toolbar = menu.closest("header")!;
   const ancestors: HTMLElement[] = [];
-  for (let node = menu.parentElement!; node !== list; node = node.parentElement!) ancestors.push(node);
-  return { menu, list, ancestors: [...ancestors, list] };
+  for (let node = menu.parentElement!; node !== toolbar; node = node.parentElement!) ancestors.push(node);
+  return { menu, toolbar, ancestors: [...ancestors, toolbar] };
 }
 
 describe("the search help popup", () => {
@@ -35,7 +35,7 @@ describe("the search help popup", () => {
 
   afterEach(cleanup);
 
-  it("lies above the list: nothing around it has a layer of its own", () => {
+  it("lies above the toolbar: nothing around it has a layer of its own", () => {
     const { menu, ancestors } = openHelp();
     expect([...menu.classList]).toEqual(expect.arrayContaining(["z-[var(--uwu-z-menu)]", "bg-surface"]));
     expect(ancestors.flatMap((node) => [...node.classList].filter((name) => OWN_LAYER.test(name)))).toEqual([]);
@@ -59,5 +59,19 @@ describe("the search help popup", () => {
     expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("from:");
     const clear = screen.getByRole("button", { name: "Clear search" });
     expect(clear.classList.contains("pointer-events-auto")).toBe(true);
+  });
+
+  it("puts the search and the write button side by side, and no search in the title-bar case", () => {
+    const { toolbar } = openHelp();
+    expect(toolbar.tagName).toBe("HEADER");
+    expect(toolbar.querySelector(".uwu-capsule")).toBeTruthy();
+    cleanup();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ReaderToolbar searchInTitleBar />
+      </QueryClientProvider>,
+    );
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    expect(screen.getByRole("button", { name: "Write" })).toBeTruthy();
   });
 });

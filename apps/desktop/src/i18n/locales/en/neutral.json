@@ -70,6 +70,8 @@
     },
     "count_one": "{{count}} message",
     "count_other": "{{count}} messages",
+    "summary_one": "{{count}} message, {{unread}} unread",
+    "summary_other": "{{count}} messages, {{unread}} unread",
     "selected_one": "{{count}} selected",
     "selected_other": "{{count}} selected",
     "clearSelection": "Clear selection",
@@ -263,6 +265,7 @@
     "syncing": "Checking for mail",
     "error": "Couldn't reach {{account}}",
     "demo": "Demo mode. Sample data, nothing is sent.",
+    "demoShort": "demo",
     "offline": "Offline, showing saved mail"
   },
   "onboarding": {

@@ -2,9 +2,7 @@ import clsx from "clsx";
 import { Icon, IconButton, type IconProps, ICONS, Menu, type MenuEntry } from "@uwusuite/design";
 import { MAIL, MailIcon } from "@/components/ui/MailIcon";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { useEffect, useState, type CSSProperties } from "react";
-import { AppWordmark } from "@/components/ui/Logo";
-import { backend } from "@/backend/backend";
+import { useState, type CSSProperties } from "react";
 import type { Account, Folder, MailboxView } from "@/backend/types";
 import { AccountDot } from "@/components/ui/Avatar";
 import { useT } from "@/i18n";
@@ -17,13 +15,13 @@ import { toast } from "@/state/toasts";
 import { type FolderRef, useSettings } from "@/state/settings";
 import { useUi } from "@/state/ui";
 import { LabelNav } from "../labels/LabelNav";
-import { WorkspaceSwitch } from "../workspaces/WorkspaceSwitch";
 import { searchSharedMailboxes } from "../accounts/SharedMailboxDialogs";
 import { useWorkspaceName } from "../workspaces/workspaces";
 import { buildFolderTree, countsUnread, type FolderNode } from "./folderTree";
 import { useSelectionActions } from "./selection";
 import { droppedThreads, isThreadDrag } from "./threadDrag";
 import { ScheduledNavItem } from "../compose/ScheduledSends";
+import { SidebarFooter } from "../shell/SidebarFooter";
 import { folderIcon, folderLabel, sameView, UNIFIED_ICONS } from "./view";
 import { accountLabel, sharedMailboxLabel } from "@/lib/accountLabel";
 import { markAllRead, viewScope } from "./markAllRead";
@@ -507,30 +505,8 @@ function AccountSection({
   );
 }
 
-/** Counts arriving mail so Nyu in the logo hops once each time. Syncs without new mail don't count. */
-function useNewMailHops() {
-  const [hops, setHops] = useState(0);
-  useEffect(
-    () =>
-      backend().subscribe((event) => {
-        if (event.type === "mail:received") setHops((count) => count + 1);
-      }),
-    [],
-  );
-  return hops;
-}
-
-export function MailboxNav({
-  className,
-  style,
-  workspaceSwitch = false,
-}: {
-  className?: string;
-  style?: CSSProperties;
-  workspaceSwitch?: boolean;
-}) {
+export function MailboxNav({ className, style }: { className?: string; style?: CSSProperties }) {
   const { t } = useT();
-  const hops = useNewMailHops();
   const { accounts } = useVisibleAccounts();
   const { data: allFolders = [] } = useFolders();
   const workspaces = useSettings((s) => s.workspaces);
@@ -538,8 +514,6 @@ export function MailboxNav({
   const workspaceName = useWorkspaceName();
   const view = useUi((s) => s.view);
   const setView = useUi((s) => s.setView);
-  const openCompose = useUi((s) => s.openCompose);
-  const openSettings = useUi((s) => s.openSettings);
   const setAddAccountOpen = useUi((s) => s.setAddAccountOpen);
 
   const { data: everyAccount = [] } = useAccounts();
@@ -560,25 +534,11 @@ export function MailboxNav({
     const account = everyAccount.find((each) => each.id === moved);
     if (account) moveAccount(everyAccount, account, target);
   };
-  // Where no switch sits above, the heading tells which workspace this is.
-  const heading = workspaces
-    ? (!workspaceSwitch || accounts.length > 1) && workspaceName(activeWorkspace)
-    : accounts.length > 1 && t("nav.unified");
+  // The heading tells which workspace this is; the switch itself is a command (palette, keys).
+  const heading = workspaces ? workspaceName(activeWorkspace) : accounts.length > 1 && t("nav.unified");
 
   return (
     <nav className={clsx("flex h-full flex-col gap-3 px-2.5 pt-3 pb-2.5", className)} style={style}>
-      <div className="flex items-center justify-between px-2">
-        <AppWordmark className="text-[length:var(--t-panel)]" hop={hops} />
-        <IconButton
-          icon={MAIL.compose}
-          size="sm"
-          label={t("nav.compose")}
-          onClick={() => openCompose({ mode: "new" })}
-        />
-      </div>
-
-      {workspaceSwitch && <WorkspaceSwitch onCanvas className="-mt-1" />}
-
       <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 [&_[aria-hidden].rounded-full]:!border-faint [&_[aria-hidden].rounded-full]:!bg-faint">
         <section className="flex flex-col gap-0.5">
           {heading && <p className="t-caption-strong px-2.5 pb-1 text-muted">{heading}</p>}
@@ -668,7 +628,7 @@ export function MailboxNav({
 
       <div className="flex flex-col gap-0.5 border-t border-hairline pt-2">
         <NavItem icon={MAIL.plus} label={t("nav.addAccount")} active={false} onClick={() => setAddAccountOpen(true)} />
-        <NavItem icon={MAIL.gear} label={t("nav.settings")} active={false} onClick={() => openSettings()} />
+        <SidebarFooter />
       </div>
     </nav>
   );

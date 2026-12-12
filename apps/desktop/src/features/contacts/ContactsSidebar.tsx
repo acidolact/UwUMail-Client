@@ -20,10 +20,12 @@ import { NyuScene } from "@/components/nyu/scenes";
 import { ArmedButton } from "@/components/ui/ArmedButton";
 import { Dialog } from "@/components/ui/Dialog";
 import { useT } from "@/i18n";
+import { useIsPhone } from "@/lib/device";
 import { queryKeys, useAccounts } from "@/lib/queries";
 import { toast } from "@/state/toasts";
 import { useUi } from "@/state/ui";
 import { SignInAgainHint } from "../accounts/SignInAgain";
+import { SidebarFooter } from "../shell/SidebarFooter";
 import { startNewContact, useContactsUi } from "./state";
 import { useAddressBooks, useContacts, useContactsAccounts } from "./useContactsData";
 import { MAIL } from "@/components/ui/MailIcon";
@@ -47,28 +49,37 @@ function SidebarLink({ icon: Glyph, label, onClick }: { icon: IconProps["icon"];
 export function ContactsSidebar({ className, onNavigate }: { className?: string; onNavigate?: () => void }) {
   const { t } = useT();
   const openSettings = useUi((s) => s.openSettings);
+  const phone = useIsPhone();
   return (
     <nav className={clsx("flex h-full flex-col gap-4 px-3 pt-4 pb-3", className)} aria-label={t("contacts.title")}>
-      <div className="flex items-center justify-between px-2">
-        <AppWordmark className="text-[19px]" />
-      </div>
-      <Button
-        variant="primary"
-        size="lg"
-        icon={ICONS.addContact}
-        onClick={() => {
-          onNavigate?.();
-          startNewContact();
-        }}
-        className="w-full"
-      >
-        {t("contacts.newContact")}
-      </Button>
+      {phone && (
+        <>
+          <div className="flex items-center justify-between px-2">
+            <AppWordmark className="text-[19px]" />
+          </div>
+          <Button
+            variant="primary"
+            size="lg"
+            icon={ICONS.addContact}
+            onClick={() => {
+              onNavigate?.();
+              startNewContact();
+            }}
+            className="w-full"
+          >
+            {t("contacts.newContact")}
+          </Button>
+        </>
+      )}
       <div className="-mx-1 flex min-h-0 flex-1 flex-col overflow-y-auto px-1">
         <AddressBookList onNavigate={onNavigate} />
       </div>
       <div className="flex flex-col gap-0.5 border-t border-hairline pt-3">
-        <SidebarLink icon={MAIL.gear} label={t("nav.settings")} onClick={() => openSettings()} />
+        {phone ? (
+          <SidebarLink icon={MAIL.gear} label={t("nav.settings")} onClick={() => openSettings()} />
+        ) : (
+          <SidebarFooter />
+        )}
       </div>
     </nav>
   );
@@ -180,7 +191,7 @@ function AddressBookList({ onNavigate }: { onNavigate?: () => void }) {
         />
       </ul>
       <div className="flex items-center justify-between pt-3 pr-1 pl-3">
-        <h2 id="uwu-address-books" className="text-[12px] font-bold tracking-wide text-muted uppercase">
+        <h2 id="uwu-address-books" className="t-caption-strong text-muted">
           {t("contacts.addressBooks")}
         </h2>
         {creatable.length > 0 && (

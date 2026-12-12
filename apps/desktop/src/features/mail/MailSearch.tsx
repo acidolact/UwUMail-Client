@@ -11,10 +11,19 @@ import { MAIL } from "@/components/ui/MailIcon";
 export const SEARCH_INPUT_ID = "uwu-search";
 
 /**
- * The mail search. In the list header, or in the middle of the title bar on Windows and Linux
- * (`compact`, 28 px). Only one of them is on screen, so ⌘K/Ctrl+K finds it by id.
+ * The mail search. In the toolbar over the reader (`toolbar`, a pill), in the list header of the
+ * simple layout, or in the middle of the title bar on Windows and Linux (`compact`, 28 px). Only
+ * one of them is on screen, so the `/` key finds it by id.
  */
-export function MailSearch({ compact = false, className }: { compact?: boolean; className?: string }) {
+export function MailSearch({
+  compact = false,
+  toolbar = false,
+  className,
+}: {
+  compact?: boolean;
+  toolbar?: boolean;
+  className?: string;
+}) {
   const { t } = useT();
   const search = useUi((s) => s.search);
   const setSearch = useUi((s) => s.setSearch);
@@ -48,7 +57,9 @@ export function MailSearch({ compact = false, className }: { compact?: boolean; 
           "w-full border placeholder:text-muted focus:border-pink focus:bg-surface focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden",
           compact
             ? "t-secondary h-7 rounded-[10px] border-hairline bg-canvas pr-16 pl-8"
-            : "t-ui h-8 rounded-[10px] border-transparent bg-canvas pr-14 pl-8",
+            : toolbar
+              ? "t-ui h-8 rounded-full border-transparent bg-[var(--uwu-capsule)] pr-14 pl-8 shadow-[var(--uwu-capsule-shadow)]"
+              : "t-ui h-8 rounded-[10px] border-transparent bg-canvas pr-14 pl-8",
         )}
       />
       {/*

@@ -75,12 +75,17 @@ function save(widths: PaneWidths) {
 
 interface PaneWidthsState {
   widths: PaneWidths;
+  /** The sidebar is folded away (the toolbar's button); not kept between runs. */
+  navHidden: boolean;
+  toggleNav: () => void;
   setWidth: (pane: Pane, width: number) => void;
   reset: (pane: Pane) => void;
 }
 
 export const usePaneWidths = create<PaneWidthsState>()((set, get) => ({
   widths: load(),
+  navHidden: false,
+  toggleNav: () => set({ navHidden: !get().navHidden }),
   setWidth: (pane, width) => {
     const widths = { ...get().widths, [pane]: clampPane(pane, width) };
     save(widths);
