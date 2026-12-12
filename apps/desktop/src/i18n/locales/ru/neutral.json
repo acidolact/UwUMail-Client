@@ -72,6 +72,10 @@
     "count_few": "{{count}} письма",
     "count_many": "{{count}} писем",
     "count_other": "{{count}} письма",
+    "summary_one": "{{count}} письмо, непрочитанных: {{unread}}",
+    "summary_few": "{{count}} письма, непрочитанных: {{unread}}",
+    "summary_many": "{{count}} писем, непрочитанных: {{unread}}",
+    "summary_other": "{{count}} письма, непрочитанных: {{unread}}",
     "selected_one": "Выбрано: {{count}}",
     "selected_few": "Выбрано: {{count}}",
     "selected_many": "Выбрано: {{count}}",
@@ -279,6 +283,7 @@
     "syncing": "Проверка почты",
     "error": "Нет связи с ящиком {{account}}",
     "demo": "Демо-режим. Это примеры данных, ничего не отправляется.",
+    "demoShort": "демо",
     "offline": "Нет сети, показаны сохраненные письма"
   },
   "onboarding": {

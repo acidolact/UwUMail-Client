@@ -238,3 +238,85 @@ html.uwu-see-through dialog::backdrop {
 html[data-theme="dark"] .uwu-mail-avatar-fallback {
   background: linear-gradient(#8e8e93, #636366);
 }
+
+/*
+ * T72-P4: the frame of the Mac window. Fills, capsules (the groups of toolbar buttons) and the
+ * sidebar's frosted glass, in the palette of the mock-up (audit §5).
+ */
+:root {
+  --uwu-fill: rgb(0 0 0 / 0.05);
+  --uwu-fill-strong: rgb(0 0 0 / 0.09);
+  --uwu-capsule: #ffffff;
+  --uwu-capsule-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.1), 0 1px 3px rgb(0 0 0 / 0.08);
+  --uwu-sidebar: rgb(238 238 240 / 0.72);
+}
+
+:root[data-theme="dark"] {
+  --uwu-fill: rgb(255 255 255 / 0.07);
+  --uwu-fill-strong: rgb(255 255 255 / 0.12);
+  --uwu-capsule: #3a3a3c;
+  --uwu-capsule-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.12), 0 1px 3px rgb(0 0 0 / 0.4);
+  --uwu-sidebar: rgb(44 44 46 / 0.72);
+}
+
+.uwu-sidebar {
+  background-color: var(--uwu-sidebar);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  backdrop-filter: blur(40px) saturate(180%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .uwu-sidebar {
+    background-color: var(--uwu-canvas);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+:root[data-transparency="reduced"] .uwu-sidebar {
+  background-color: var(--uwu-canvas);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.uwu-capsule {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 32px;
+  padding: 0 3px;
+  border-radius: 16px;
+  background-color: var(--uwu-capsule);
+  box-shadow: var(--uwu-capsule-shadow);
+}
+
+.uwu-capsule > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 32px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 13px;
+  color: var(--uwu-ink);
+  transition: background-color 0.12s;
+}
+
+.uwu-capsule > button:hover {
+  background-color: var(--uwu-fill);
+}
+
+.uwu-capsule > button:active {
+  background-color: var(--uwu-fill-strong);
+  transform: scale(0.96);
+}
+
+.uwu-capsule > button:disabled {
+  color: var(--uwu-faint);
+  pointer-events: none;
+}
+
+.uwu-capsule > button[aria-pressed="true"] {
+  color: var(--uwu-pink);
+}

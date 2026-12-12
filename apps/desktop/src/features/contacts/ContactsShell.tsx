@@ -6,6 +6,7 @@ import { useT } from "@/i18n";
 import { useBackLayer } from "@/lib/backStack";
 import { useIsPhone, useMediaQuery } from "@/lib/device";
 import { useHotkeys, type HotkeyMap } from "@/lib/hotkeys";
+import { MailIcon } from "@/components/ui/MailIcon";
 import { useUi } from "@/state/ui";
 import { useCalendarsAvailable } from "../calendar/useCalendarData";
 import { ContactDetail } from "./ContactDetail";
@@ -76,17 +77,34 @@ export function ContactsShell() {
   return phone ? <PhoneContacts /> : <DesktopContacts />;
 }
 
-function ListHeader({ onMenu }: { onMenu?: () => void }) {
+function ListHeader({ onMenu, strip = false }: { onMenu?: () => void; strip?: boolean }) {
   const { t } = useT();
   const bookId = useContactsUi((s) => s.bookId);
   const { data: books = [] } = useAddressBooks();
   const title = books.find((book) => book.id === bookId)?.name ?? t("contacts.all");
   return (
-    <div className="flex items-center gap-1">
+    <div className={clsx("flex items-center gap-1", strip && "-mx-4 -mt-3 h-[52px] border-b border-hairline px-4")}>
       {onMenu && <IconButton icon={ICONS.menu} label={t("contacts.menu")} onClick={onMenu} className="-ml-1" />}
-      <h1 className="min-w-0 flex-1 truncate text-[20px] leading-tight font-extrabold tracking-[-0.01em]">{title}</h1>
-      {onMenu && (
-        <IconButton icon={ICONS.addContact} label={t("contacts.newContact")} onClick={() => startNewContact()} />
+      {strip ? (
+        <h1 className="t-strong min-w-0 flex-1 truncate">{title}</h1>
+      ) : (
+        <h1 className="min-w-0 flex-1 truncate text-[20px] leading-tight font-extrabold tracking-[-0.01em]">{title}</h1>
+      )}
+      {strip ? (
+        <div className="uwu-capsule">
+          <button
+            type="button"
+            title={t("contacts.newContact")}
+            aria-label={t("contacts.newContact")}
+            onClick={() => startNewContact()}
+          >
+            <MailIcon name="plus" size={18} />
+          </button>
+        </div>
+      ) : (
+        onMenu && (
+          <IconButton icon={ICONS.addContact} label={t("contacts.newContact")} onClick={() => startNewContact()} />
+        )
       )}
     </div>
   );
@@ -100,17 +118,17 @@ function DesktopContacts() {
   const selectedId = useContactsUi((s) => s.selectedId);
 
   return (
-    <div className="relative flex min-h-0 flex-1 gap-3 p-3">
-      {room && <ContactsSidebar className="min-h-0 w-[240px] shrink-0 rounded-[22px] border border-hairline" />}
+    <div className="relative flex min-h-0 flex-1 border-t border-hairline">
+      {room && <ContactsSidebar className="uwu-sidebar min-h-0 w-[240px] shrink-0 border-r border-hairline" />}
       <ContactList
-        header={<ListHeader onMenu={room ? undefined : () => setDrawerOpen(true)} />}
+        header={<ListHeader strip onMenu={room ? undefined : () => setDrawerOpen(true)} />}
         className={clsx(
-          "rounded-[22px] border border-hairline",
+          "border-r border-hairline",
           selectedId ? "hidden w-[340px] shrink-0 lg:flex" : "w-full max-w-[420px] shrink-0 max-lg:max-w-none",
         )}
       />
       <ContactDetail
-        className={clsx("min-w-0 flex-1 rounded-[22px] border border-hairline", !selectedId && "max-lg:hidden")}
+        className={clsx("min-w-0 flex-1", !selectedId && "max-lg:hidden")}
         onBack={() => useContactsUi.getState().select(null)}
       />
 

@@ -30,12 +30,12 @@ import { MobileShell } from "../mobile/MobileShell";
 import { ThreadList } from "../mail/ThreadList";
 import { ThreadReader } from "../mail/ThreadReader";
 import { SettingsDialog } from "../settings/SettingsDialog";
-import { SectionRail } from "./SectionRail";
 import { useWorkspaceGuard } from "../workspaces/workspaces";
 import { buildCommands } from "./commands";
 import { CommandPalette } from "./CommandPalette";
 import { LazyCalendar, LazyCalendarDialogs } from "./LazyCalendar";
 import { LazyContactDialogs, LazyContacts } from "./LazyContacts";
+import { ReaderToolbar } from "./MailToolbar";
 import { ShortcutsDialog } from "./ShortcutsDialog";
 import { useMacMenu } from "./useMacShell";
 import { searchInTitleBar } from "./WindowTitleBar";
@@ -80,22 +80,24 @@ function AddAccountDialog() {
   );
 }
 
-/** Room the rail and the card's outer gap take beside the panes. */
-const CHROME_WIDTH = 64;
-
 /**
- * Sidebar on the canvas | list and reader together in one card. The sidebar and the list are as
- * wide as the person dragged them on this device.
+ * Sidebar (frosted glass) | list | reader, edge to edge. The sidebar and the list are as wide as
+ * the person dragged them on this device.
  */
 function ProColumns() {
   const { t } = useT();
   const saved = usePaneWidths((s) => s.widths);
+  const navHidden = usePaneWidths((s) => s.navHidden);
   const windowWidth = useWindowWidth();
-  const { nav, list } = fitPanes(saved, windowWidth - CHROME_WIDTH);
+  const { nav, list } = fitPanes(saved, windowWidth);
   return (
     <div className="flex min-h-0 min-w-0 flex-1 border-t border-hairline">
-      <MailboxNav workspaceSwitch className="min-h-0 shrink-0 bg-canvas" style={{ width: nav }} />
-      <ResizeHandle pane="nav" width={nav} label={t("layout.resizeNav")} />
+      {!navHidden && (
+        <>
+          <MailboxNav className="uwu-sidebar min-h-0 shrink-0" style={{ width: nav }} />
+          <ResizeHandle pane="nav" width={nav} label={t("layout.resizeNav")} />
+        </>
+      )}
       <div className="flex min-w-0 flex-1 overflow-hidden border-l border-hairline bg-surface">
         <ThreadList
           variant="pro"
@@ -104,7 +106,10 @@ function ProColumns() {
           style={{ width: list }}
         />
         <ResizeHandle pane="list" width={list} label={t("layout.resizeList")} />
-        <ThreadReader variant="pro" className="min-h-0 min-w-0 flex-1" />
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <ReaderToolbar searchInTitleBar={searchInTitleBar} />
+          <ThreadReader variant="pro" className="min-h-0 min-w-0 flex-1" />
+        </div>
       </div>
     </div>
   );
@@ -248,7 +253,7 @@ export function MailShell() {
 
   return (
     <div ref={shell} className="flex h-full flex-col">
-      {backend().kind === "demo" && (
+      {phone && backend().kind === "demo" && (
         <p className="shrink-0 bg-pink-tint py-1 text-center text-[12px] font-semibold text-pink-ink">
           {t("status.demo")}
         </p>
@@ -258,7 +263,6 @@ export function MailShell() {
         <MobileShell />
       ) : (
         <div className="flex min-h-0 flex-1">
-          <SectionRail />
           <div key={section} className="uwu-page flex min-h-0 min-w-0 flex-1">
             {section === "calendar" ? (
               <LazyCalendar />
@@ -267,7 +271,7 @@ export function MailShell() {
             ) : pro ? (
               <ProColumns />
             ) : (
-              <div className="relative flex min-h-0 min-w-0 flex-1 gap-3 py-2 pr-3 pb-3">
+              <div className="relative flex min-h-0 min-w-0 flex-1 gap-3 px-3 pt-2 pb-3">
                 <ThreadList
                   variant="simple"
                   searchInTitleBar={searchInTitleBar}

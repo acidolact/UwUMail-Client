@@ -70,6 +70,8 @@
     },
     "count_one": "{{count}} Mail",
     "count_other": "{{count}} Mails",
+    "summary_one": "{{count}} Mail, {{unread}} ungelesen",
+    "summary_other": "{{count}} Mails, {{unread}} ungelesen",
     "selected_one": "{{count}} ausgewählt",
     "selected_other": "{{count}} ausgewählt",
     "clearSelection": "Auswahl aufheben",
@@ -263,6 +265,7 @@
     "syncing": "Suche nach neuen Mails",
     "error": "{{account}} ist nicht erreichbar",
     "demo": "Demo-Modus. Beispieldaten, es wird nichts gesendet.",
+    "demoShort": "Demo",
     "offline": "Offline, gespeicherte Mails werden angezeigt"
   },
   "onboarding": {

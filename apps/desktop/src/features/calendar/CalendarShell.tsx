@@ -16,7 +16,7 @@ import { MonthView } from "./MonthView";
 import { useCalendarUi, type CalendarView } from "./state";
 import { TimeGrid } from "./TimeGrid";
 import { useCalendars, useOccurrences, visibleDays } from "./useCalendarData";
-import { MAIL } from "@/components/ui/MailIcon";
+import { MAIL, MailIcon } from "@/components/ui/MailIcon";
 
 /** Wide enough for the sidebar beside the grid. */
 const ROOM_FOR_SIDEBAR = "(min-width: 1100px)";
@@ -134,13 +134,10 @@ function DesktopCalendar() {
   const setDrawerOpen = useUi((s) => s.setFolderDrawerOpen);
 
   return (
-    <div className="relative flex min-h-0 flex-1 gap-3 p-3">
-      {room && <CalendarSidebar className="min-h-0 w-[240px] shrink-0 rounded-[22px] border border-hairline" />}
-      <section
-        className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[22px] border border-hairline bg-surface"
-        aria-label={t("calendar.title")}
-      >
-        <header className="flex flex-wrap items-center gap-2 px-4 pt-3 pb-3">
+    <div className="relative flex min-h-0 flex-1 border-t border-hairline">
+      {room && <CalendarSidebar className="uwu-sidebar min-h-0 w-[240px] shrink-0 border-r border-hairline" />}
+      <section className="flex min-w-0 flex-1 flex-col overflow-hidden bg-surface" aria-label={t("calendar.title")}>
+        <header className="flex h-[52px] shrink-0 items-center gap-2 border-b border-hairline px-3">
           {!room && (
             <IconButton
               icon={ICONS.menu}
@@ -149,6 +146,16 @@ function DesktopCalendar() {
               className="-ml-1"
             />
           )}
+          <div className="uwu-capsule">
+            <button
+              type="button"
+              title={t("calendar.newEvent")}
+              aria-label={t("calendar.newEvent")}
+              onClick={startNewEvent}
+            >
+              <MailIcon name="plus" size={18} />
+            </button>
+          </div>
           <Button size="sm" onClick={goToday}>
             {t("calendar.today")}
           </Button>
@@ -168,7 +175,6 @@ function DesktopCalendar() {
             onChange={setView}
             options={GRID_VIEWS.map((option) => ({ value: option, label: t(`calendar.views.${option}`) }))}
           />
-          {!room && <IconButton icon={MAIL.plus} label={t("calendar.newEvent")} onClick={startNewEvent} />}
         </header>
         <CalendarBody view={view} />
       </section>

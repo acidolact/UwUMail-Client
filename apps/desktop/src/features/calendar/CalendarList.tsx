@@ -118,7 +118,7 @@ export function CalendarList() {
   return (
     <section className="flex flex-col gap-0.5" aria-labelledby="uwu-calendars">
       <div className="flex items-center justify-between pr-1 pl-3">
-        <h2 id="uwu-calendars" className="text-[12px] font-bold tracking-wide text-muted uppercase">
+        <h2 id="uwu-calendars" className="t-caption-strong text-muted">
           {t("calendar.calendars")}
         </h2>
         {creatable.length > 0 && (
