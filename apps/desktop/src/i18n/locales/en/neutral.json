@@ -1563,7 +1563,8 @@
       "summarizeThread": "Summarize conversation",
       "summarizeLatest": "Summarize latest mail",
       "again": "Summarize again",
-      "close": "Close summary"
+      "close": "Close summary",
+      "rowHint": "Tap to summarize"
     },
     "reader": {
       "button": "AI assistant"

@@ -122,9 +122,9 @@ function LocalModels() {
   const offered = servers.filter((server) => !server.added);
   if (offered.length === 0) return null;
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-pink/30 bg-pink-tint/20 px-3.5 py-3">
-      <p className="flex items-center gap-2 text-[13px] font-bold">
-        <Icon icon={ICONS.localModel} className="shrink-0 text-pink" />
+    <div className="flex flex-col gap-2 rounded-[10px] bg-[var(--uwu-fill)] px-3.5 py-3">
+      <p className="flex items-center gap-2 text-[13px] font-semibold">
+        <Icon icon={ICONS.localModel} className="shrink-0 text-muted" />
         {t("assist.local.title")}
       </p>
       <p className="text-[12.5px] text-muted">{t("assist.local.description")}</p>
@@ -470,12 +470,8 @@ function ProviderEditor({
   };
 
   return (
-    <form
-      onSubmit={submit}
-      noValidate
-      className="flex flex-col gap-3 rounded-2xl border border-pink/30 bg-pink-tint/20 px-4 py-3.5"
-    >
-      <p className="text-[13.5px] font-bold">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3 rounded-[10px] bg-[var(--uwu-fill)] px-4 py-3.5">
+      <p className="text-[13.5px] font-semibold">
         {provider ? t("assist.providers.editTitle", { name: provider.name }) : t("assist.providers.addTitle")}
       </p>
       {!provider && (

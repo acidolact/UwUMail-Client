@@ -146,7 +146,7 @@ function SetBy({
     <StatusIcon
       icon={byAi ? MAIL.summary : ICONS.automatic}
       text={[onlyAi ? t("assist.labels.byAssistant") : t("labels.chip.automatic"), ...lines].join("\n")}
-      className="text-pink"
+      className="text-muted"
       onClick={onClick}
     />
   );
@@ -170,7 +170,7 @@ export function ThreadLabelStatus({
       <StatusIcon
         icon={ICONS.loading}
         text={t("assist.labels.row.working")}
-        className="animate-spin text-pink motion-reduce:animate-none"
+        className="animate-spin text-muted motion-reduce:animate-none"
         onClick={onClick}
       />
     );

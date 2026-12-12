@@ -24,6 +24,7 @@ import { useToasts } from "@/state/toasts";
 import { ComposeAssistPanel, type ComposeAssistContext, type ComposeAssistStart } from "./ComposeAssist";
 import { MessageLabels } from "./LabelChips";
 import { LABEL_DEFAULTS } from "./labels";
+import { MessageSpamStrip } from "./ReaderAssist";
 import { useAssistReader } from "./readerState";
 import { AssistForAccount, AssistScopeProvider } from "./useAssist";
 import { LabelSettings } from "./settings/LabelSettings";
@@ -253,6 +254,13 @@ describe("the assistant's UI", () => {
     expect(props.onReplace).toHaveBeenCalledWith("Hi Leni, Friday works for me.");
   });
 
+  it("keeps the help panel a plain card", () => {
+    panel({ kind: "write" });
+    const card = screen.getByLabelText("Instruction").closest("section")!;
+    expect(card.className).toContain("bg-[var(--uwu-fill)]");
+    expect(card.className).not.toContain("pink");
+  });
+
   it("writes from an instruction with a subject proposal", async () => {
     compose = async (_request, handlers) => {
       handlers.onSubject?.("Friday lunch");
@@ -342,6 +350,21 @@ describe("the assistant's UI", () => {
     expect(within(card).getByText(/Mistral \(Server\) · mistral-small-latest/)).toBeTruthy();
     fireEvent.click(within(card).getByRole("button", { name: "Undo" }));
     await waitFor(() => expect(fake.undoAssistLabels).toHaveBeenCalledWith("acc", ["l1"]));
+  });
+
+  it("shows a label as a plain chip with its colour as a dot", async () => {
+    labels = [
+      { ...LABEL_DEFAULTS, id: "g1", name: "Invoices", keyword: "invoices", description: "", color: "#f59e0b" },
+    ];
+    renderWith(<MessageLabels message={message({ keywords: ["invoices"] })} canEdit={false} />);
+    const button = await screen.findByRole("button", { name: /Invoices/ });
+    const chip = button.firstElementChild as HTMLElement;
+    expect(chip.className).toContain("bg-[var(--uwu-fill)]");
+    expect(chip.style.color).toBe("");
+    expect(chip.style.borderColor).toBe("");
+    const dot = chip.querySelector("span[aria-hidden]") as HTMLElement;
+    expect(dot.style.backgroundColor).toBe("rgb(245, 158, 11)");
+    expect(button.innerHTML).not.toContain("pink");
   });
 
   it("puts a label on by hand as a keyword", async () => {
@@ -520,6 +543,14 @@ describe("the assistant's UI", () => {
     );
   });
 
+  it("keeps the provider form a plain grouped panel", async () => {
+    inScope("acc", <ProviderSettings options={OPTIONS} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Add provider" }));
+    const form = screen.getByLabelText("API key").closest("form")!;
+    expect(form.className).toContain("bg-[var(--uwu-fill)]");
+    expect(form.className).not.toContain("pink");
+  });
+
   it("warns that a Claude subscription can't be used", async () => {
     inScope("acc", <ProviderSettings options={OPTIONS} />);
     fireEvent.click(await screen.findByRole("button", { name: "Add provider" }));
@@ -575,6 +606,20 @@ describe("the assistant's UI", () => {
     fireEvent.click(screen.getByRole("button", { name: "Spam" }));
     await waitFor(() => expect(fake.markSpam).toHaveBeenCalledWith(["e1"], true));
     expect(useAssistReader.getState().spamChecks.e1).toBeUndefined();
+  });
+
+  it("shows the spam check as a strip coloured by how serious it is", async () => {
+    const view = renderWith(<MessageSpamStrip message={message()} inJunk={false} />);
+    expect(screen.queryByRole("region", { name: "Spam check" })).toBeNull();
+    view.unmount();
+    act(() => useAssistReader.getState().showSpamCheck("e1"));
+    renderWith(<MessageSpamStrip message={message()} inJunk={false} />);
+    const verdict = await screen.findByText("Phishing");
+    const strip = screen.getByRole("region", { name: "Spam check" });
+    expect(strip.className).toContain("bg-danger-tint");
+    expect(strip.className).not.toContain("pink");
+    expect(verdict.className).not.toContain("rounded-full");
+    expect(verdict.className).toContain("text-danger-ink");
   });
 
   it("says how sure the model is in words and when the facts moved its verdict", async () => {

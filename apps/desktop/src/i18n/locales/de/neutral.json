@@ -1563,7 +1563,8 @@
       "summarizeThread": "Unterhaltung zusammenfassen",
       "summarizeLatest": "Neueste Mail zusammenfassen",
       "again": "Neu zusammenfassen",
-      "close": "Zusammenfassung schließen"
+      "close": "Zusammenfassung schließen",
+      "rowHint": "Tippen zum Zusammenfassen"
     },
     "reader": {
       "button": "KI-Assistent"
