@@ -2,6 +2,6 @@
 <resources>
     <!-- Same as the canvas color in apps/desktop/src/styles/tokens.css -->
     <color name="uwu_canvas">#F8F4F6</color>
-    <color name="uwu_pink">#FF4D8D</color>
-    <color name="splash_background">#FFEAF2</color>
+    <color name="uwu_accent">#0A60E0</color>
+    <color name="splash_background">#0A60E0</color>
 </resources>

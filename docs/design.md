@@ -119,29 +119,29 @@ engine paints an opaque white canvas behind dark content.
 
 ## Nyu, the mascot
 
-In this fork the app icon, the Android notification, splash and themed icons and the logo in the app
-are a plain envelope (`brand/uwumail-envelope.svg`). The desktop and iOS icons, which the fork does
-not build, still show Nyu.
+In this fork the app icons of every platform, the Android notification, splash and themed icons, the
+Play Store graphics (`brand/play/icon-512.png`, `feature-graphic.png`) and the logo in the app are a
+plain line envelope (`brand/uwumail-envelope.svg`), white on a blue tile or in the text color. Nyu
+only lives on in the scenes.
 
 Nyu is an envelope cat: the flap is the face (UwU eyes, `w` mouth, blush),
-two ears poke out on top. The app icon, the logo next to the wordmark and
-every empty or error state use it. Sources live in `brand/` (icon, symbol,
-mono symbol) and `apps/desktop/src/components/nyu/` (React).
+two ears poke out on top. Every empty or error state uses it
+(`apps/desktop/src/components/nyu/`, React). The sources in `brand/` are the plain envelope.
 
 - **Sticker style.** Plum outlines `#4B1D3F`, pink body `#FF6FA6`, light
   flap `#FFB8D3`, pastel props, a white die-cut edge. The colors are fixed
   artwork (`NYU` in `Nyu.tsx`) and stay the same in dark mode; the white
   edge keeps the outlines visible on dark backgrounds.
-- **App icon.** Nyu slightly tilted on a pastel pink tile with two yellow
-  sparkles and a heart. Never on a saturated pink tile, which reads as a
-  telecom app. It stays the icon for the website, GitHub, the Windows Store
-  tiles and iOS; the macOS Dock gets it set into Apple's icon grid (824 of
-  1024 px, superellipse, `icons/macos/icon-1024.png` to look at).
+- **App icon.** The white line envelope (1.5 on the 24 grid) on a rounded
+  blue tile, gradient `#3AA0FF` to `#0A60E0` (`brand/uwumail-app-icon.svg`).
+  The same for the website, GitHub, the Windows Store tiles and iOS; the
+  macOS Dock gets it set into Apple's icon grid (824 of 1024 px,
+  superellipse, `icons/macos/icon-1024.png` to look at). Android's adaptive
+  icon is the same envelope and gradient as vector drawables.
 - **Taskbar icon.** On the Windows taskbar, in the tray and in Linux menus
-  Nyu stands alone: upright, no tile, with the white die-cut edge so it reads
-  on dark and light taskbars (`brand/uwumail-taskbar-icon.svg`). Up to 24 px,
-  and in the tray, a simplified cut takes over with thicker outlines and no
-  blush or inner ears (`uwumail-taskbar-icon-small.svg`).
+  the same blue tile with a slightly bolder line (`brand/uwumail-taskbar-icon.svg`).
+  Up to 24 px, and in the tray, a larger envelope with a thicker line takes
+  over (`uwumail-taskbar-icon-small.svg`).
 - **Menu bar icon (macOS).** The mono symbol, black on transparent, outlines
   1.5 times as thick, derived by `uwu-icons` from `brand/uwumail-symbol-mono.svg`
   (the tool centres the not quite square symbol in a square canvas).
