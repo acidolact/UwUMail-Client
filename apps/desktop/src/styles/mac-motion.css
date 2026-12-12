@@ -1,0 +1,137 @@
+/*
+ * Motion of the desktop, after the mockup (T72-P7): short, 150-250 ms, on one curve, and none of it
+ * when motion is reduced (the system setting or the app's own `data-motion="reduced"`). The phone keeps
+ * the iOS motion of ios-motion.css.
+ */
+
+:root {
+  --mac-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* A deleted row slides to the left and folds up; ThreadList keeps it on the screen for that (leavingRows.ts). */
+@keyframes mac-row-out {
+  from {
+    opacity: 1;
+    transform: none;
+    max-height: 100px;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(-24px);
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
+.thread-row[data-leaving] {
+  overflow: hidden;
+  pointer-events: none;
+  animation: mac-row-out 220ms var(--mac-ease) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thread-row[data-leaving] {
+    display: none;
+  }
+}
+
+:root[data-motion="reduced"] .thread-row[data-leaving] {
+  display: none;
+}
+
+/* The mail in the reader, a section of the sidebar and the compose window come in softly. */
+@keyframes mac-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes mac-expand {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+@keyframes mac-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.mac-fade-in {
+  animation: mac-fade-in 220ms var(--mac-ease);
+}
+
+.mac-expand {
+  display: grid;
+  animation: mac-expand 240ms var(--mac-ease);
+}
+
+/* The 3 px of padding keep the focus ring of the items inside from being clipped. */
+.mac-expand-inner {
+  min-height: 0;
+  margin: -3px;
+  padding: 3px;
+  overflow: hidden;
+}
+
+.mac-compose-in {
+  animation: mac-scale-in 200ms var(--mac-ease);
+}
+
+/* A pressed toolbar button: 6% darker and a little smaller, with a mouse only (a touch screen dims, ios-motion.css). */
+:root {
+  --mac-press: rgb(0 0 0 / 0.06);
+}
+
+:root[data-theme="dark"] {
+  --mac-press: rgb(255 255 255 / 0.06);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .uwu-capsule > button:not(:disabled),
+  .reader-toolbar button:not(:disabled) {
+    transition:
+      background-color 120ms var(--mac-ease),
+      box-shadow 120ms var(--mac-ease),
+      transform 120ms var(--mac-ease);
+  }
+
+  .reader-toolbar button:not(:disabled):hover {
+    background-color: var(--uwu-fill);
+  }
+
+  .uwu-capsule > button:not(:disabled):active,
+  .reader-toolbar button:not(:disabled):active {
+    background-color: var(--uwu-fill);
+    box-shadow: inset 0 0 0 100vmax var(--mac-press);
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mac-fade-in,
+  .mac-expand,
+  .mac-compose-in {
+    animation: none;
+  }
+
+  .uwu-capsule > button,
+  .reader-toolbar button {
+    transition: none;
+  }
+}
+
+:root[data-motion="reduced"] :is(.mac-fade-in, .mac-expand, .mac-compose-in) {
+  animation: none;
+}

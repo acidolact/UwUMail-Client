@@ -38,6 +38,8 @@ interface ThreadRowProps {
   code?: VerificationCode;
   /** The phone list: the sender's picture before the text (its selection circle sits on it) and the card's quick actions. */
   showAvatar?: boolean;
+  /** The conversation is being deleted: the row plays its exit (mac-motion.css) and cannot be used. */
+  leaving?: boolean;
 }
 
 function QuickAction({
@@ -88,6 +90,7 @@ export function ThreadRow({
   onContextMenu,
   code,
   showAvatar = false,
+  leaving = false,
 }: ThreadRowProps) {
   const { t, i18n } = useT();
   const compact = density === "compact";
@@ -108,11 +111,16 @@ export function ThreadRow({
   // The open row is filled with the accent and its text turns white, like the selected row in Mail.
   // When the focus is outside the list, ThreadRow.css turns the fill grey.
   const sel = selected && !checked;
+  // A ticked row on the desktop is filled like the open one (ThreadRow.css), so no text keeps its own colour on it.
+  const filled = selected || (checked && !showAvatar);
 
   return (
     <div
       data-thread-id={thread.id}
       data-state={sel ? "selected" : checked ? "checked" : undefined}
+      data-avatar={showAvatar || undefined}
+      data-leaving={leaving || undefined}
+      inert={leaving}
       // Focusable by mouse, so that a click in WebKit puts the focus inside the list (:focus-within in ThreadRow.css).
       tabIndex={-1}
       onContextMenu={onContextMenu}
@@ -130,7 +138,9 @@ export function ThreadRow({
             ? "gap-2.5 py-2 pr-3 pl-1 after:left-[62px]"
             : clsx("gap-3 py-3 pr-3 pl-1", variant === "pro" ? "after:left-[74px]" : "after:left-[78px]")
           : clsx("gap-2 pr-2.5 pl-2 after:left-6", compact ? "py-1.5" : "py-2"),
-        sel ? "after:hidden" : checked ? "bg-pink-tint ring-1 ring-pink/40 after:hidden" : "hover:after:opacity-0",
+        sel || checked ? "after:hidden" : "hover:after:opacity-0",
+        // The phone list keeps its tint: the picture carries the tick there.
+        checked && showAvatar && "bg-pink-tint ring-1 ring-pink/40",
       )}
     >
       {/* The whole row opens the thread. */}
@@ -172,7 +182,7 @@ export function ThreadRow({
         <span className="flex items-baseline gap-2">
           <span className="t-strong min-w-0 flex-1 truncate">
             {thread.hasDraft && (
-              <span className={clsx("t-w-600 mr-1.5", !sel && "text-danger-ink")}>
+              <span className={clsx("t-w-600 mr-1.5", !filled && "text-danger-ink")}>
                 {t("reader.draft")}
                 {names && ","}
               </span>
@@ -183,7 +193,7 @@ export function ThreadRow({
           <span
             className={clsx(
               "t-secondary t-nums shrink-0",
-              !sel && snoozedUntil ? "text-pink-ink" : "row-sub",
+              !filled && snoozedUntil ? "text-pink-ink" : "row-sub",
               showAvatar && "transition-opacity group-hover:opacity-0",
             )}
           >
@@ -195,7 +205,7 @@ export function ThreadRow({
           {code && <SubjectCodeChip code={code} />}
           <span className="t-secondary min-w-0 flex-1 truncate">{subject}</span>
           <span className="row-sub flex shrink-0 items-center gap-1">
-            {snoozedUntil && <MailIcon name="bell" size={12} className={clsx(!sel && "text-pink-ink")} />}
+            {snoozedUntil && <MailIcon name="bell" size={12} className={clsx(!filled && "text-pink-ink")} />}
             {thread.hasAttachments && <MailIcon name="paperclip" size={12} />}
             {thread.flagged && <MailIcon name="flag" size={12} className="row-flag fill-current" />}
           </span>

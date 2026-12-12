@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -109,5 +110,50 @@ describe("ThreadRow.css (states of the row)", () => {
 
   it("draws the flag orange", () => {
     expect(css).toContain("color: var(--uwu-warning)");
+  });
+});
+
+describe("ThreadRow (ticked rows)", () => {
+  it("fills a ticked row on the desktop like the open one, without the pink tint and ring", () => {
+    const { container } = row({ checked: true });
+    const el = container.querySelector('[data-state="checked"]')!;
+    expect(el.hasAttribute("data-avatar")).toBe(false);
+    expect(el.className).not.toContain("bg-pink-tint");
+    expect(el.className).not.toContain("ring-1");
+    expect(css).toContain('.thread-row:is([data-state="selected"], [data-state="checked"]:not([data-avatar])) {');
+    expect(css).toContain('[data-state="checked"]:not([data-avatar])) .row-sub {');
+    expect(css).toContain('[data-state="checked"]:not([data-avatar])) .row-dot {');
+    expect(css).toContain('[data-state="checked"]:not([data-avatar])) .row-flag {');
+  });
+
+  it("keeps the tint and ring on the phone list, which has the picture", () => {
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ThreadRow
+          thread={thread}
+          variant="pro"
+          density="relaxed"
+          selected={false}
+          accounts={[]}
+          showAccount={false}
+          actions={{} as React.ComponentProps<typeof ThreadRow>["actions"]}
+          onSelect={vi.fn()}
+          checked
+          showAvatar
+        />
+      </QueryClientProvider>,
+    );
+    const el = container.querySelector('[data-state="checked"]')!;
+    expect(el.hasAttribute("data-avatar")).toBe(true);
+    expect(el.className).toContain("bg-pink-tint");
+  });
+
+  it("shows the draft word red on a plain row and not on a ticked one", () => {
+    const draft = { ...thread, hasDraft: true };
+    const plain = row({ thread: draft });
+    expect(plain.container.querySelector(".t-w-600")?.className).toContain("text-danger-ink");
+    plain.unmount();
+    const ticked = row({ thread: draft, checked: true });
+    expect(ticked.container.querySelector(".t-w-600")?.className).not.toContain("text-danger-ink");
   });
 });

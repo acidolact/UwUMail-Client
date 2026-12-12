@@ -635,12 +635,12 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         if (event.key === "Escape") setMinimized(true);
       }}
       className={clsx(
-        "fixed z-40 flex animate-slide-up flex-col overflow-hidden bg-surface",
+        "fixed z-40 flex flex-col overflow-hidden bg-surface",
         phone
-          ? "inset-0"
+          ? "inset-0 animate-slide-up"
           : large
-            ? "inset-x-[max(24px,calc(50vw-460px))] top-10 bottom-10 rounded-xl border border-line shadow-float"
-            : "right-6 bottom-6 h-[min(620px,calc(100vh-48px))] w-[min(580px,calc(100vw-48px))] rounded-xl border border-line shadow-float",
+            ? "mac-compose-in inset-x-[max(24px,calc(50vw-460px))] top-10 bottom-10 rounded-xl border border-line shadow-float"
+            : "mac-compose-in right-6 bottom-6 h-[min(620px,calc(100vh-48px))] w-[min(580px,calc(100vw-48px))] rounded-xl border border-line shadow-float",
       )}
     >
       <header

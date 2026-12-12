@@ -36,6 +36,7 @@ import { VerificationCodeBar } from "../verification/VerificationCodeBar";
 import { MailSearch, SEARCH_INPUT_ID } from "./MailSearch";
 import { useSelectionActions } from "./selection";
 import { useSnoozedRows } from "./snooze";
+import { useLeavingRows } from "./leavingRows";
 import { ThreadRow } from "./ThreadRow";
 import { useViewInfo } from "./view";
 
@@ -116,6 +117,8 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
   const sections = groupedByLabel ? groupByLabel(loaded, labelEntries) : null;
   const codes = useVerificationCodes();
   const threads = sections ? sections.flatMap((section) => section.items) : loaded;
+  // Deleted rows stay for their exit; everything else (ids, ranges, keys) goes by `threads`.
+  const { rows: shownRows, leaving } = useLeavingRows(threads);
   const ids = threads.map((thread) => thread.id).join("|");
   useEffect(() => {
     setVisibleThreadIds(ids ? ids.split("|") : []);
@@ -195,6 +198,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
       showAccount={showAccount}
       actions={threadActions}
       checked={checked.includes(thread.id)}
+      leaving={leaving.has(thread.id)}
       dragIds={checked.includes(thread.id) ? checked : [thread.id]}
       inTrash={info.isTrash}
       inJunk={info.isJunk}
@@ -451,7 +455,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
             }
             className="t-empty h-full"
           />
-        ) : threads.length === 0 ? (
+        ) : shownRows.length === 0 ? (
           <EmptyState
             art={<NyuScene name={EMPTY_SCENES[empty]} />}
             compact={variant === "pro"}
@@ -482,8 +486,8 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
                   </Fragment>
                 ))
               : snoozedRows
-                ? threads.map((thread) => renderRow(thread))
-                : groupByDay(threads, (thread) => thread.lastDate).map((day, index) => (
+                ? shownRows.map((thread) => renderRow(thread))
+                : groupByDay(shownRows, (thread) => thread.lastDate).map((day, index) => (
                     <Fragment key={`${day.group}-${index}`}>
                       <h2 className="t-caption-strong sticky top-0 z-[1] bg-surface px-3 pt-2 pb-1 text-muted">
                         {t(`list.day.${day.group}`)}
@@ -523,7 +527,7 @@ export function ThreadList({ variant, className, style, searchInTitleBar = false
 
 /** A filter capsule: an icon on a grey fill; the one that is on is filled with the accent, names itself and takes the free room. */
 const FILTER_PILL =
-  "t-secondary t-w-600 flex h-7 min-w-9 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full bg-[var(--uwu-fill)] px-2.5 whitespace-nowrap text-muted transition-colors hover:bg-[var(--uwu-fill-strong)] aria-pressed:min-w-0 aria-pressed:flex-1 aria-pressed:bg-pink-solid aria-pressed:text-on-pink";
+  "t-secondary t-w-600 flex h-7 min-w-9 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full bg-[var(--uwu-fill)] px-2.5 whitespace-nowrap text-muted transition-colors hover:bg-[var(--uwu-fill-strong)] active:scale-[0.96] aria-pressed:min-w-0 aria-pressed:flex-1 aria-pressed:bg-pink-solid aria-pressed:text-on-pink";
 
 /** The heading of a section of the list grouped by label. */
 function SectionHeading({ entry, count }: { entry: LabelEntry | null; count: number }) {

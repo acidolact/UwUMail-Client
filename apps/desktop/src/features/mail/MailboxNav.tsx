@@ -308,11 +308,13 @@ function FolderItem({ node, account }: { node: FolderNode; account: Account }) {
         />
       </div>
       {hasChildren && !collapsed && (
-        <ul role="group" className="flex flex-col gap-0.5 pt-0.5">
-          {children.map((child) => (
-            <FolderItem key={child.folder.id} node={child} account={account} />
-          ))}
-        </ul>
+        <div className="mac-expand">
+          <ul role="group" className="mac-expand-inner flex flex-col gap-0.5 pt-1">
+            {children.map((child) => (
+              <FolderItem key={child.folder.id} node={child} account={account} />
+            ))}
+          </ul>
+        </div>
       )}
     </li>
   );
@@ -490,16 +492,18 @@ function AccountSection({
         />
       </div>
       {open && (
-        <>
-          <ul role="tree" aria-label={account.email} className="flex flex-col gap-0.5">
-            {tree.map((node) => (
-              <FolderItem key={node.folder.id} node={node} account={account} />
+        <div className="mac-expand">
+          <div className="mac-expand-inner flex flex-col gap-0.5">
+            <ul role="tree" aria-label={account.email} className="flex flex-col gap-0.5">
+              {tree.map((node) => (
+                <FolderItem key={node.folder.id} node={node} account={account} />
+              ))}
+            </ul>
+            {shared.map((mailbox) => (
+              <AccountSection key={mailbox.id} account={mailbox} folders={folders} nested />
             ))}
-          </ul>
-          {shared.map((mailbox) => (
-            <AccountSection key={mailbox.id} account={mailbox} folders={folders} nested />
-          ))}
-        </>
+          </div>
+        </div>
       )}
     </section>
   );

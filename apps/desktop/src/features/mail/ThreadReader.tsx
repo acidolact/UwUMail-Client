@@ -123,7 +123,7 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
       className={clsx("flex h-full min-w-0 flex-col bg-surface", className)}
       aria-label={data.thread.subject}
     >
-      <header className="flex flex-wrap items-center gap-2 border-b border-hairline bg-surface px-3 py-2">
+      <header className="reader-toolbar flex flex-wrap items-center gap-2 border-b border-hairline bg-surface px-3 py-2">
         {variant === "simple" && (
           <IconButton icon={MAIL.chevL} label={t("reader.back")} onClick={() => selectThread(null)} className="mr-1" />
         )}
@@ -207,7 +207,13 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
 
       <div data-reader-scroll className="min-h-0 flex-1 overflow-y-auto bg-surface">
         {/* The mail fills the pane; only very wide windows get a cap, so lines stay readable. */}
-        <div className={clsx("mx-auto flex w-full max-w-[1400px] flex-col", variant === "pro" ? "pb-4" : "pb-3")}>
+        <div
+          key={data.thread.id}
+          className={clsx(
+            "mac-fade-in mx-auto flex w-full max-w-[1400px] flex-col",
+            variant === "pro" ? "pb-4" : "pb-3",
+          )}
+        >
           <h2 className="t-display selectable px-6 pt-5 pb-3 phone:px-4">
             {data.thread.subject || t("reader.noSubject")}
           </h2>
