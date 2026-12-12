@@ -40,7 +40,8 @@ import {
   type Appearance,
 } from "./MessageBody";
 import { useMailDates } from "../dates/useMailDates";
-import { MAIL } from "@/components/ui/MailIcon";
+import { MAIL, MailIcon } from "@/components/ui/MailIcon";
+import { folderLabel } from "./view";
 
 interface AppearanceToggleProps {
   message: Message;
@@ -166,6 +167,8 @@ interface MessageViewProps {
   accounts: Account[];
   collapsed: boolean;
   onExpand: () => void;
+  /** Moves the whole conversation to the trash; absent where the mailbox only reads. */
+  onTrash?: () => void;
 }
 
 const loadMailImage = (url: string) => backend().fetchMailImage(url);
@@ -189,7 +192,7 @@ function TeamsMeetingBar({ message }: { message: Message }) {
   );
 }
 
-export function MessageView({ message, accounts, collapsed, onExpand }: MessageViewProps) {
+export function MessageView({ message, accounts, collapsed, onExpand, onTrash }: MessageViewProps) {
   const { t, i18n } = useT();
   const theme = useResolvedTheme();
   const remoteSetting = useSettings((s) => s.remoteImages);
@@ -209,6 +212,8 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
   const toggleDetails = () => useSettings.getState().update({ showAddressDetails: !showDetails });
   const detailsId = useId();
   const { data: folders = [] } = useFolders();
+  const folder = folders.find((each) => each.id === message.folderId);
+  const mailbox = accounts.find((each) => each.id === message.accountId);
   // Mail the server filed in Junk was found suspicious; do not auto-load its remote content on the
   // strength of the From address alone, which an attacker controls (webmail security audit W-4). An explicit
   // "load images" click still works.
@@ -255,7 +260,7 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
   return (
     <AssistForAccount accountId={message.accountId}>
       <article className="flex animate-fade flex-col gap-3 rounded-none border-b border-hairline bg-surface px-6 py-4 phone:border-t phone:border-b-0 phone:px-4 phone:py-3">
-        <header className="flex items-start gap-3">
+        <header className="group/msg relative flex items-start gap-3">
           <Avatar address={message.from} />
           <div className="flex min-w-0 flex-1 flex-wrap items-start gap-x-3 gap-y-1">
             <div className="min-w-[min(100%,12rem)] flex-1">
@@ -279,16 +284,11 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
                   type="button"
                   aria-expanded={showDetails}
                   aria-controls={detailsId}
-                  aria-label={showDetails ? t("reader.hideAddresses") : t("reader.showAddresses")}
                   title={showDetails ? t("reader.hideAddresses") : t("reader.showAddresses")}
                   onClick={toggleDetails}
-                  className="grid size-6 shrink-0 place-items-center rounded-full text-muted hover:bg-pink-tint hover:text-pink-ink focus-visible:shadow-focus focus-visible:outline-none"
+                  className="t-secondary ml-1.5 shrink-0 rounded-full text-pink-ink hover:underline focus-visible:shadow-focus focus-visible:outline-none"
                 >
-                  <Icon
-                    icon={MAIL.chevD}
-                    size="xs"
-                    className={clsx("transition-transform", showDetails && "rotate-180")}
-                  />
+                  {t("reader.details")}
                 </button>
               </p>
             </div>
@@ -314,11 +314,51 @@ export function MessageView({ message, accounts, collapsed, onExpand }: MessageV
                   onPrint={() => printMessage(message, allowRemote, inlineImages.urls, imageProxy)}
                 />
               )}
+              {folder && (
+                <span className="t-caption flex min-w-0 items-center gap-1 text-muted phone:hidden">
+                  <MailIcon name="folder" size={12} className="shrink-0" />
+                  <span className="truncate">
+                    {folderLabel(folder, t)}
+                    {mailbox ? ` – ${mailbox.displayName}` : ""}
+                  </span>
+                </span>
+              )}
               <time dateTime={message.date} className="t-caption t-nums text-muted">
                 {formatFullDate(message.date, i18n.language)}
               </time>
             </div>
           </div>
+          {!message.flags.draft && (
+            <div
+              aria-hidden
+              className="absolute -bottom-[19px] left-1/2 z-10 flex -translate-x-1/2 items-center gap-0.5 rounded-full bg-surface px-1 py-0.5 opacity-0 shadow-[0_0_0_0.5px_rgb(0_0_0/0.1),0_1px_3px_rgb(0_0_0/0.08)] transition-opacity group-hover/msg:opacity-100 dark:bg-elevated phone:hidden"
+            >
+              {onTrash && (
+                <IconButton icon={MAIL.trash} size="sm" tabIndex={-1} label={t("reader.trash")} onClick={onTrash} />
+              )}
+              <IconButton
+                icon={MAIL.reply}
+                size="sm"
+                tabIndex={-1}
+                label={t("reader.reply")}
+                onClick={() => useUi.getState().openCompose({ mode: "reply", source: message })}
+              />
+              <IconButton
+                icon={MAIL.replyAll}
+                size="sm"
+                tabIndex={-1}
+                label={t("reader.replyAll")}
+                onClick={() => useUi.getState().openCompose({ mode: "replyAll", source: message })}
+              />
+              <IconButton
+                icon={MAIL.forward}
+                size="sm"
+                tabIndex={-1}
+                label={t("reader.forward")}
+                onClick={() => useUi.getState().openCompose({ mode: "forward", source: message })}
+              />
+            </div>
+          )}
         </header>
 
         {showDetails && <AddressDetails id={detailsId} message={message} />}

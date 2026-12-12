@@ -152,6 +152,7 @@
     "date": "Дата",
     "showAddresses": "Показать все адреса",
     "hideAddresses": "Скрыть адреса",
+    "details": "Подробнее",
     "replyTo": "Адрес для ответа",
     "copyAddress": "Копировать {{email}}",
     "addressCopied": "Адрес скопирован",
