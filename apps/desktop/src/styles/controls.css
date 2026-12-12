@@ -1,0 +1,101 @@
+/*
+ * Controls in the Mac scale (T72-p6). Nothing here changes @uwusuite/design: the package's classes
+ * are matched here and these rules, being outside every layer, win over its utilities.
+ *   - a dialog is dimmed only, never blurred
+ *   - the focus ring is 3.5 px, the accent at 50 %, outside the element
+ *   - a segmented control is 24 px high with a 7 px radius
+ *   - a button in a dialog is 24 px high with a 6 px radius, weight 400
+ *   - a pressed button, segment and switch shrink to 96 % (buttons and segments also darken 6 %)
+ * Every rule here applies from 700 px up: the phone layout (max-width 699 px) keeps the package's
+ * own dimming, focus ring and touch sizes. High contrast keeps the package's colours and focus ring.
+ */
+
+@media (min-width: 700px) {
+  /* A dimmed window behind a dialog (12-20 %), without the package's 2 px blur. */
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.16);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* The focus ring of macOS: 3.5 px, the accent at 50 %, outside the element. */
+  html:root:not([data-contrast="high"]) {
+    --shadow-focus: 0 0 0 3.5px color-mix(in srgb, var(--uwu-pink) 50%, transparent);
+  }
+
+  html:root:not([data-contrast="high"]) :focus-visible {
+    box-shadow: var(--shadow-focus);
+  }
+
+  /* Segmented control (the package's Segmented: an inline radiogroup of pills). */
+  [role="radiogroup"].inline-flex.rounded-full.bg-canvas {
+    padding: 2px;
+    border-radius: 7px;
+  }
+
+  [role="radiogroup"].inline-flex.rounded-full.bg-canvas > [role="radio"] {
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 400;
+  }
+
+  [role="radiogroup"].inline-flex.rounded-full.bg-canvas > [role="radio"]:not(:disabled):active {
+    scale: 0.96;
+    filter: brightness(0.94);
+  }
+
+  /* A switch (the package's Switch) shrinks while pressed. */
+  button[role="switch"]:not(:disabled):active {
+    scale: 0.96;
+  }
+
+  /* A button of the package (Button) inside a dialog. */
+  dialog button.inline-flex.shrink-0.rounded-full.font-semibold.whitespace-nowrap {
+    height: 24px;
+    min-height: 0;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 400;
+  }
+
+  dialog button.inline-flex.shrink-0.rounded-full.font-semibold.whitespace-nowrap:not(:disabled):active {
+    scale: 0.96;
+    filter: brightness(0.94);
+  }
+
+  html:root:not([data-contrast="high"]) [role="radiogroup"].inline-flex.rounded-full.bg-canvas {
+    background: rgb(0 0 0 / 0.09);
+  }
+
+  html:root:not([data-contrast="high"]) [role="radiogroup"].inline-flex.rounded-full.bg-canvas > [aria-checked="true"] {
+    background: #ffffff;
+    color: var(--uwu-ink);
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.08),
+      0 1px 2px rgb(0 0 0 / 0.12);
+  }
+
+  html:root:not([data-contrast="high"])
+    [role="radiogroup"].inline-flex.rounded-full.bg-canvas
+    > [aria-checked="true"]:focus-visible {
+    box-shadow:
+      var(--shadow-focus),
+      0 0 0 0.5px rgb(0 0 0 / 0.08),
+      0 1px 2px rgb(0 0 0 / 0.12);
+  }
+
+  html:root[data-theme="dark"]:not([data-contrast="high"]) [role="radiogroup"].inline-flex.rounded-full.bg-canvas {
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  html:root[data-theme="dark"]:not([data-contrast="high"])
+    [role="radiogroup"].inline-flex.rounded-full.bg-canvas
+    > [aria-checked="true"] {
+    background: #636366;
+  }
+}

@@ -83,7 +83,7 @@ function ServerFields({
   const { t } = useT();
   return (
     <fieldset className="flex flex-col gap-3 rounded-2xl border border-hairline p-4">
-      <legend className="px-1 text-[13px] font-bold">{label}</legend>
+      <legend className="px-1 text-[13px] font-semibold">{label}</legend>
       <div className="grid grid-cols-[1fr_96px] gap-3">
         <Field label={t("account.host")}>
           {(id) => (
@@ -380,7 +380,7 @@ export function AccountSetup({ preset, onDone, footer, onDirtyChange }: AccountS
       ) : (
         <div className="flex flex-col gap-2 rounded-2xl bg-canvas px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
           <div className="min-w-0">
-            <p className="truncate text-[14px] font-bold">{email}</p>
+            <p className="truncate text-[14px] font-semibold">{email}</p>
             <p className="flex items-center gap-1.5 text-[12.5px] text-muted">
               {settings.source === "guess" ? (
                 <Icon icon={MAIL.info} size="xs" className="shrink-0" />
