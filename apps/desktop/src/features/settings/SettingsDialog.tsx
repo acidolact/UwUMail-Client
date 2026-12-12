@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Button, Icon, IconButton, type IconProps, ICONS, Segmented, Select, Toggle, Wordmark } from "@uwusuite/design";
+import { Button, Icon, IconButton, type IconProps, ICONS, Segmented, Select, Toggle } from "@uwusuite/design";
 import { AssistantSettings } from "../assist/settings/AssistantSettings";
 import { LabelsSettings } from "../labels/LabelsSettings";
 import { useAssistScopes } from "../assist/useAssist";
@@ -11,7 +11,7 @@ import { mobile, nativeAndroid, nativeIos, nativeMobile } from "@/backend/mobile
 import type { Account, Protocol } from "@/backend/types";
 import { ConfirmDiscardDialog } from "@/components/ui/ConfirmDiscardDialog";
 import { Dialog } from "@/components/ui/Dialog";
-import { LogoSymbol } from "@/components/ui/Logo";
+import { BrandName, LogoSymbol } from "@/components/ui/Logo";
 import { i18n, useT } from "@/i18n";
 import { useIsPhone } from "@/lib/device";
 import { openLinkNow } from "@/state/links";
@@ -720,7 +720,7 @@ function About() {
       <LogoSymbol className="h-20 w-auto" title="UwUMail" />
       <div>
         <p className="text-[20px]">
-          <Wordmark product="Mail" className="uwu-brand" />
+          <BrandName />
         </p>
         <p className="text-[13px] text-muted">{t("settings.version", { version: pkg.version })}</p>
       </div>
