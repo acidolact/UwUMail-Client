@@ -27,6 +27,18 @@ describe("controls.css", () => {
     expect(css).toContain('html:root:not([data-contrast="high"]) :focus-visible {');
   });
 
+  it("keeps the ring on a chosen segment that has the keyboard focus, above its own shadow", () => {
+    const rule = css.slice(css.indexOf('> [aria-checked="true"]:focus-visible {'));
+    expect(rule.length).toBeGreaterThan(0);
+    const body = rule.slice(0, rule.indexOf("}"));
+    expect(body).toContain("var(--shadow-focus),");
+    expect(body).toContain("0 1px 2px rgb(0 0 0 / 0.12)");
+    // It sits after the rule that gives the chosen segment its shadow, so it is the last word.
+    expect(css.indexOf('> [aria-checked="true"]:focus-visible {')).toBeGreaterThan(
+      css.indexOf('> [aria-checked="true"] {'),
+    );
+  });
+
   it("sizes segments 24 px with a 7 px radius and buttons 24 px with a 6 px radius, from 700 px up", () => {
     expect(css).toContain("@media (min-width: 700px) {");
     expect(css).toContain("border-radius: 7px;");

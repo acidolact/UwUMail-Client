@@ -80,6 +80,15 @@
       0 1px 2px rgb(0 0 0 / 0.12);
   }
 
+  html:root:not([data-contrast="high"])
+    [role="radiogroup"].inline-flex.rounded-full.bg-canvas
+    > [aria-checked="true"]:focus-visible {
+    box-shadow:
+      var(--shadow-focus),
+      0 0 0 0.5px rgb(0 0 0 / 0.08),
+      0 1px 2px rgb(0 0 0 / 0.12);
+  }
+
   html:root[data-theme="dark"]:not([data-contrast="high"]) [role="radiogroup"].inline-flex.rounded-full.bg-canvas {
     background: rgb(255 255 255 / 0.12);
   }
