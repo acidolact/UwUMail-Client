@@ -10,6 +10,7 @@
 @import "./cyrillic.css";
 @import "./accents.css";
 @import "./ios-motion.css";
+@import "./mac-motion.css";
 @import "../components/nyu/nyu.css";
 @import "./type.css";
 

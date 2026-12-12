@@ -2,7 +2,7 @@ import { type IconProps, ICONS } from "@uwusuite/design";
 import { backend } from "@/backend/backend";
 import { playNyu } from "@/components/nyu/cameo";
 import { i18n } from "@/i18n";
-import { leaveThread, queryKeys, trashMail } from "@/lib/queries";
+import { leaveThread, queryKeys, trashMail, trashThreads } from "@/lib/queries";
 import { WORKSPACES } from "@/lib/workspaces";
 import { useLeaving } from "@/state/leaving";
 import { layoutChoice, useSettings } from "@/state/settings";
@@ -58,6 +58,10 @@ export function buildCommands(
   };
   const latest = (thread: ThreadDetail) => thread.messages[thread.messages.length - 1]!;
   const ids = (thread: ThreadDetail) => thread.messages.map((m) => m.id);
+  // In the trash this deletes for good, after Nyu asked.
+  const trashOpen = withThread(async (thread) => {
+    await trashMail(client, thread.thread.id, thread.messages, () => leaveThread(thread.thread.id));
+  });
 
   return [
     {
@@ -117,10 +121,25 @@ export function buildCommands(
       icon: MAIL.trash,
       keys: ["#", "Delete"],
       needsThread: true,
-      // In the trash this deletes for good, after Nyu asked.
-      run: withThread(async (thread) => {
-        await trashMail(client, thread.thread.id, thread.messages, () => leaveThread(thread.thread.id));
-      }),
+      // The ticked conversations go together, open or not; with none ticked, the open one goes.
+      run: () => {
+        const { checkedThreadIds } = useUi.getState();
+        if (checkedThreadIds.length === 0) return trashOpen();
+        const threadIds = [...checkedThreadIds];
+        const { conversations } = useSettings.getState();
+        void trashThreads(client, threadIds, async () => {
+          const details = await Promise.all(
+            threadIds.map((id) =>
+              client.fetchQuery({
+                queryKey: [...queryKeys.thread, id, conversations],
+                queryFn: () => backend().getThread(id, conversations),
+                staleTime: 30_000,
+              }),
+            ),
+          );
+          return details.flatMap((detail) => detail.messages);
+        });
+      },
     },
     {
       id: "move",
