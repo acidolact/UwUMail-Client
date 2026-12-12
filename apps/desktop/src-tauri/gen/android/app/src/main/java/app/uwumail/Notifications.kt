@@ -24,7 +24,7 @@ object Notifications {
     const val CHANNEL_WATCH = "watch"
     const val WATCH_ID = 1
     private const val TAG_MAIL = "mail"
-    private const val PINK = 0xFFFF4D8D.toInt()
+    private const val ACCENT = 0xFF0A60E0.toInt()
     /** A sign-in code notification goes away after this at the latest, earlier when the code expires. */
     private const val CODE_TIMEOUT_MS = 15L * 60 * 1000
 
@@ -96,7 +96,7 @@ object Notifications {
     private fun lockedCodeVersion(context: Context, title: String, lockedBody: String): Notification =
         NotificationCompat.Builder(context, CHANNEL_MAIL)
             .setSmallIcon(R.drawable.ic_stat_nyu)
-            .setColor(PINK)
+            .setColor(ACCENT)
             .setContentTitle(title)
             .setContentText(lockedBody)
             .build()
@@ -105,7 +105,7 @@ object Notifications {
     private fun lockScreenVersion(context: Context, text: Context): Notification =
         NotificationCompat.Builder(context, CHANNEL_MAIL)
             .setSmallIcon(R.drawable.ic_stat_nyu)
-            .setColor(PINK)
+            .setColor(ACCENT)
             .setContentTitle(text.getString(R.string.hidden_mail_title))
             .setContentText(text.getString(R.string.hidden_mail_text))
             .build()
@@ -137,7 +137,7 @@ object Notifications {
         if (inGroup.size > 1) {
             val summary = NotificationCompat.Builder(context, CHANNEL_MAIL)
                 .setSmallIcon(R.drawable.ic_stat_nyu)
-                .setColor(PINK)
+                .setColor(ACCENT)
                 .setContentTitle(text.resources.getQuantityString(R.plurals.new_mail, inGroup.size, inGroup.size))
                 .setSubText(account)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
@@ -180,7 +180,7 @@ object Notifications {
             .build()
         val builder = NotificationCompat.Builder(context, CHANNEL_MAIL)
             .setSmallIcon(R.drawable.ic_stat_nyu)
-            .setColor(PINK)
+            .setColor(ACCENT)
             .setSubText(account)
             .setCategory(NotificationCompat.CATEGORY_EMAIL)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
@@ -347,7 +347,7 @@ object Notifications {
         val playful = Prefs.playful(context)
         return NotificationCompat.Builder(context, CHANNEL_WATCH)
             .setSmallIcon(R.drawable.ic_stat_nyu)
-            .setColor(PINK)
+            .setColor(ACCENT)
             .setContentTitle(text.getString(if (playful) R.string.watch_title_playful else R.string.watch_title_neutral))
             .setContentText(text.getString(R.string.watch_text))
             .setOngoing(true)

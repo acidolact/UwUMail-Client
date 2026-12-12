@@ -1,7 +1,7 @@
 /*
  * The accent colours of Settings -> Appearance (lib/accent.ts), on <html data-accent="...">. The
  * names stay @uwusuite/design's --uwu-pink*, so every component of the package and of the app
- * follows. Pink has no rules here: it is the package's own. src/lib/accent.test.ts computes the
+ * follows. src/lib/accent.test.ts computes the
  * contrast of every pair in all four looks.
  *
  * Every accent sets the same variables for light, dark, high contrast light and high contrast
