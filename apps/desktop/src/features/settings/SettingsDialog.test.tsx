@@ -59,6 +59,10 @@ describe("settings window", () => {
     renderDialog();
     const nav = await screen.findByRole("navigation", { name: "Settings" });
     expect(nav.className).toContain("border-b");
+    // A long name (Masked addresses, Profile picture) wraps to two lines instead of being cut off.
+    const name = nav.querySelector("button span")!;
+    expect(name.className).toContain("line-clamp-2");
+    expect(name.className).not.toContain("truncate");
     const pane = nav.nextElementSibling as HTMLElement;
     expect(pane.className).toContain("overflow-y-auto");
     expect(pane.className).toContain("min-h-0");

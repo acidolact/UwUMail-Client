@@ -846,7 +846,7 @@ export function SettingsDialog() {
                 )}
               >
                 <Icon icon={Glyph} size="md" className="size-[22px]!" />
-                <span className="max-w-full truncate">{t(`settings.${id}`)}</span>
+                <span className="line-clamp-2 max-w-full text-center break-words">{t(`settings.${id}`)}</span>
               </button>
             ))}
           </nav>
