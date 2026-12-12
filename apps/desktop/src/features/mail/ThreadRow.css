@@ -1,0 +1,67 @@
+/*
+ * The row of the mail list. Colours of the states live here because one of them depends on where the
+ * focus is: the open row is filled with the accent while the list has the focus, and grey otherwise.
+ * Texts of the row take their colour from the classes `row-sub` (grey) and `row-flag`; the rest inherits.
+ */
+.thread-row {
+  --row-hover: rgb(0 0 0 / 0.05);
+  --row-press: rgb(0 0 0 / 0.09);
+  --row-sel-bg: var(--uwu-pink-solid);
+  --row-sel-ink: var(--uwu-on-pink);
+  --row-sel-sub: rgb(255 255 255 / 0.82);
+  --row-sel-dot: #ffffff;
+  color: var(--uwu-ink);
+}
+
+:root[data-theme="dark"] .thread-row {
+  --row-hover: rgb(255 255 255 / 0.07);
+  --row-press: rgb(255 255 255 / 0.12);
+}
+
+[data-thread-list]:not(:focus-within) .thread-row {
+  --row-sel-bg: rgb(0 0 0 / 0.09);
+  --row-sel-ink: var(--uwu-ink);
+  --row-sel-sub: var(--uwu-muted);
+  --row-sel-dot: var(--uwu-pink-solid);
+}
+
+:root[data-theme="dark"] [data-thread-list]:not(:focus-within) .thread-row {
+  --row-sel-bg: rgb(255 255 255 / 0.12);
+}
+
+.thread-row:not([data-state]):hover {
+  background-color: var(--row-hover);
+}
+
+.thread-row:not([data-state]):active {
+  background-color: var(--row-press);
+}
+
+.thread-row[data-state="selected"] {
+  background-color: var(--row-sel-bg);
+  color: var(--row-sel-ink);
+}
+
+.thread-row .row-sub {
+  color: var(--uwu-muted);
+}
+
+.thread-row[data-state="selected"] .row-sub {
+  color: var(--row-sel-sub);
+}
+
+.thread-row .row-dot {
+  background-color: var(--uwu-pink-solid);
+}
+
+.thread-row[data-state="selected"] .row-dot {
+  background-color: var(--row-sel-dot);
+}
+
+.thread-row .row-flag {
+  color: var(--uwu-warning);
+}
+
+.thread-row[data-state="selected"] .row-flag {
+  color: var(--row-sel-ink);
+}

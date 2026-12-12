@@ -72,13 +72,9 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
   if (!threadId) {
     return (
       <section className={clsx("flex h-full items-center justify-center bg-canvas", className)}>
-        <EmptyState
-          art={<NyuScene name="pick" />}
-          compact={variant === "pro"}
-          title={t("reader.empty.title")}
-          body={t("reader.empty.body")}
-          className="t-empty"
-        />
+        <div className="t-empty text-faint">
+          <p>{t("reader.empty.title")}</p>
+        </div>
       </section>
     );
   }
@@ -237,6 +233,9 @@ export function ThreadReader({ variant, className }: ThreadReaderProps) {
               accounts={accounts}
               collapsed={!expanded.has(message.id)}
               onExpand={() => expand([message.id])}
+              onTrash={
+                readOnly ? undefined : () => void actions.trash(data.thread.id, all, () => closeThread(data.thread.id))
+              }
             />
           ))}
         </div>

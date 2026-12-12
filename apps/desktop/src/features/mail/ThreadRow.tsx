@@ -12,6 +12,7 @@ import type { VerificationCode } from "../verification/types";
 import { SubjectCodeChip } from "../verification/VerificationCodeBar";
 import { formatSnoozeTime } from "./snooze";
 import { endThreadDrag, startThreadDrag } from "./threadDrag";
+import "./ThreadRow.css";
 
 interface ThreadRowProps {
   thread: ThreadSummary;
@@ -35,6 +36,8 @@ interface ThreadRowProps {
   onContextMenu?: (event: React.MouseEvent) => void;
   /** A working sign-in code in the conversation: marked before the subject. */
   code?: VerificationCode;
+  /** The phone list: the sender's picture before the text (its selection circle sits on it) and the card's quick actions. */
+  showAvatar?: boolean;
 }
 
 function QuickAction({
@@ -84,6 +87,7 @@ export function ThreadRow({
   snoozedUntil,
   onContextMenu,
   code,
+  showAvatar = false,
 }: ThreadRowProps) {
   const { t, i18n } = useT();
   const compact = density === "compact";
@@ -102,12 +106,15 @@ export function ThreadRow({
   const readOnly = thread.accountIds.length > 0 && thread.accountIds.every((id) => isReadOnly(accounts, id));
   const subject = thread.subject || t("reader.noSubject");
   // The open row is filled with the accent and its text turns white, like the selected row in Mail.
+  // When the focus is outside the list, ThreadRow.css turns the fill grey.
   const sel = selected && !checked;
-  const onSel = "text-on-pink";
 
   return (
     <div
       data-thread-id={thread.id}
+      data-state={sel ? "selected" : checked ? "checked" : undefined}
+      // Focusable by mouse, so that a click in WebKit puts the focus inside the list (:focus-within in ThreadRow.css).
+      tabIndex={-1}
       onContextMenu={onContextMenu}
       draggable={dragIds !== undefined}
       onDragStart={(event) => {
@@ -116,21 +123,17 @@ export function ThreadRow({
       }}
       onDragEnd={endThreadDrag}
       className={clsx(
-        "group relative mx-1.5 flex rounded-md text-left transition-colors",
-        "after:pointer-events-none after:absolute after:right-0 after:bottom-0 after:h-px after:bg-hairline",
-        compact
-          ? "gap-2.5 py-2 pr-3 pl-1 after:left-[62px]"
-          : clsx("gap-3 py-3 pr-3 pl-1", variant === "pro" ? "after:left-[74px]" : "after:left-[78px]"),
-        sel
-          ? "bg-pink-solid text-on-pink after:hidden"
-          : checked
-            ? "bg-pink-tint after:hidden"
-            : "hover:bg-pink-tint/45 active:bg-pink-tint",
-        !sel && "hover:after:opacity-0",
-        checked && "ring-1 ring-pink/40",
+        "thread-row group relative mx-1.5 flex rounded-[10px] text-left transition-colors focus:outline-none",
+        "after:pointer-events-none after:absolute after:right-0 after:bottom-0 after:h-[0.5px] after:bg-hairline",
+        showAvatar
+          ? compact
+            ? "gap-2.5 py-2 pr-3 pl-1 after:left-[62px]"
+            : clsx("gap-3 py-3 pr-3 pl-1", variant === "pro" ? "after:left-[74px]" : "after:left-[78px]")
+          : clsx("gap-2 pr-2.5 pl-2 after:left-6", compact ? "py-1.5" : "py-2"),
+        sel ? "after:hidden" : checked ? "bg-pink-tint ring-1 ring-pink/40 after:hidden" : "hover:after:opacity-0",
       )}
     >
-      {/* The whole card opens the thread; the quick actions sit above this button. */}
+      {/* The whole row opens the thread. */}
       <button
         type="button"
         onClick={onSelect}
@@ -142,84 +145,66 @@ export function ThreadRow({
         className="absolute inset-0 rounded-[inherit] focus-visible:shadow-focus focus-visible:outline-none"
       />
 
-      {/* Centered on the picture: 28, 36 or 40 px tall. */}
+      {/* The unread dot: 8px, level with the sender line. */}
       <span
         className={clsx(
-          "pointer-events-none flex w-2.5 shrink-0 justify-center",
-          compact ? "pt-[9px]" : variant === "pro" ? "pt-[13px]" : "pt-[15px]",
+          "pointer-events-none flex shrink-0 justify-center",
+          showAvatar
+            ? clsx("w-2.5", compact ? "pt-[9px]" : variant === "pro" ? "pt-[13px]" : "pt-[15px]")
+            : "w-2 pt-[5px]",
         )}
       >
-        {unread && <span aria-hidden className={clsx("size-2.5 rounded-full", sel ? "bg-on-pink" : "bg-pink")} />}
+        {unread && <span aria-hidden className={clsx("row-dot rounded-full", showAvatar ? "size-2.5" : "size-2")} />}
       </span>
 
-      <span className="pointer-events-none relative flex h-fit shrink-0">
-        <Avatar address={lead} size={compact ? "sm" : variant === "pro" ? "list" : "md"} />
-        {checked && (
-          <span className="absolute inset-0 grid place-items-center rounded-full bg-pink-solid text-on-pink">
-            <MailIcon name="check" size={16} />
-          </span>
-        )}
-      </span>
+      {showAvatar && (
+        <span className="pointer-events-none relative flex h-fit shrink-0">
+          <Avatar address={lead} size={compact ? "sm" : variant === "pro" ? "list" : "md"} />
+          {checked && (
+            <span className="absolute inset-0 grid place-items-center rounded-full bg-pink-solid text-on-pink">
+              <MailIcon name="check" size={16} />
+            </span>
+          )}
+        </span>
+      )}
 
-      <span className={clsx("pointer-events-none flex min-w-0 flex-1 flex-col", compact ? "gap-0" : "gap-0.5")}>
+      <span className="pointer-events-none flex min-w-0 flex-1 flex-col gap-px">
         <span className="flex items-baseline gap-2">
-          <span
-            className={clsx(
-              "min-w-0 flex-1 truncate",
-              sel ? onSel : "text-ink",
-              compact ? "t-secondary t-w-700" : "t-strong",
-            )}
-          >
+          <span className="t-strong min-w-0 flex-1 truncate">
             {thread.hasDraft && (
-              <span className={clsx("t-w-600 mr-1.5", sel ? onSel : "text-danger-ink")}>
+              <span className={clsx("t-w-600 mr-1.5", !sel && "text-danger-ink")}>
                 {t("reader.draft")}
                 {names && ","}
               </span>
             )}
             {names}
-            {thread.messageCount > 1 && (
-              <span className={clsx("t-caption t-nums ml-1.5", sel ? onSel : "text-muted")}>{thread.messageCount}</span>
-            )}
+            {thread.messageCount > 1 && <span className="t-caption t-nums row-sub ml-1.5">{thread.messageCount}</span>}
           </span>
-          <span className="flex shrink-0 items-center gap-1.5 self-center transition-opacity group-hover:opacity-0">
-            {thread.hasAttachments && <MailIcon name="paperclip" size={12} className={sel ? onSel : "text-muted"} />}
-            {thread.flagged && (
-              <MailIcon
-                name="flag"
-                size={12}
-                className={sel ? "fill-current text-on-pink" : "fill-warning text-warning"}
-              />
+          <span
+            className={clsx(
+              "t-secondary t-nums shrink-0",
+              !sel && snoozedUntil ? "text-pink-ink" : "row-sub",
+              showAvatar && "transition-opacity group-hover:opacity-0",
             )}
-            {snoozedUntil && <MailIcon name="bell" size={12} className={sel ? onSel : "text-pink-ink"} />}
-            <span className={clsx("t-secondary t-nums", sel ? onSel : snoozedUntil ? "text-pink-ink" : "text-muted")}>
-              {date}
-            </span>
-            <MailIcon name="chevR" size={12} className={clsx("-ml-0.5", sel ? onSel : "text-faint")} />
+          >
+            {date}
           </span>
         </span>
 
-        {compact ? (
-          <span className="t-secondary flex min-w-0 items-center gap-1.5">
-            {code && <SubjectCodeChip code={code} />}
-            <span className="min-w-0 truncate">
-              <span className={clsx(sel ? onSel : "text-ink", unread && "t-w-600")}>{subject}</span>
-              <span className={sel ? onSel : "text-muted"}> · {thread.snippet}</span>
-            </span>
+        <span className="flex items-center gap-1.5">
+          {code && <SubjectCodeChip code={code} />}
+          <span className="t-secondary min-w-0 flex-1 truncate">{subject}</span>
+          <span className="row-sub flex shrink-0 items-center gap-1">
+            {snoozedUntil && <MailIcon name="bell" size={12} className={clsx(!sel && "text-pink-ink")} />}
+            {thread.hasAttachments && <MailIcon name="paperclip" size={12} />}
+            {thread.flagged && <MailIcon name="flag" size={12} className="row-flag fill-current" />}
           </span>
-        ) : (
-          <>
-            <span className="flex min-w-0 items-center gap-1.5">
-              {code && <SubjectCodeChip code={code} />}
-              <span className={clsx("t-secondary min-w-0 truncate", sel ? onSel : "text-ink", unread && "t-w-600")}>
-                {subject}
-              </span>
-            </span>
-            <span className={clsx("t-secondary line-clamp-2", sel ? onSel : "text-muted")}>{thread.snippet}</span>
-          </>
-        )}
+        </span>
+
+        <span className={clsx("t-secondary row-sub", compact ? "line-clamp-1" : "line-clamp-2")}>{thread.snippet}</span>
       </span>
 
-      {!readOnly && (
+      {showAvatar && !readOnly && (
         <span
           className={clsx(
             "absolute right-2 hidden -translate-y-1/2 items-center gap-0.5 rounded-md border border-hairline bg-surface p-0.5 group-hover:flex",

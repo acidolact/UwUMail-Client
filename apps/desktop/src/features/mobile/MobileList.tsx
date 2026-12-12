@@ -374,6 +374,7 @@ export function MobileList({
                         thread={thread}
                         variant={layout}
                         density={density}
+                        showAvatar
                         selected={isSelected}
                         accounts={accounts}
                         showAccount={showAccount}
