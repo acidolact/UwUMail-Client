@@ -4,7 +4,7 @@ import { useT } from "@/i18n";
 import { useCalendarsAvailable } from "../calendar/useCalendarData";
 import { useEventSearch } from "../dates/search";
 import { hasOwnPictures } from "../dates/useMailEvents";
-import { EstimateLabel, type EstimateRequest } from "./estimate";
+import { EstimateLabel, EstimateTip, type EstimateRequest } from "./estimate";
 import { LabelSuggestCard } from "./LabelSuggestCard";
 import { mailKey, threadKey, useAssistReader } from "./readerState";
 import { SpamCheckCard } from "./SpamCheckCard";
@@ -269,16 +269,47 @@ export function ThreadSummary({ threadId, count }: { threadId: string; count: nu
   return <SummaryCard kind="thread" id={threadId} count={count} />;
 }
 
-/** One mail's summary, spam check and label suggestions, above its text, while they are asked for. */
-export function MessageAssistCards({ message, inJunk }: { message: Message; inJunk: boolean }) {
+/**
+ * The folded "Summary" row above a mail's text. Nothing is asked of the model until it is opened;
+ * what that costs shows while the row is hovered or held.
+ */
+function SummaryRow({ message, onOpen }: { message: Message; onOpen: () => void }) {
+  const { t, i18n } = useT();
+  return (
+    <EstimateTip request={summaryEstimate(message, "mail", i18n.language)} className="w-full">
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex min-h-11 w-full items-center gap-2 rounded-[10px] bg-[var(--uwu-fill)] px-3 text-left text-[15px] focus-visible:shadow-focus focus-visible:outline-none min-[700px]:min-h-9 min-[700px]:text-[13px]"
+      >
+        <Icon icon={MAIL.summary} className="shrink-0 text-pink" />
+        <span className="shrink-0 font-semibold">{t("assist.summary.mail")}</span>
+        <span className="min-w-0 flex-1 truncate text-muted">{t("assist.summary.rowHint")}</span>
+        <Icon icon={MAIL.chevD} size="xs" className="shrink-0 text-faint" />
+      </button>
+    </EstimateTip>
+  );
+}
+
+/** The spam check of one mail, a strip above its header, while it is asked for. */
+export function MessageSpamStrip({ message, inJunk }: { message: Message; inJunk: boolean }) {
+  const shown = useAssistReader((s) => s.spamChecks[message.id] === true);
+  if (!shown) return null;
+  return <SpamCheckCard message={message} inJunk={inJunk} />;
+}
+
+/** One mail's summary (or its folded row) and label suggestions, above its text. */
+export function MessageAssistCards({ message }: { message: Message }) {
+  const can = useReaderAssist(true);
+  const showSummary = useAssistReader((s) => s.showSummary);
   const summary = useAssistReader((s) => s.summaries[mailKey(message.id)] === true);
-  const spamCheck = useAssistReader((s) => s.spamChecks[message.id] === true);
   const labels = useAssistReader((s) => s.labelChecks[message.id] === true);
-  if (!summary && !spamCheck && !labels) return null;
+  const folded = can.summarize && !summary && !message.flags.draft;
+  if (!summary && !folded && !labels) return null;
   return (
     <>
       {summary && <SummaryCard kind="mail" id={message.id} />}
-      {spamCheck && <SpamCheckCard message={message} inJunk={inJunk} />}
+      {folded && <SummaryRow message={message} onOpen={() => showSummary(mailKey(message.id))} />}
       {labels && <LabelSuggestCard message={message} />}
     </>
   );

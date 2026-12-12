@@ -20,7 +20,7 @@ import { toast } from "@/state/toasts";
 import { AttachmentTiles } from "../attachments/AttachmentTiles";
 import { MessageLabels } from "../assist/LabelChips";
 import { MailInvitationCard } from "../calendar/Invitation";
-import { MessageAssistCards, useMessageAssistItems } from "../assist/ReaderAssist";
+import { MessageAssistCards, MessageSpamStrip, useMessageAssistItems } from "../assist/ReaderAssist";
 import { AssistForAccount } from "../assist/useAssist";
 import { contactWithEmail, draftFromSender } from "../contacts/format";
 import { startNewContact, useContactsUi } from "../contacts/state";
@@ -260,6 +260,7 @@ export function MessageView({ message, accounts, collapsed, onExpand, onTrash }:
   return (
     <AssistForAccount accountId={message.accountId}>
       <article className="flex animate-fade flex-col gap-3 rounded-none border-b border-hairline bg-surface px-6 py-4 phone:border-t phone:border-b-0 phone:px-4 phone:py-3">
+        <MessageSpamStrip message={message} inJunk={inJunk} />
         <header className="group/msg relative flex items-start gap-3">
           <Avatar address={message.from} />
           <div className="flex min-w-0 flex-1 flex-wrap items-start gap-x-3 gap-y-1">
@@ -364,7 +365,7 @@ export function MessageView({ message, accounts, collapsed, onExpand, onTrash }:
         {showDetails && <AddressDetails id={detailsId} message={message} />}
 
         {!message.flags.draft && <MessageLabels message={message} canEdit />}
-        <MessageAssistCards message={message} inJunk={inJunk} />
+        <MessageAssistCards message={message} />
 
         {message.hasRemoteContent && !allowRemote && (
           <RemoteImagesBanner email={message.from.email} onLoad={() => setLoadRemote(true)} />

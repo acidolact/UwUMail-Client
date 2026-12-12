@@ -1,7 +1,7 @@
-import { Button } from "@uwusuite/design";
+import { Button, Icon } from "@uwusuite/design";
 import type { AssistFeature } from "@/backend/types";
-import { NyuScene } from "@/components/nyu/scenes";
 import { Dialog } from "@/components/ui/Dialog";
+import { MAIL } from "@/components/ui/MailIcon";
 import { useT } from "@/i18n";
 import { answerAiConsent, useAiConsent } from "@/state/aiConsent";
 
@@ -42,8 +42,13 @@ export function AiConsentQuestion() {
     <Dialog open={pending !== null} onClose={notNow} width="sm">
       {pending && (
         <div className="flex flex-col gap-3 px-6 pt-2 pb-6">
-          <NyuScene name="search" className="w-36 self-center" />
-          <h2 className="text-center text-[18px] font-extrabold text-balance">
+          <span
+            data-testid="ai-consent-icon"
+            className="mx-auto grid size-[52px] place-items-center rounded-[13px] bg-[var(--uwu-fill)] text-pink"
+          >
+            <Icon icon={MAIL.summary} size="lg" />
+          </span>
+          <h2 className="text-center text-[17px] font-bold text-balance">
             {t("assist.consent.title", { name: pending.destination.name })}
           </h2>
           <p className="text-[13px]">
@@ -52,7 +57,7 @@ export function AiConsentQuestion() {
               host: pending.destination.host,
             })}
           </p>
-          <div className="rounded-2xl bg-canvas px-3.5 py-2.5">
+          <div className="rounded-[10px] bg-[var(--uwu-fill)] px-3 py-2">
             <p className="text-[12.5px] font-semibold">{t("assist.consent.sentTitle")}</p>
             <ul className="mt-1 list-disc pl-5 text-[12.5px] text-muted">
               {sentItems(pending.features).map((item) => (
@@ -65,7 +70,7 @@ export function AiConsentQuestion() {
             {t(server ? "assist.consent.termsServer" : "assist.consent.terms", { name: pending.destination.name })}
           </p>
           <p className="text-[12.5px] text-muted">{t("assist.consent.revoke")}</p>
-          <div className="flex flex-wrap justify-center gap-2 pt-1">
+          <div className="flex flex-wrap justify-end gap-2 pt-1">
             <Button variant="ghost" autoFocus onClick={notNow}>
               {t("assist.consent.notNow")}
             </Button>

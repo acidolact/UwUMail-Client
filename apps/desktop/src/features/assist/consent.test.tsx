@@ -70,6 +70,17 @@ describe("asking before mail goes to an AI provider", () => {
     expect(call).toHaveBeenCalledTimes(2);
   });
 
+  it("is a plain sheet with an icon tile and its buttons on the right", async () => {
+    renderQuestion();
+    const result = withAiConsent(["summarize"], summarizeCall());
+    const tile = await screen.findByTestId("ai-consent-icon");
+    expect(tile.className).toContain("bg-[var(--uwu-fill)]");
+    const allow = screen.getByRole("button", { name: "Allow" });
+    expect(allow.parentElement!.className).toContain("justify-end");
+    fireEvent.click(screen.getByRole("button", { name: "Not now" }));
+    await expect(result).rejects.toMatchObject({ type: "consentRequired" });
+  });
+
   it("sends nothing on “Not now”, and an automatic call doesn't ask again", async () => {
     renderQuestion();
     const call = summarizeCall();

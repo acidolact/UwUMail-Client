@@ -66,7 +66,7 @@ export function SummaryCard({ kind, id, count }: SummaryCardProps) {
   return (
     <section
       aria-label={kind === "mail" ? t("assist.summary.mail") : t("assist.summary.thread")}
-      className="flex animate-fade flex-col rounded-[18px] border border-pink/25 bg-gradient-to-br from-pink-tint/60 to-surface px-4 py-3"
+      className="flex animate-fade flex-col rounded-[10px] bg-[var(--uwu-fill)] px-3 py-1.5 text-[15px] min-[700px]:text-[13px]"
     >
       <header className="flex items-center gap-2">
         <button
@@ -77,13 +77,13 @@ export function SummaryCard({ kind, id, count }: SummaryCardProps) {
           className="flex min-w-0 flex-1 items-center gap-2 rounded-lg text-left focus-visible:shadow-focus focus-visible:outline-none"
         >
           <Icon icon={MAIL.summary} className="shrink-0 text-pink" />
-          <span className="truncate text-[13.5px] font-bold">
+          <span className="truncate font-semibold">
             {kind === "mail" ? t("assist.summary.mail") : t("assist.summary.threadCount", { count: count ?? 0 })}
           </span>
           <Icon icon={MAIL.chevD} className={clsx("shrink-0 text-muted transition-transform", !open && "-rotate-90")} />
         </button>
         {used && (
-          <span className="hidden min-w-0 truncate text-[11.5px] font-semibold text-muted sm:inline">
+          <span className="hidden min-w-0 truncate text-[11px] text-faint min-[700px]:inline">
             {providerLabel(used)}
           </span>
         )}
@@ -95,14 +95,14 @@ export function SummaryCard({ kind, id, count }: SummaryCardProps) {
         <IconButton icon={MAIL.xmark} size="sm" label={t("assist.summary.close")} onClick={() => hide(key)} />
       </header>
       {open && (
-        <div id={bodyId} role="status" aria-live="polite" aria-busy={working} className="selectable pt-2 text-[13.5px]">
+        <div id={bodyId} role="status" aria-live="polite" aria-busy={working} className="selectable pt-1 pb-1.5 pl-6">
           {!text && working && <Thinking />}
           {lead.length > 0 && <p className="leading-relaxed">{lead.join(" ")}</p>}
           {points.length > 0 && (
             <ul className="mt-1.5 flex flex-col gap-1 pl-1">
               {points.map((point, index) => (
                 <li key={index} className="flex gap-2 leading-snug">
-                  <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-pink" aria-hidden />
+                  <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-faint" aria-hidden />
                   <span className="min-w-0">{point}</span>
                 </li>
               ))}
@@ -122,7 +122,7 @@ export function SummaryCard({ kind, id, count }: SummaryCardProps) {
               </Button>
             </div>
           )}
-          {used && <p className="pt-2 text-[11.5px] text-muted sm:hidden">{providerLabel(used)}</p>}
+          {used && <p className="pt-2 text-[11px] text-faint min-[700px]:hidden">{providerLabel(used)}</p>}
         </div>
       )}
     </section>

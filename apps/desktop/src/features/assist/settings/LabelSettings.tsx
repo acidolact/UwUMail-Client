@@ -472,13 +472,9 @@ function LabelEditor({
   };
 
   return (
-    <form
-      onSubmit={submit}
-      noValidate
-      className="flex flex-col gap-3 rounded-2xl border border-pink/30 bg-pink-tint/20 px-4 py-3.5"
-    >
-      <p className="flex items-center gap-1.5 text-[13.5px] font-bold">
-        <Icon icon={MAIL.tag} className="text-pink" />
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3 rounded-[10px] bg-[var(--uwu-fill)] px-4 py-3.5">
+      <p className="flex items-center gap-1.5 text-[13.5px] font-semibold">
+        <Icon icon={MAIL.tag} className="text-muted" />
         {label ? t("assist.labels.editTitle", { name: label.name }) : t("assist.labels.newTitle")}
       </p>
       <Field label={t("assist.labels.name")} error={problemText("name")}>

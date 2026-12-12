@@ -277,11 +277,11 @@ export function ComposeAssistPanel({
         }
         if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) event.stopPropagation();
       }}
-      className="mx-3 mb-2 flex max-h-[48%] min-h-0 shrink-0 animate-fade flex-col overflow-hidden rounded-2xl border border-pink/30 bg-pink-tint/35 shadow-[0_4px_18px_color-mix(in_srgb,var(--uwu-pink-solid)_8%,transparent)]"
+      className="mx-3 mb-2 flex max-h-[48%] min-h-0 shrink-0 animate-fade flex-col overflow-hidden rounded-[10px] bg-[var(--uwu-fill)]"
     >
       <header className="flex items-center gap-2 px-3.5 pt-2.5 pb-1.5">
         <Icon icon={MAIL.summary} className="shrink-0 text-pink" />
-        <h3 className="min-w-0 truncate text-[13.5px] font-bold">{title}</h3>
+        <h3 className="min-w-0 truncate font-semibold">{title}</h3>
         {used && (
           <span
             className="ml-auto min-w-0 truncate rounded-full bg-surface/80 px-2 py-0.5 text-[11.5px] font-semibold text-muted"
@@ -510,7 +510,7 @@ export function Thinking() {
       {[0, 1, 2].map((dot) => (
         <span
           key={dot}
-          className="size-1.5 animate-pulse rounded-full bg-pink"
+          className="size-1.5 animate-pulse rounded-full bg-faint"
           style={{ animationDelay: `${dot * 180}ms` }}
         />
       ))}
@@ -527,6 +527,6 @@ export function Thinking() {
 /** Where the text grows while the model writes. */
 export function Caret() {
   return (
-    <span className="ml-0.5 inline-block h-[1.05em] w-[2px] animate-pulse bg-pink align-text-bottom" aria-hidden />
+    <span className="ml-0.5 inline-block h-[1.05em] w-[2px] animate-pulse bg-faint align-text-bottom" aria-hidden />
   );
 }

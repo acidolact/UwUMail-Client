@@ -13,12 +13,13 @@ import { authTone, certainty, percent, scoreShare, useAssistReader, type SignalT
 import { assistErrorDetail, assistErrorText, isAbort, providerLabel } from "./useAssist";
 import { MAIL } from "@/components/ui/MailIcon";
 
-const VERDICT_LOOK: Record<AssistVerdict, { icon: IconProps["icon"]; className: string; bar: string }> = {
-  legitimate: { icon: ICONS.notSpam, className: "bg-success-tint text-success-ink", bar: "bg-success" },
-  suspicious: { icon: MAIL.shield, className: "bg-warning-tint text-warning-ink", bar: "bg-warning" },
-  spam: { icon: MAIL.junk, className: "bg-danger-tint text-danger-ink", bar: "bg-danger" },
-  phishing: { icon: MAIL.junk, className: "bg-danger text-white", bar: "bg-danger" },
-};
+const VERDICT_LOOK: Record<AssistVerdict, { icon: IconProps["icon"]; strip: string; className: string; bar: string }> =
+  {
+    legitimate: { icon: ICONS.notSpam, strip: "bg-[var(--uwu-fill)]", className: "text-muted", bar: "bg-success" },
+    suspicious: { icon: MAIL.shield, strip: "bg-warning-tint", className: "text-warning-ink", bar: "bg-warning" },
+    spam: { icon: MAIL.junk, strip: "bg-danger-tint", className: "text-danger-ink", bar: "bg-danger" },
+    phishing: { icon: MAIL.junk, strip: "bg-danger-tint", className: "text-danger-ink", bar: "bg-danger" },
+  };
 
 const TONE_LOOK: Record<SignalTone, { icon: IconProps["icon"]; className: string }> = {
   good: { icon: MAIL.checkCircle, className: "text-success-ink" },
@@ -85,13 +86,16 @@ export function SpamCheckCard({ message, inJunk }: SpamCheckCardProps) {
   return (
     <section
       aria-label={t("assist.spam.title")}
-      className="flex animate-fade flex-col gap-3 rounded-[18px] border border-line bg-canvas px-4 py-3"
+      className={clsx(
+        "flex animate-fade flex-col gap-3 rounded-[10px] px-3 py-2.5",
+        saved && !state.working && state.error === null ? VERDICT_LOOK[saved.verdict].strip : "bg-[var(--uwu-fill)]",
+      )}
     >
       <header className="flex items-center gap-2">
-        <Icon icon={MAIL.shield} className="shrink-0 text-pink" />
-        <h3 className="min-w-0 flex-1 truncate text-[13.5px] font-bold">{t("assist.spam.title")}</h3>
+        <Icon icon={MAIL.shield} className="shrink-0 text-muted" />
+        <h3 className="min-w-0 flex-1 truncate font-semibold">{t("assist.spam.title")}</h3>
         {saved && !state.working && (
-          <span className="hidden min-w-0 truncate text-[11.5px] font-semibold text-muted sm:inline">
+          <span className="hidden min-w-0 truncate text-[11px] text-muted min-[700px]:inline">
             {providerLabel(saved)}
           </span>
         )}
@@ -143,7 +147,9 @@ export function SpamCheckCard({ message, inJunk }: SpamCheckCardProps) {
           {t("reader.notSpam")}
         </Button>
       </footer>
-      {saved && !state.working && <p className="-mt-1 text-[11.5px] text-muted sm:hidden">{providerLabel(saved)}</p>}
+      {saved && !state.working && (
+        <p className="-mt-1 text-[11px] text-muted min-[700px]:hidden">{providerLabel(saved)}</p>
+      )}
     </section>
   );
 }
@@ -162,12 +168,7 @@ function Verdict({ result }: { result: AssistSpamCheck }) {
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex flex-wrap items-center gap-3">
-        <span
-          className={clsx(
-            "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13.5px] font-extrabold",
-            look.className,
-          )}
-        >
+        <span className={clsx("inline-flex items-center gap-1.5 text-[13.5px] font-semibold", look.className)}>
           <Icon icon={Glyph} />
           {t(`assist.spam.verdict.${result.verdict}`)}
         </span>
@@ -194,8 +195,8 @@ function Verdict({ result }: { result: AssistSpamCheck }) {
       )}
       {reasons.length > 0 && (
         // The model's own words, kept apart from what the server found: they are not checked facts.
-        <div className="flex flex-col gap-1.5 rounded-xl border border-dashed border-line px-3 py-2">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-muted uppercase">
+        <div className="flex flex-col gap-1.5 rounded-[10px] bg-[var(--uwu-fill)] px-3 py-2">
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
             <Icon icon={MAIL.summary} size="xs" />
             <span>{t("assist.spam.modelWordsTitle")}</span>
           </p>
@@ -244,7 +245,7 @@ function Facts({ facts, language }: { facts: AssistSpamFacts; language: string }
   const good = facts.band === "clean" || facts.band === "leaningClean";
   return (
     <div className="flex flex-col gap-2">
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold tracking-wide text-muted uppercase">
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold text-muted">
         <Icon icon={MAIL.info} size="xs" />
         <span>{t("assist.spam.factsTitle")}</span>
         <span
@@ -298,7 +299,7 @@ function Signals({ result, language }: { result: AssistSpamCheck; language: stri
   const over = share !== null && share >= 1;
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-[11px] font-bold tracking-wide text-muted uppercase">{t("assist.spam.serverTitle")}</p>
+      <p className="text-[11px] font-semibold text-muted">{t("assist.spam.serverTitle")}</p>
       <dl className="grid gap-2 text-[12.5px] sm:grid-cols-2">
         <Signal icon={ICONS.verified} label={t("assist.spam.auth")}>
           {noAuth ? (

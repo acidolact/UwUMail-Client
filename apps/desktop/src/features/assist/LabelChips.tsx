@@ -8,7 +8,7 @@ import { formatLongDate } from "@/lib/format";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queries";
 import { toast } from "@/state/toasts";
-import { chipStyle, labelReason, labelsOff, labelsOn, setByAssistant } from "./labels";
+import { labelReason, labelsOff, labelsOn, setByAssistant } from "./labels";
 import {
   AssistForAccount,
   assistErrorText,
@@ -39,13 +39,16 @@ function useSetKeyword() {
 function Chip({ label, size = "md" }: { label: AssistLabel; size?: "sm" | "md" }) {
   return (
     <span
-      style={chipStyle(label.color)}
       className={clsx(
-        "inline-flex max-w-[12rem] min-w-0 items-center gap-1 rounded-full border font-semibold",
-        !label.color && "border-line bg-canvas text-muted",
-        size === "sm" ? "h-[18px] px-1.5 text-[10.5px]" : "h-6 px-2 text-[11.5px]",
+        "inline-flex max-w-[12rem] min-w-0 items-center gap-1.5 rounded-full bg-[var(--uwu-fill)] text-ink",
+        size === "sm" ? "h-[18px] px-1.5 text-[10.5px]" : "h-[22px] px-2 text-[12px]",
       )}
     >
+      <span
+        className="size-2 shrink-0 rounded-full bg-faint"
+        style={label.color ? { backgroundColor: label.color } : undefined}
+        aria-hidden
+      />
       <span className="truncate">{label.name}</span>
     </span>
   );
@@ -140,7 +143,7 @@ export function MessageLabels({ message, canEdit }: MessageLabelsProps) {
               aria-controls={menu["aria-controls"]}
               title={t("assist.labels.add")}
               aria-label={t("assist.labels.add")}
-              className="inline-flex h-6 items-center gap-1 rounded-full border border-dashed border-line px-2 text-[11.5px] font-semibold text-muted hover:border-pink hover:text-pink-ink focus-visible:shadow-focus focus-visible:outline-none"
+              className="inline-flex h-[22px] items-center gap-1 rounded-full bg-[var(--uwu-fill)] px-2 text-[12px] text-muted hover:bg-[var(--uwu-fill-strong)] hover:text-ink focus-visible:shadow-focus focus-visible:outline-none"
             >
               {on.length === 0 ? <Icon icon={MAIL.tag} size="xs" /> : <Icon icon={MAIL.plus} size="xs" />}
               {on.length === 0 && t("assist.labels.addShort")}
@@ -227,14 +230,14 @@ function LabelChip({
             <Icon
               icon={MAIL.summary}
               size="xs"
-              className="-ml-1.5 shrink-0 text-pink"
+              className="-ml-1.5 shrink-0 text-muted"
               label={t("assist.labels.byAssistant")}
             />
           ) : (
             <Icon
               icon={ICONS.automatic}
               size="xs"
-              className="-ml-1.5 shrink-0 text-pink"
+              className="-ml-1.5 shrink-0 text-muted"
               label={t("labels.chip.automatic")}
             />
           ))}
@@ -252,15 +255,15 @@ function LabelChip({
               type="button"
               aria-label={t("assist.labels.closeWhy")}
               onClick={() => setOpen(false)}
-              className="ml-auto grid size-6 place-items-center rounded-full text-muted hover:bg-pink-tint hover:text-pink-ink"
+              className="ml-auto grid size-6 place-items-center rounded-full text-muted hover:bg-[var(--uwu-fill)] hover:text-ink"
             >
               <Icon icon={MAIL.xmark} size="xs" />
             </button>
           </div>
           {label.description && <p className="text-[12.5px] text-muted">{label.description}</p>}
           {entry ? (
-            <div className="flex flex-col gap-1 rounded-xl bg-pink-tint/40 px-3 py-2">
-              <p className="flex items-center gap-1.5 text-[12px] font-bold text-pink-ink">
+            <div className="flex flex-col gap-1 rounded-[10px] bg-[var(--uwu-fill)] px-3 py-2">
+              <p className="flex items-center gap-1.5 text-[12px] font-semibold">
                 {entry.source === "ai" ? (
                   <Icon icon={MAIL.summary} size="xs" />
                 ) : (

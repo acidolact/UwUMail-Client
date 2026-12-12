@@ -126,13 +126,13 @@ export function LabelSuggestCard({ message }: { message: Message }) {
   return (
     <section
       aria-label={t("assist.labelAgain.title")}
-      className="flex animate-fade flex-col gap-3 rounded-[18px] border border-line bg-canvas px-4 py-3"
+      className="flex animate-fade flex-col gap-3 rounded-[10px] bg-[var(--uwu-fill)] px-3 py-2.5"
     >
       <header className="flex items-center gap-2">
-        <Icon icon={MAIL.tag} className="shrink-0 text-pink" />
-        <h3 className="min-w-0 flex-1 truncate text-[13.5px] font-bold">{t("assist.labelAgain.title")}</h3>
+        <Icon icon={MAIL.tag} className="shrink-0 text-muted" />
+        <h3 className="min-w-0 flex-1 truncate font-semibold">{t("assist.labelAgain.title")}</h3>
         {result && (
-          <span className="hidden min-w-0 truncate text-[11.5px] font-semibold text-muted sm:inline">
+          <span className="hidden min-w-0 truncate text-[11px] text-muted min-[700px]:inline">
             {providerLabel(result)}
           </span>
         )}
@@ -173,7 +173,7 @@ export function LabelSuggestCard({ message }: { message: Message }) {
                 const checked = choice[verdict.labelId] ?? verdict.fits;
                 return (
                   <li key={verdict.labelId}>
-                    <label className="flex cursor-pointer items-start gap-2.5 rounded-xl px-2 py-1.5 hover:bg-pink-tint/40">
+                    <label className="flex cursor-pointer items-start gap-2.5 rounded-xl px-2 py-1.5 hover:bg-[var(--uwu-fill)]">
                       <input
                         type="checkbox"
                         checked={checked}
@@ -191,7 +191,7 @@ export function LabelSuggestCard({ message }: { message: Message }) {
                           </span>
                           <span
                             className={clsx(
-                              "text-[11px] font-bold tracking-wide uppercase",
+                              "text-[11px] font-semibold",
                               verdict.fits ? "text-success-ink" : "text-muted",
                             )}
                           >
@@ -215,9 +215,7 @@ export function LabelSuggestCard({ message }: { message: Message }) {
 
           {proposals.length > 0 && (
             <div className="flex flex-col gap-1.5 border-t border-hairline pt-3">
-              <p className="text-[12px] font-bold tracking-wide text-muted uppercase">
-                {t("assist.labelAgain.newTitle")}
-              </p>
+              <p className="text-[12px] font-semibold text-muted">{t("assist.labelAgain.newTitle")}</p>
               <ul className="flex flex-col gap-1.5">
                 {proposals.map((proposal, index) => {
                   const done = made.includes(proposal.name);
@@ -264,7 +262,7 @@ export function LabelSuggestCard({ message }: { message: Message }) {
                 : t("assist.labelAgain.apply", { count: changeCount })}
             </Button>
           </footer>
-          <p className="-mt-1 text-[11.5px] text-muted sm:hidden">{providerLabel(result)}</p>
+          <p className="-mt-1 text-[11px] text-muted min-[700px]:hidden">{providerLabel(result)}</p>
         </>
       )}
     </section>
