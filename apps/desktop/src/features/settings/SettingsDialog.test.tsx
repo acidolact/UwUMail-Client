@@ -63,6 +63,12 @@ describe("settings window", () => {
     const name = nav.querySelector("button span")!;
     expect(name.className).toContain("line-clamp-2");
     expect(name.className).not.toContain("truncate");
+    // A word is never split: the tab grows to fit it (at most 104 px) and the row scrolls if all do not fit.
+    expect(name.className).not.toContain("break-words");
+    const tab = nav.querySelector("button")!;
+    expect(tab.className).toContain("min-w-[72px]");
+    expect(tab.className).toContain("max-w-[104px]");
+    expect(tab.className.split(" ")).not.toContain("w-[72px]");
     const pane = nav.nextElementSibling as HTMLElement;
     expect(pane.className).toContain("overflow-y-auto");
     expect(pane.className).toContain("min-h-0");

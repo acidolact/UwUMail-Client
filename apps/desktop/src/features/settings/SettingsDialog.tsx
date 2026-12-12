@@ -839,14 +839,14 @@ export function SettingsDialog() {
                 onClick={() => requestSection(id)}
                 aria-current={section === id ? "page" : undefined}
                 className={clsx(
-                  "flex w-[72px] shrink-0 flex-col items-center gap-[3px] rounded-lg px-0.5 pt-[5px] pb-1 text-[11px] leading-[14px] font-normal transition-colors",
+                  "flex max-w-[104px] min-w-[72px] shrink-0 flex-col items-center gap-[3px] rounded-lg px-0.5 pt-[5px] pb-1 text-[11px] leading-[14px] font-normal transition-colors",
                   index === 0 && "ml-auto",
                   index === sections.length - 1 && "mr-auto",
                   section === id ? "bg-ink/10 text-pink-ink" : "text-muted hover:bg-ink/5",
                 )}
               >
                 <Icon icon={Glyph} size="md" className="size-[22px]!" />
-                <span className="line-clamp-2 max-w-full text-center break-words">{t(`settings.${id}`)}</span>
+                <span className="line-clamp-2 max-w-full text-center">{t(`settings.${id}`)}</span>
               </button>
             ))}
           </nav>
