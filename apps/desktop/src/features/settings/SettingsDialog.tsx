@@ -823,35 +823,35 @@ export function SettingsDialog() {
       <Dialog
         open={section !== null}
         onClose={requestClose}
-        title={t("settings.title")}
+        title={section ? t(`settings.${section}`) : t("settings.title")}
         width="lg"
         className="!bg-canvas !shadow-float backdrop:!bg-black/20 backdrop:!backdrop-blur-none"
       >
-        <div className="flex min-h-[460px] flex-col gap-2 px-4 pb-5 sm:flex-row sm:gap-6 sm:px-6">
-          <nav className="flex shrink-0 gap-1 overflow-x-auto sm:w-44 sm:flex-col" aria-label={t("settings.title")}>
-            {sections.map(({ id, icon: Glyph }) => (
+        <div className="flex h-[min(600px,calc(100svh-140px))] flex-col">
+          <nav
+            className="flex shrink-0 gap-0.5 overflow-x-auto border-b border-hairline px-3 pt-1 pb-2"
+            aria-label={t("settings.title")}
+          >
+            {sections.map(({ id, icon: Glyph }, index) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => requestSection(id)}
                 aria-current={section === id ? "page" : undefined}
                 className={clsx(
-                  "flex h-[30px] shrink-0 items-center gap-2.5 rounded-md px-2.5 text-left text-[13px] font-medium transition-colors",
-                  section === id ? "bg-pink-tint text-pink-ink" : "text-ink hover:bg-ink/5",
+                  "flex w-[72px] shrink-0 flex-col items-center gap-[3px] rounded-lg px-0.5 pt-[5px] pb-1 text-[11px] leading-[14px] font-normal transition-colors",
+                  index === 0 && "ml-auto",
+                  index === sections.length - 1 && "mr-auto",
+                  section === id ? "bg-ink/10 text-pink-ink" : "text-muted hover:bg-ink/5",
                 )}
               >
                 <Icon icon={Glyph} size="md" className="size-[22px]!" />
-                {t(`settings.${id}`)}
+                <span className="max-w-full truncate">{t(`settings.${id}`)}</span>
               </button>
             ))}
           </nav>
-          <div className="min-w-0 flex-1 pb-1">
-            {section && (
-              <>
-                <p className="mb-3 text-xl font-bold">{t(`settings.${section}`)}</p>
-                <SettingsSectionBody section={section} />
-              </>
-            )}
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto px-7 pt-2 pb-6">
+            {section && <SettingsSectionBody section={section} />}
           </div>
         </div>
       </Dialog>

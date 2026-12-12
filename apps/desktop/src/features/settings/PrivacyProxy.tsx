@@ -5,6 +5,7 @@ import { useT } from "@/i18n";
 import { hideProxyPassword, withSavedProxyPassword } from "@/lib/proxyLogin";
 import { useSettings } from "@/state/settings";
 import { toast } from "@/state/toasts";
+import { RowBox } from "./Row";
 
 /**
  * The proxy a mail's remote pictures, sender pictures and one-click unsubscribes take, e.g. a VPN's
@@ -36,37 +37,39 @@ export function PrivacyProxy() {
   };
 
   return (
-    <form
-      className="flex flex-col gap-2 border-b border-hairline py-4"
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        void save();
-      }}
-    >
-      <Field
-        label={t("settings.proxy")}
-        hint={t("settings.proxyDesc")}
-        error={invalid ? t("settings.proxyInvalid") : undefined}
+    <RowBox>
+      <form
+        className="flex flex-col gap-2"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save();
+        }}
       >
-        {(id) => (
-          <TextInput
-            id={id}
-            type="text"
-            inputMode="url"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="socks5://127.0.0.1:1080"
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-          />
+        <Field
+          label={t("settings.proxy")}
+          hint={t("settings.proxyDesc")}
+          error={invalid ? t("settings.proxyInvalid") : undefined}
+        >
+          {(id) => (
+            <TextInput
+              id={id}
+              type="text"
+              inputMode="url"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="socks5://127.0.0.1:1080"
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+            />
+          )}
+        </Field>
+        {trimmed !== saved && (
+          <Button type="submit" size="sm" variant="primary" busy={busy} className="self-start">
+            {t("common.save")}
+          </Button>
         )}
-      </Field>
-      {trimmed !== saved && (
-        <Button type="submit" size="sm" variant="primary" busy={busy} className="self-start">
-          {t("common.save")}
-        </Button>
-      )}
-    </form>
+      </form>
+    </RowBox>
   );
 }
