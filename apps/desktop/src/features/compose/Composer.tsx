@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Icon, IconButton, ICONS, Menu } from "@uwusuite/design";
+import { Icon, IconButton, ICONS, Menu, type MenuEntry } from "@uwusuite/design";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { backend } from "@/backend/backend";
 import { playNyu } from "@/components/nyu/cameo";
@@ -9,7 +9,6 @@ import { useBackLayer } from "@/lib/backStack";
 import { useIsPhone } from "@/lib/device";
 import { insertDroppedHtml } from "./droppedHtml";
 import { clearLocalDraft, markLocalDraftSaved, saveLocalDraft } from "./localDraft";
-import { AccountDot } from "@/components/ui/Avatar";
 import { useT } from "@/i18n";
 import { formatSize } from "@/lib/format";
 import { shortcutHint } from "@/lib/platform";
@@ -39,7 +38,7 @@ import { fillText, templateHtml, templateValues } from "@/lib/templates";
 import type { MailTemplate } from "@/state/settings";
 import { AssistForAccount } from "../assist/useAssist";
 import { useComposeAssist } from "../assist/useComposeAssist";
-import { MAIL } from "@/components/ui/MailIcon";
+import { MAIL, MailIcon } from "@/components/ui/MailIcon";
 
 /** Quiet for this long after the last change, then the draft goes to the server. */
 const DRAFT_SAVE_DELAY = 2500;
@@ -397,11 +396,12 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
       primary: true,
       fromServer: false,
     }));
-  const senderOption = (s: Identity) => (
-    <option key={s.id} value={senderKey(s.accountId, s.primary ? "" : s.email)}>
-      {s.name || accounts.find((a) => a.id === s.accountId)?.displayName} &lt;{s.email}&gt;
-    </option>
+  const senderLabel = (s: Identity) =>
+    [s.name || accounts.find((a) => a.id === s.accountId)?.displayName, s.email].filter(Boolean).join(" – ");
+  const currentSender = senders.find(
+    (s) => senderKey(s.accountId, s.primary ? "" : s.email) === senderKey(accountId, fromEmail),
   );
+  const currentLabel = currentSender ? senderLabel(currentSender) : senderEmail;
 
   const pickSignature = (signature: Signature | null) => {
     autoSignature.current = false;
@@ -415,6 +415,20 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
     changed();
     setDraft((current) => ({ ...current, ...patch }));
   };
+
+  const pickSender = (sender: Identity) => {
+    if (autoSignature.current && signatures) {
+      applySignature(defaultSignature(signatures, sender.email, signatureKind) ?? null);
+    }
+    update({ accountId: sender.accountId, fromEmail: sender.primary ? "" : sender.email });
+  };
+  const senderItem = (s: Identity): MenuEntry => ({ label: senderLabel(s), onSelect: () => pickSender(s) });
+  const fromItems: MenuEntry[] = workspaces
+    ? sendersByWorkspace(senders, activeWorkspace, businessAccounts).flatMap((group): MenuEntry[] => [
+        { heading: workspaceName(group.workspace) },
+        ...group.senders.map(senderItem),
+      ])
+    : senders.map(senderItem);
 
   const format = (command: "bold" | "italic" | "insertUnorderedList" | "createLink") => {
     editor.current?.focus();
@@ -554,8 +568,6 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
   const title =
     draft.subject ||
     t(request.mode === "forward" ? "compose.forward" : request.mode === "new" ? "compose.new" : "compose.reply");
-  const account = accounts.find((a) => a.id === accountId);
-
   const discardDialog = (
     <DiscardDraftDialog
       open={confirmingDiscard}
@@ -704,38 +716,6 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
         </button>
       </header>
 
-      {senders.length > 1 && (
-        <div className="flex h-10 items-center gap-2 border-b border-hairline px-4">
-          <label htmlFor="compose-from" className="t-ui w-14 shrink-0 text-muted">
-            {t("compose.from")}
-          </label>
-          {account && <AccountDot color={account.color} />}
-          <select
-            id="compose-from"
-            value={senderKey(accountId, fromEmail)}
-            onChange={(event) => {
-              const sender = senders.find(
-                (s) => senderKey(s.accountId, s.primary ? "" : s.email) === event.target.value,
-              );
-              if (!sender) return;
-              if (autoSignature.current && signatures) {
-                applySignature(defaultSignature(signatures, sender.email, signatureKind) ?? null);
-              }
-              update({ accountId: sender.accountId, fromEmail: sender.primary ? "" : sender.email });
-            }}
-            className="t-ui h-9 min-w-0 flex-1 bg-transparent outline-none"
-          >
-            {workspaces
-              ? sendersByWorkspace(senders, activeWorkspace, businessAccounts).map((group) => (
-                  <optgroup key={group.workspace} label={workspaceName(group.workspace)}>
-                    {group.senders.map(senderOption)}
-                  </optgroup>
-                ))
-              : senders.map(senderOption)}
-          </select>
-        </div>
-      )}
-
       {companyFooter && (
         <p className="t-secondary border-b border-hairline px-4 py-1.5 text-muted" data-testid="company-footer-note">
           {t("compose.companyFooter")}
@@ -810,6 +790,30 @@ function ComposerWindow({ request }: { request: ComposeRequest }) {
           className="t-ui h-9 min-w-0 flex-1 bg-transparent outline-none"
         />
       </div>
+
+      {senders.length > 1 && (
+        <div className="flex h-10 items-center gap-2 border-b border-hairline px-4">
+          <span className="t-ui w-14 shrink-0 text-muted">{t("compose.from")}</span>
+          <Menu
+            items={fromItems}
+            trigger={(menu) => (
+              <button
+                type="button"
+                id="compose-from"
+                aria-label={`${t("compose.from")}: ${currentLabel}`}
+                onClick={menu.toggle}
+                aria-haspopup={menu["aria-haspopup"]}
+                aria-expanded={menu["aria-expanded"]}
+                aria-controls={menu["aria-controls"]}
+                className="t-ui flex h-6 min-w-0 items-center gap-1 rounded-md px-1.5 hover:bg-canvas focus-visible:shadow-focus focus-visible:outline-none"
+              >
+                <span className="truncate">{currentLabel}</span>
+                <MailIcon name="chevUD" size={12} className="shrink-0 text-muted" />
+              </button>
+            )}
+          />
+        </div>
+      )}
 
       <div className="relative min-h-0 flex-1 overflow-y-auto">
         <div
